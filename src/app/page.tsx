@@ -7,6 +7,7 @@ const Editor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 import { useMode } from "@/components/ModeContext";
 import { fingerprintOutput } from "@/lib/gradingShared";
 import { PyRunner } from "@/lib/pyRunner";
+import { isWeekAllowedInStrictMode, weekNumberOf } from "@/lib/sprintConfig";
 
 export default function Home() {
   const { mode } = useMode();
@@ -71,6 +72,19 @@ export default function Home() {
   const [timeLimitMs, setTimeLimitMs] = useState(2000);
   // Chấm chuẩn HSG (giới hạn thời gian, TLE, điểm theo subtask) chỉ áp dụng cho Nâng Cao và Luyện Đề
   const strictMode = mode === 'DOI_TUYEN' || mode === 'LUYEN_DE';
+
+  const availableWeeks = Object.keys(structure)
+    .filter(w => w !== 'DE_KTGK' && (!strictMode || isWeekAllowedInStrictMode(w)))
+    .sort((a, b) => weekNumberOf(a) - weekNumberOf(b));
+
+  useEffect(() => {
+    const allowed = Object.keys(structure)
+      .filter(w => w !== 'DE_KTGK' && (!strictMode || isWeekAllowedInStrictMode(w)))
+      .sort((a, b) => weekNumberOf(a) - weekNumberOf(b));
+    if (allowed.length > 0 && !allowed.includes(week)) {
+      setWeek(allowed[0]);
+    }
+  }, [strictMode, structure, week]);
 
   useEffect(() => {
     return () => { runnerRef.current?.dispose(); };
@@ -394,7 +408,7 @@ export default function Home() {
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tuần</label>
                   <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={week} onChange={(e) => setWeek(e.target.value)}>
-                    {Object.keys(structure).filter(w => w !== 'DE_KTGK').sort((a, b) => (parseInt(a.replace(/[^0-9]/g, '')) || 0) - (parseInt(b.replace(/[^0-9]/g, '')) || 0)).map((w) => (
+                    {availableWeeks.map((w) => (
                       <option key={w} value={w}>{w}</option>
                     ))}
                   </select>
@@ -407,6 +421,11 @@ export default function Home() {
                   </select>
                 </div>
               </div>
+              {strictMode && (
+                <p className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+                  🎯 Lộ trình nước rút: đang mở 07 tuần trọng tâm (9, 11, 12, 13, 15, 17, 18).
+                </p>
+              )}
 
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Chọn Bài Thi</label>
