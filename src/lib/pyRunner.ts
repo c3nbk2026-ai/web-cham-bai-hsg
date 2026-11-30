@@ -55,7 +55,7 @@ export class PyRunner {
      * Chạy code với 1 bộ dữ liệu vào.
      * limitMs: giới hạn thời gian chạy. Quá giới hạn → TLE.
      */
-    async run(code: string, input: string, pName: string, limitMs: number): Promise<RunResult> {
+    async run(code: string, input: string, pName: string, limitMs: number, options?: { strictFileIO?: boolean }): Promise<RunResult> {
         await this.warmup();
         const w = this.worker!;
         const id = ++this.seq;
@@ -85,7 +85,7 @@ export class PyRunner {
                 }
             };
             w.addEventListener('message', onMsg);
-            w.postMessage({ id, type: 'run', code, input, pName });
+            w.postMessage({ id, type: 'run', code, input, pName, strictFileIO: Boolean(options?.strictFileIO) });
         });
     }
 

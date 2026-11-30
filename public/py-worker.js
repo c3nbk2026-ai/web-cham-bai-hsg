@@ -12,6 +12,18 @@ function getPy() {
   return pyReady;
 }
 
+function cleanWorkspaceFiles(py, pName) {
+  const candidates = [pName + '.INP', pName + '.inp', pName + '.OUT', pName + '.out'];
+  try {
+    for (const entry of py.FS.readdir('.')) {
+      if (/\.(inp|out)$/i.test(entry)) candidates.push(entry);
+    }
+  } catch (e) {}
+  for (const name of new Set(candidates)) {
+    try { py.FS.unlink(name); } catch (e) {}
+  }
+}
+
 function readFileIfAny(py, names) {
   for (const n of names) {
     try {
@@ -38,13 +50,25 @@ self.onmessage = async (e) => {
 
   const pName = String(msg.pName || 'BAI');
   const input = String(msg.input || '');
-  // Chuẩn bị file .INP/.OUT để code đọc/ghi file như khi thi thật
-  for (const n of [pName + '.INP', pName + '.inp']) { try { py.FS.writeFile(n, input); } catch (e) {} }
-  for (const n of [pName + '.OUT', pName + '.out']) { try { py.FS.writeFile(n, ''); } catch (e) {} }
+  const strictFileIO = Boolean(msg.strictFileIO);
 
-  py.globals.set('test_input_data', input);
+  // Dọn tệp rác từ lần chạy trước để các test hoàn toàn độc lập
+  cleanWorkspaceFiles(py, pName);
+
+  if (strictFileIO) {
+    // Chế độ Đội tuyển / Luyện Đề (chuẩn Themis): chỉ tạo TENBAI.INP viết HOA, không tạo sẵn .OUT
+    const upperName = pName.toUpperCase();
+    try { py.FS.writeFile(upperName + '.INP', input); } catch (e) {}
+  } else {
+    // Chế độ Lớp Cơ bản: chuẩn bị cả .INP/.inp và .OUT/.out
+    for (const n of [pName + '.INP', pName + '.inp']) { try { py.FS.writeFile(n, input); } catch (e) {} }
+    for (const n of [pName + '.OUT', pName + '.out']) { try { py.FS.writeFile(n, ''); } catch (e) {} }
+  }
+
+  py.globals.set('test_input_data', strictFileIO ? '' : input);
   py.globals.set('student_code', String(msg.code || ''));
-  await py.runPythonAsync('import sys, io\nsys.stdin = io.StringIO(test_input_data)\nsys.stdout = io.StringIO()');
+  const stdinInit = strictFileIO ? "sys.stdin = io.StringIO('')" : "sys.stdin = io.StringIO(test_input_data)";
+  await py.runPythonAsync('import sys, io\nsys.setrecursionlimit(1000)\n' + stdinInit + '\nsys.stdout = io.StringIO()');
 
   let err = null;
   const t0 = performance.now();
@@ -56,8 +80,7 @@ self.onmessage = async (e) => {
   }
   const ms = performance.now() - t0;
 
-  // Bài làm đọc/ghi tệp như khi thi (sys.stdout = open('X.OUT', 'w')) thường không đóng tệp:
-  // phải đẩy bộ đệm ra tệp thì mới đọc được kết quả.
+  // Đẩy bộ đệm ra tệp nếu học sinh chuyển hướng sys.stdout = open(...)
   try {
     await py.runPythonAsync([
       'import sys, io, gc',
@@ -71,9 +94,21 @@ self.onmessage = async (e) => {
     ].join('\n'));
   } catch (e) {}
 
-  let out = readFileIfAny(py, [pName + '.OUT', pName + '.out']);
-  if (!out) {
-    try { out = py.runPython('sys.stdout.getvalue()'); } catch (e) { out = ''; }
+  let out = '';
+  if (strictFileIO) {
+    const upperName = pName.toUpperCase();
+    try {
+      out = py.FS.readFile(upperName + '.OUT', { encoding: 'utf8' });
+    } catch (ex) {
+      if (!err) {
+        err = 'Không tìm thấy tệp kết quả ' + upperName + '.OUT. Chế độ HSG (chuẩn Themis) bắt buộc đọc từ ' + upperName + '.INP và ghi ra đúng tên tệp ' + upperName + '.OUT (viết HOA), không dùng input()/print() trực tiếp.';
+      }
+    }
+  } else {
+    out = readFileIfAny(py, [pName + '.OUT', pName + '.out']);
+    if (!out) {
+      try { out = py.runPython('sys.stdout.getvalue()'); } catch (e) { out = ''; }
+    }
   }
   self.postMessage({ id, type: 'result', ok: !err, out: String(out || '').trim(), err, ms });
 };

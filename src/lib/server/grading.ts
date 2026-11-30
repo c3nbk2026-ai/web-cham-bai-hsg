@@ -22,6 +22,7 @@ export interface ClientResult {
     hLine?: string;
     hTok?: string;
     hNum?: string;
+    hThemis?: string;
 }
 
 export interface TestVerdict {
@@ -167,9 +168,9 @@ export async function gradeSubmission(body: any): Promise<GradeResult> {
         baseDir = path.join(PRIVATE_DATA_DIR, folder, 'Test_Case', deFolder);
     } else {
         ({ baseDir, pName, problem } = resolveHsg(body));
-        // Trang Nộp bài (luyện tập HSG): test sai hiện "Mẫu" để học sinh đối chiếu, cả Tự học lẫn Đề thi.
-        // Phòng thi KTGK thì KHÔNG hiện.
-        showExpected = true;
+        // Lớp Cơ bản (DAI_TRA) và mục Tự học (TL_TU_HOC): hiện "Mẫu" để học sinh đối chiếu.
+        // Đề thi (DE_THI) ở chế độ chuẩn HSG (strict) và Phòng thi KTGK: ẩn đáp án mẫu như Themis.
+        showExpected = !(strict && body?.category === 'DE_THI');
     }
 
     const tests = listTests(baseDir, pName);
@@ -183,7 +184,11 @@ export async function gradeSubmission(body: any): Promise<GradeResult> {
         let status: TestVerdict['status'] = 'SAI';
         if (r) {
             if (kind === 'HSG') {
-                if (r.hTok === fp.hTok) status = 'DUNG';
+                if (strict) {
+                    if (r.hThemis ? r.hThemis === fp.hThemis : r.hLine === fp.hLine) status = 'DUNG';
+                } else {
+                    if (r.hTok === fp.hTok) status = 'DUNG';
+                }
             } else {
                 if (r.hLine === fp.hLine) status = 'DUNG';
                 else if (fp.hNum && r.hNum === fp.hNum) status = 'VOT';

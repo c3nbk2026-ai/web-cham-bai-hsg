@@ -207,7 +207,7 @@ export default function Home() {
             smartInp = (t.inp || "").trim().replace(/[ \t]+/g, '\n');
         }
 
-        const r = await runner.run(code, smartInp, pName, limitMs);
+        const r = await runner.run(code, smartInp, pName, limitMs, { strictFileIO: strict });
         if (r.status === 'TLE') {
           tleStreak.set(st, (tleStreak.get(st) || 0) + 1);
           localRuns.push({ name: t.name, tle: true, ms: r.ms });
@@ -528,7 +528,7 @@ export default function Home() {
             
             {strictMode && (
               <div className="mb-3 text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2 shrink-0">
-                ⏱️ Chấm chuẩn HSG: giới hạn {(timeLimitMs / 1000).toLocaleString('vi-VN')} giây/test, điểm tính theo subtask (thang 10). Python trên trình duyệt chạy chậm hơn máy thi nên giới hạn đã được nới.
+                ⏱️ Chấm chuẩn Themis (HSG): bắt buộc đọc/ghi đúng tệp <span className="font-mono font-bold">{(problem ? problem.replace(/^TEST_/i, "").toUpperCase() : "TENBAI")}.INP</span> / <span className="font-mono font-bold">{(problem ? problem.replace(/^TEST_/i, "").toUpperCase() : "TENBAI")}.OUT</span> (viết HOA, không dùng input()/print()), so khớp chuẩn từng dòng, giới hạn {(timeLimitMs / 1000).toLocaleString('vi-VN')}s/test, tính điểm theo subtask (thang 10){category === 'DE_THI' ? ', ẩn đáp án mẫu' : ''}.
               </div>
             )}
 
