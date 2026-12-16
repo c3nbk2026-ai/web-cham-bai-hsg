@@ -1,0 +1,14 @@
+{
+ "bai": "THAMQUAN",
+ "kyThuat": "Quay lui sinh hành trình + nhánh cận (KM 6)",
+ "yTuong": "Bậc 1 (Subtask 1): itertools.permutations(range(2, N + 1)) duyệt mọi thứ tự thăm, cộng chi phí và chi phí quay về 1 (N ≤ 8: 5040 hoán vị). Bậc 2: quay lui chọn điểm tiếp theo, mảng da_tham đánh dấu; cận dưới = tổng hiện tại + (số cạnh còn lại) × c_min, nếu ≥ kết quả tốt nhất thì cắt; thử cạnh rẻ trước để sớm có kết quả tốt. Bẫy: quên chi phí quay về điểm 1; ma trận không đối xứng (C[u][v] ≠ C[v][u]); N = 1 phải ghi 0.",
+ "doPhucTap": "O(N!) trường hợp xấu, thực tế nhanh nhờ cắt nhánh",
+ "loiHayGap": [
+  "Quên cộng chi phí quay về điểm 1.",
+  "Coi ma trận đối xứng: đề cho C[u][v] có thể khác C[v][u].",
+  "N = 1 phải ghi 0.",
+  "Không đặt lại da_tham[v] = False sau khi quay lui."
+ ],
+ "code": "# THAMQUAN - KM 6: quay lui sinh hành trình + nhánh cận c_min (cạnh nhỏ nhất)\nimport sys\nsys.setrecursionlimit(10000)\nwith open('THAMQUAN.INP') as f:\n    d = list(map(int, f.read().split()))\nn = d[0]\nc = [d[1 + i*n: 1 + (i + 1)*n] for i in range(n)]\nif n == 1:\n    best = 0\nelse:\n    c_min = min(c[i][j] for i in range(n) for j in range(n) if i != j)\n    best = 10**18\n    da_tham = [False] * n\n    da_tham[0] = True\n    def thu(u, dem, tong):\n        global best\n        if dem == n:                              # đã thăm đủ n điểm: quay về điểm 1\n            if tong + c[u][0] < best:\n                best = tong + c[u][0]\n            return\n        for v in sorted(range(n), key=lambda v: c[u][v]):   # thử cạnh rẻ trước\n            if not da_tham[v]:\n                t = tong + c[u][v]\n                if t + (n - dem) * c_min >= best:   # cận: còn (n - dem) cạnh, mỗi cạnh >= c_min\n                    continue\n                da_tham[v] = True\n                thu(v, dem + 1, t)\n                da_tham[v] = False\n    thu(0, 1, 0)\nwith open('THAMQUAN.OUT', 'w') as f:\n    f.write(str(best) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

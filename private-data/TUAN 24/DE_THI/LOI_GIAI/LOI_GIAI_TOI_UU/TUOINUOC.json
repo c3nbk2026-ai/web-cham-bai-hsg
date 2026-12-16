@@ -1,0 +1,13 @@
+{
+ "bai": "TUOINUOC",
+ "kyThuat": "Ma trận lớn: tổng hàng + tổng cột (KM 2)",
+ "yTuong": "Lượng nước tại ô (i, j) = tongHang[i] + tongCot[j] − A[i][j]. Lượt 1: đọc từng dòng, cộng tổng hàng và cộng dồn vào mảng tổng cột. Lượt 2: duyệt mọi ô, giữ giá trị lớn nhất với dấu > để ưu tiên chỉ số nhỏ. Subtask 1: với mỗi ô tính lại tổng hàng và cột O(N·M·(N + M)) (3,5 điểm). Bẫy: quên trừ A[i][j] (bị tính hai lần); dùng ≥ làm sai vị trí khi bằng nhau; đọc 10^6 số bằng input() từng số rất chậm.",
+ "doPhucTap": "O(N·M)",
+ "loiHayGap": [
+  "Quên trừ A[i][j]: ô giao bị tính hai lần.",
+  "Dùng ≥ khi cập nhật: in ra vị trí lớn nhất thay vì nhỏ nhất.",
+  "Tính lại tổng cột cho mỗi ô: O(N·M·(N + M)), chỉ đạt Subtask 1."
+ ],
+ "code": "# TUOINUOC - KM 2: đọc ma trận theo dòng, lưu sẵn tổng hàng và tổng cột, rồi duyệt lại từng ô\nwith open('TUOINUOC.INP', 'rb') as f:\n    n, m = map(int, f.readline().split())\n    hang = []                   # giữ dòng dạng bytes (gọn bộ nhớ), tách số khi cần\n    tong_hang = [0] * n\n    tong_cot = [0] * m\n    for i in range(n):\n        line = f.readline()\n        r = list(map(int, line.split()))\n        tong_hang[i] = sum(r)\n        tong_cot = [c + x for c, x in zip(tong_cot, r)]   # cộng cả hàng vào tổng cột\n        hang.append(line)\nbest, bi, bj = -1, 0, 0\nfor i in range(n):\n    r = list(map(int, hang[i].split()))\n    th = tong_hang[i]\n    for j in range(m):\n        v = th + tong_cot[j] - r[j]   # ô (i, j) bị tính 2 lần nên trừ đi 1 lần\n        if v > best:                  # dấu > giữ ô có chỉ số nhỏ nhất khi bằng nhau\n            best, bi, bj = v, i + 1, j + 1\nwith open('TUOINUOC.OUT', 'w') as f:\n    f.write(f'{best} {bi} {bj}\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

@@ -1,0 +1,13 @@
+{
+ "bai": "CHIAHET",
+ "kyThuat": "Đếm theo số dư bằng dict",
+ "yTuong": "a[i] + a[j] chia hết cho K khi (a[i] mod K + a[j] mod K) mod K = 0. Duyệt từ trái sang phải, dict dem[r] lưu số phần tử đã gặp có số dư r; với phần tử mới dư r, cộng thêm dem[(K − r) mod K] rồi mới tăng dem[r] (để không ghép với chính nó). Subtask 1: hai vòng lặp O(N²) (3,0 điểm). Bẫy: quên trường hợp r = 0 (cần dư 0, không phải dư K); đếm trùng khi 2r = K nếu dùng công thức c·c thay cho c·(c − 1)/2; kết quả tới 2 × 10^10 (Python không lo tràn số).",
+ "doPhucTap": "O(N)",
+ "loiHayGap": [
+  "Cần dư K − r khi r = 0: phải dùng (K − r) % K.",
+  "Tăng dem[r] TRƯỚC khi cộng: phần tử tự ghép với chính nó.",
+  "Hai vòng lặp O(N²): chỉ đạt Subtask 1."
+ ],
+ "code": "# CHIAHET - Đếm theo số dư: cặp (x, y) hợp lệ khi x % k + y % k chia hết cho k\nwith open('CHIAHET.INP') as f:\n    d = list(map(int, f.read().split()))\nn, k = d[0], d[1]\ndem = {}                        # dem[r] = số phần tử ĐỨNG TRƯỚC có số dư r\nkq = 0\nfor x in d[2:2 + n]:\n    r = x % k\n    kq += dem.get((k - r) % k, 0)    # ghép với các phần tử trước có dư (k - r) % k\n    dem[r] = dem.get(r, 0) + 1\nwith open('CHIAHET.OUT', 'w') as f:\n    f.write(str(kq) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

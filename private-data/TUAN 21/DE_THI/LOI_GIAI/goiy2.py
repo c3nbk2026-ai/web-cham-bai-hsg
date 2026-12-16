@@ -12,7 +12,7 @@ for w, info in G.items():
 def hop(d, text, mono=True, fill='F2F2F2', size=10.5):   # khung code được phép sang trang để không để trống giấy
     t = d.add_table(rows=1, cols=1); borders(t, 'BFBFBF'); widths(t, [17.4])
     cell(t.cell(0, 0), text, mono=mono, size=size); shade(t.cell(0, 0)._tc, fill); para(d, '', after=0)
-SPRINT = {9, 11, 12, 13, 15, 17, 18, 19, 20, 21, 22}
+SPRINT = {9, 11, 12, 13, 15, 17, 18, 19, 20, 21, 22, 23, 24}
 BAC = ((1, 'g1', "GỢI Ý BẬC 1 – HƯỚNG SUY NGHĨ", "Chỉ đọc sau ít nhất 15 phút tự nghĩ.", 'E2EFDA'),
        (2, 'g2', "GỢI Ý BẬC 2 – THUẬT TOÁN", "Chỉ đọc khi bậc 1 chưa đủ và đã nghĩ thêm 10 phút.", 'FFF2CC'),
        (3, 'g3', "GỢI Ý BẬC 3 – KHUNG CODE CÒN CHỖ TRỐNG", "Chỉ đọc khi đã hiểu ý tưởng mà vẫn chưa viết được; tự điền các chỗ ____.", 'FCE4D6'))
@@ -58,8 +58,8 @@ def huong_dan(w):
     muc(d, "2. BẢNG NHẬN DIỆN NHANH")
     bang(d, [["Bài", "Dấu hiệu trong đề", "Kỹ thuật"]] + [[b['ma'], b['dau'], b['kt']] for b in bs], [3.2, 8.8, 5.4])
     if w == 19:
-        muc(d, "3. LỊCH TỰ HỌC 16/12 – 31/12 (mỗi ngày 90–120 phút)")
-        bang(d, [["Ngày", "Nội dung"]] + [list(x) for x in LICH], [2.2, 15.2])
+        muc(d, "3. LỊCH TỰ HỌC 16/12 – 14/01 (mỗi ngày 90–120 phút)")
+        bang(d, [["Ngày", "Nội dung"]] + [list(x) for x in LICH], [2.8, 14.6])
         para(d, "Cuối mỗi ngày: chụp bảng điểm bài đã nộp trên web gửi nhóm đội tuyển. Mỗi buổi một bạn làm nhanh nhất giải thích lời giải cho cả nhóm (10 phút, trực tuyến).", italic=True)
     phan_goi_y(d, bs)
     muc(d, "TỰ SINH TEST ĐỂ ĐỐI CHIẾU (dùng cho mọi bài)")

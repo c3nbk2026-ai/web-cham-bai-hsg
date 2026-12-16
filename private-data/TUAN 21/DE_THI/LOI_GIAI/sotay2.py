@@ -90,10 +90,10 @@ def so_tay():
              ("Trợ giảng AI:", "hỏi khi không hiểu đề hoặc không tìm ra lỗi (hỏi gợi ý, không xin code)."),
              ("Nhóm đội tuyển:", "mỗi ngày gửi ảnh bảng điểm; bạn giải nhanh nhất chữa bài 10 phút cho cả nhóm.")])
     muc(d, "2. THỨ TỰ ƯU TIÊN")
-    gach(d, [("Ưu tiên 1:", "4 đề Giai đoạn 2 (Đề 19, 20, 21, 22) và 7 đề trọng tâm (Tuần 9, 11, 12, 13, 15, 17, 18) – bám đúng khung đề Tỉnh."),
+    gach(d, [("Ưu tiên 1:", "6 đề Giai đoạn 2 (Đề 19 – 24) và 7 đề trọng tâm (Tuần 9, 11, 12, 13, 15, 17, 18) – bám đúng khung đề Tỉnh."),
              ("Ưu tiên 2:", "các đề còn lại, làm khi đã đạt 100% các đề ưu tiên 1 hoặc để luyện tốc độ (Tuần 1–6 là dạng cơ bản, mỗi bài nên xong trong 20 phút)."),
              ("Ngoài trọng tâm:", "Tuần 7 (Manacher) và Tuần 8 (hình học) chỉ cần chắc Subtask 1."),
-             ("Từ 16/12:", "theo LỊCH TỰ HỌC 16–31/12 trong file Hướng dẫn tự học Tuần 19.")])
+             ("Từ 16/12:", "theo LỊCH TỰ HỌC 16/12 – 14/01 trong file Hướng dẫn tự học Tuần 19 (thi thử 03/01 và 09/01, thi chính thức 14/01).")])
     muc(d, "3. MỘT BUỔI TỰ HỌC MẪU (90–120 phút)")
     bang(d, [["Thời gian", "Việc làm"],
              ["10 phút", "Đọc lại Sổ lỗi; gõ lại 1 khuôn mẫu code (mục 14) không nhìn tài liệu."],
@@ -145,12 +145,14 @@ def so_tay():
             ["Đếm đoạn có tổng = 0, chia hết K; đếm cặp tổng S", "Tiền tố + dict đếm", "Tuần 13, 14, 20"],
             ["Đếm số nguyên tố nhiều đoạn, số tới 10^6", "Sàng + cộng dồn", "Tuần 15"],
             ["Ngoặc / cặp mở – đóng lồng nhau", "Ngăn xếp", "Tuần 22"],
+            ["Đếm cặp có tổng chia hết cho K", "Đếm theo số dư (dict)", "Tuần 24"],
+            ["Ma trận tới 10^6 ô, cần tổng hàng/cột", "Đọc theo dòng, lưu tổng hàng/cột", "Tuần 24"],
             ["Phần tử gần nhất lớn/nhỏ hơn", "Ngăn xếp đơn điệu", "Tuần 19, 22"],
             ["Min/max trong cửa sổ trượt", "Deque", "Tuần 21"],
             ["Chọn khoảng không giao nhau nhiều nhất", "Tham lam theo điểm kết thúc", "Tuần 20"],
-            ["Tối ưu có ràng buộc 'không kề', cái túi, đi trên lưới", "Quy hoạch động", "Tuần 20, 22"],
+            ["Tối ưu có ràng buộc 'không kề', cái túi, đi trên lưới", "Quy hoạch động", "Tuần 20, 23"],
             ["Số mũ / số số hạng tới 10^18, lấy dư", "Chia để trị", "Tuần 21, 22"],
-            ["N ≤ 12–15, tìm hoán vị/cách xếp tốt nhất", "Quay lui nhánh cận", "Tuần 21"]]
+            ["N ≤ 12–15, tìm hoán vị/cách xếp tốt nhất", "Quay lui nhánh cận", "Tuần 21, 24"]]
     bang(d, rows, [8.2, 5.6, 3.6])
     muc(d, "11. ÔN LẠI CÁCH QUÃNG VÀ KHI BỊ KẸT")
     gach(d, [("Ôn cách quãng:", "bài đã đạt 10/10, gõ lại không nhìn sau 1 ngày, 3 ngày và 7 ngày. Gõ lại được trong 15 phút mới coi là thuộc."),
@@ -158,7 +160,7 @@ def so_tay():
              ("Nhiều ngày chưa tiến bộ:", "quay lại đề cùng kỹ thuật ở Giai đoạn 1 (cột 'Luyện ở' của bảng nhận diện), làm bài dễ trước."),
              ("Học nhóm:", "mỗi ngày một bạn chữa bài 10 phút trực tuyến; giải thích cho bạn là cách nhớ lâu nhất.")])
     muc(d, "12. THI THỬ VÀ CHIẾN THUẬT PHÒNG THI (180 phút)")
-    para(d, "Thi thử Đề số 01 ngày 24/12 trên máy tính, làm bằng PyScripter, chấm bằng Themis giống kỳ thi thật. Sau buổi thi: phân loại từng bài mất điểm là WA, TLE hay RTE (mục 5) rồi luyện bù đúng dạng đó.", keep=True)
+    para(d, "Thi thử Đề số 01 ngày 03/01 và Đề số 02 ngày 09/01 trên máy tính, làm bằng PyScripter, chấm bằng Themis giống kỳ thi thật. Sau mỗi buổi: phân loại từng bài mất điểm là WA, TLE hay RTE (mục 5) rồi luyện bù đúng dạng đó.", keep=True)
     gach(d, [("15 phút đầu:", "đọc cả 4 bài, đánh dấu dạng bài theo bảng nhận diện, ước lượng Subtask 1 mỗi bài."),
              ("Làm chắc:", "Bài 1 → Bài 2 → Bài 3; mỗi bài viết vét cạn lấy Subtask 1 trước, còn thời gian mới tối ưu."),
              ("Bài khó nhất:", "chỉ lấy Subtask 1 nếu làm nhanh được; không sa lầy."),
@@ -169,7 +171,7 @@ def so_tay():
     muc(d, "14. THEO DÕI TIẾN ĐỘ VÀ TỰ KIỂM TRA SẴN SÀNG")
     para(d, "Đánh dấu ✓ vào bảng theo dõi các đề ưu tiên 1:", keep=True)
     bang(d, [["Đề", "Đạt Subtask 1 mọi bài", "Đạt 10/10 mọi bài", "Gõ lại sau 3 ngày", "Gõ lại sau 7 ngày"]] +
-            [[f"Đề {w}", "", "", "", ""] for w in (19, 20, 21, 22, 9, 11, 12, 13, 15, 17, 18)], [2.4, 3.8, 3.8, 3.7, 3.7])
+            [[f"Đề {w}", "", "", "", ""] for w in (19, 20, 21, 22, 23, 24, 9, 11, 12, 13, 15, 17, 18)], [2.4, 3.8, 3.8, 3.7, 3.7])
     para(d, "Đánh dấu khi em gõ lại được khuôn mẫu trong 5 phút, không nhìn tài liệu.", italic=True, keep=True)
     ds = ["Bóc tách số trong xâu", "Nguyên tố + sàng Eratosthenes", "Hai con trỏ", "Chặt nhị phân đáp án",
           "Tổng tiền tố + dict đếm", "Tổng tiền tố 2 chiều", "Ngăn xếp (ngoặc)", "Ngăn xếp đơn điệu", "Deque cửa sổ trượt",

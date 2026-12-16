@@ -57,7 +57,9 @@ export async function GET() {
                     'TUAN 19': ['DAYSAP', 'CATVAI', 'NHIETDO'],
                     'TUAN 20': ['HANGCAY', 'SANKHAU', 'HAIDAU'],
                     'TUAN 21': ['NHANGIONG', 'DOANLON', 'PHANCONG'],
-                    'TUAN 22': ['NGOAC', 'GANNHAT', 'TONGLT', 'CAITUI', 'LUOI'],
+                    'TUAN 22': ['NGOAC', 'GANNHAT', 'TONGLT'],
+                    'TUAN 23': ['CAITUI', 'LUOI'],
+                    'TUAN 24': ['CHIAHET', 'TUOINUOC', 'THAMQUAN'],
                 };
                 const expectedOrder = problemOrderMap[week] || [];
                 problems = fs.readdirSync(testCasesDir)
@@ -89,9 +91,12 @@ export async function GET() {
             if (weekNum === 21) {
                 title = title.replace('Dạng 1 – 2 – 3', 'Dạng 3 chuyên sâu');
             }
-            // Đề 22: 5 bài khuôn mẫu Dạng 3 của Đợt 3 (ngăn xếp, chia để trị, QHĐ)
+            // Đề 22: Dạng 3 (ngăn xếp, chia để trị); Đề 23: Dạng 3 (quy hoạch động, 2 câu)
             if (weekNum === 22) {
-                title = title.replace('Dạng 1 – 2 – 3', 'Dạng 3 – Khuôn mẫu Đợt 3');
+                title = title.replace('Dạng 1 – 2 – 3', 'Dạng 3 – Ngăn xếp & chia để trị');
+            }
+            if (weekNum === 23) {
+                title = title.replace('Dạng 1 & 2', 'Dạng 3 – Quy hoạch động');
             }
 
             exams.push({

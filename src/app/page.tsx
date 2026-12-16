@@ -453,7 +453,7 @@ export default function Home() {
               </div>
               {strictMode && (
                 <p className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
-                  🎯 Lộ trình nước rút: đang mở 07 tuần trọng tâm (9, 11, 12, 13, 15, 17, 18) và 04 đề giai đoạn 2 (19, 20, 21, 22).
+                  🎯 Lộ trình nước rút: đang mở 07 tuần trọng tâm (9, 11, 12, 13, 15, 17, 18) và 06 đề giai đoạn 2 (19 – 24).
                 </p>
               )}
 
