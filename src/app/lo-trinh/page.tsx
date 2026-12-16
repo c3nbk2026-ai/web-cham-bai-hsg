@@ -63,9 +63,11 @@ export default function LoTrinhPage() {
 
     const theBuoi = (n: number, mau: string) => {
         const week = `TUAN ${n}`;
-        const bai: string[] = tests?.[week]?.[bo] || [];
-        const nhan: string[] = tests?.[week]?.[bo + '_NHAN'] || [];
-        const ds = (docs?.[week] || []).filter(d => d.name.toLowerCase().startsWith(tien));
+        const bai: string[] = Array.isArray(tests?.[week]?.[bo]) ? tests[week][bo].map(String) : [];
+        // _NHAN là bảng { TEST_X: 'nhãn' } do api/tests đọc từ thu_tu.txt
+        const bangNhan: Record<string, string> = tests?.[week]?.[bo + '_NHAN'] || {};
+        const nhan: string[] = bai.map(p => String(bangNhan?.[p] || ''));
+        const ds = (Array.isArray(docs?.[week]) ? docs[week] : []).filter(d => d.name.toLowerCase().startsWith(tien));
         const tim = (f: (s: string) => boolean) => ds.find(d => f(d.name.toLowerCase()));
         const huongDan = tim(s => s.includes('huong-dan'));
         const deKT = tim(s => s.includes('de-kiem-tra') && !s.includes('goi-y'));
@@ -121,8 +123,8 @@ export default function LoTrinhPage() {
         );
     };
 
-    const soTay = nangCao ? null : (docs?.['TUAN 1'] || []).find(d => d.name.toLowerCase().includes('so-tay-lo-trinh-co-ban'));
-    const soTayNC = nangCao ? (docs?.['TUAN 1'] || []).find(d => d.name.toLowerCase().includes('hs-nc-so-tay')) : null;
+    const soTay = nangCao ? null : (Array.isArray(docs?.['TUAN 1']) ? docs['TUAN 1'] : []).find(d => d.name.toLowerCase().includes('so-tay-lo-trinh-co-ban'));
+    const soTayNC = nangCao ? (Array.isArray(docs?.['TUAN 1']) ? docs['TUAN 1'] : []).find(d => d.name.toLowerCase().includes('hs-nc-so-tay')) : null;
     const st = soTay || soTayNC;
 
     return (

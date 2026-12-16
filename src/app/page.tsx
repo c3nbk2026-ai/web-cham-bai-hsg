@@ -428,8 +428,8 @@ export default function Home() {
                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
               </div>
               <div>
-                <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-600">Nguyễn Bỉnh Khiêm&apos;s VIP</h1>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Nền tảng thi đua HSG</p>
+                <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-600">Chấm code</h1>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">{mode === 'DAI_TRA' ? 'Cơ bản · Lớp 10' : mode === 'DOI_TUYEN' ? 'Nâng cao · Lớp 11' : 'Luyện đề · Đội tuyển HSG'}</p>
               </div>
             </div>
             
