@@ -1,0 +1,13 @@
+{
+ "bai": "CATVAI",
+ "kyThuat": "Chặt nhị phân trên đáp án + Counter",
+ "yTuong": "Hàm số tấm f(X) = Σ A[i] // X giảm khi X tăng nên chặt nhị phân X trên [0, max A]. Gom các giá trị trùng bằng Counter và tính bằng sum(...) để nhanh. Nhận xét: nếu tổng A < K thì đáp án 0 (lo = 0 xử lý tự động). Lỗi hay gặp: chặt nhị phân lặp vô hạn khi lấy mid = (lo + hi) // 2 với nhánh lo = mid – phải lấy mid = (lo + hi + 1) // 2.",
+ "doPhucTap": "O(D log maxA), D ≤ N",
+ "loiHayGap": [
+  "Lấy mid = (lo + hi) // 2 trong khi nhánh đúng gán lo = mid: lặp vô hạn.",
+  "Duyệt X từ max(A) giảm dần: đúng nhưng chậm khi A[i] tới 10^9.",
+  "Quên trường hợp tổng chiều dài < K (đáp án 0)."
+ ],
+ "code": "# CATVAI - Chặt nhị phân trên đáp án + Counter. Độ phức tạp O(D * log(maxA)), D = số giá trị khác nhau\nfrom collections import Counter\nwith open('CATVAI.INP') as f:\n    data = list(map(int, f.read().split()))\nn = data[0]\nk = data[1]\nfreq = Counter(data[2:2 + n])\nlo = 0                       # độ dài 0 luôn \"đạt\" (dùng để ghi 0 khi không cắt được)\nhi = max(freq)\nwhile lo < hi:\n    mid = (lo + hi + 1) // 2\n    pieces = sum((x // mid) * c for x, c in freq.items())   # hàm C, nhanh\n    if pieces >= k:\n        lo = mid             # cắt được -> thử dài hơn\n    else:\n        hi = mid - 1\nwith open('CATVAI.OUT', 'w') as f:\n    f.write(f\"{lo}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

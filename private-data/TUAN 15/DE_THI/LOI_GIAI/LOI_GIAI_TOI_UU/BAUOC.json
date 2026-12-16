@@ -1,0 +1,12 @@
+{
+ "bai": "BAUOC",
+ "kyThuat": "Nhận xét toán học: x = p² với p nguyên tố",
+ "yTuong": "x có đúng 3 ước ⇔ x = p·p với p nguyên tố. Kiểm tra r = math.isqrt(x), r * r == x và r nguyên tố. r ≤ 10^6 nên sàng sẵn đến 10^6 rồi tra sv[r].",
+ "doPhucTap": "O(10^6 + N)",
+ "loiHayGap": [
+  "Đếm ước bằng vòng lặp đến căn 10^12 cho mỗi số: quá chậm.",
+  "Ghi sai dòng 2 khi không có gói nào (đề yêu cầu ghi 0)."
+ ],
+ "code": "# BAUOC - Số có đúng 3 ước <=> x = p*p với p nguyên tố (p <= 10^6: sàng sẵn)\nimport math\nwith open('BAUOC.INP') as f:\n    d = list(map(int, f.read().split()))\nn = d[0]\na = d[1:1 + n]\nM = 10**6\nsv = bytearray([1]) * (M + 1); sv[0] = sv[1] = 0\nfor i in range(2, 1001):\n    if sv[i]:\n        sv[i * i::i] = bytearray(len(range(i * i, M + 1, i)))\ndem = tong = 0\nfor x in a:\n    r = math.isqrt(x)                        # căn nguyên, không sai số như sqrt\n    if r * r == x and r <= M and sv[r]:\n        dem += 1; tong += x\nwith open('BAUOC.OUT', 'w') as f:\n    f.write(f\"{dem}\\n{tong}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

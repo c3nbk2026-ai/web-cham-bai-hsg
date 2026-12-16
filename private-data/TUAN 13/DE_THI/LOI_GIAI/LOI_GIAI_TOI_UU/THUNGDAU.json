@@ -1,0 +1,12 @@
+{
+ "bai": "THUNGDAU",
+ "kyThuat": "Tổng tiền tố theo modulo + đếm bằng dict",
+ "yTuong": "Duyệt từ trái sang, giữ s = P % K và dict cnt đếm số lần mỗi số dư đã gặp (khởi tạo cnt = {0: 1}). Mỗi bước: ans += cnt[s], rồi cnt[s] += 1.",
+ "doPhucTap": "O(N)",
+ "loiHayGap": [
+  "Quên cnt[0] = 1: bỏ sót các đoạn bắt đầu từ giỏ 1.",
+  "Tăng cnt trước rồi mới cộng ans: đếm cả đoạn rỗng."
+ ],
+ "code": "# THUNGDAU - Đếm đoạn có tổng chia hết cho K: hai tiền tố cùng số dư => đoạn giữa chia hết\nfrom collections import Counter\nwith open('THUNGDAU.INP') as f:\n    d = list(map(int, f.read().split()))\nn, k = d[0], d[1]\ncnt = Counter({0: 1})            # tiền tố rỗng có số dư 0\ns = ans = 0\nfor x in d[2:2 + n]:\n    s = (s + x) % k\n    ans += cnt[s]                # ghép với mọi tiền tố trước có cùng số dư\n    cnt[s] += 1\nwith open('THUNGDAU.OUT', 'w') as f:\n    f.write(f\"{ans}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

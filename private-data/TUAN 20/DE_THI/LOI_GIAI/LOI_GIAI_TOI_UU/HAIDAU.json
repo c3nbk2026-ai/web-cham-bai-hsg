@@ -1,0 +1,13 @@
+{
+ "bai": "HAIDAU",
+ "kyThuat": "Quy hoạch động 1 chiều",
+ "yTuong": "Gọi f[i] là khối lượng lớn nhất khi chỉ xét luống 1..i: f[i] = max(f[i−1], f[i−2] + A[i]), f[0] = 0. Chỉ cần giữ 2 giá trị trước. Subtask 1 có thể vét cạn 2^N tập con không kề nhau. Lỗi hay gặp: tham lam chọn luống lẻ hoặc chẵn (sai ở ví dụ), hoặc luôn chọn số lớn nhất trước.",
+ "doPhucTap": "O(N), bộ nhớ O(1)",
+ "loiHayGap": [
+  "Tham lam chọn các luống lẻ hoặc chẵn, hay luôn chọn luống lớn nhất trước: sai ở ví dụ.",
+  "Đệ quy không nhớ: O(2^N).",
+  "Khởi tạo sai f[1] khi N = 1."
+ ],
+ "code": "# HAIDAU - Quy hoạch động 1 chiều. Độ phức tạp O(N), bộ nhớ O(1)\n# f[i] = max(f[i-1], f[i-2] + a[i])\nwith open('HAIDAU.INP') as f:\n    data = list(map(int, f.read().split()))\nn = data[0]\na = data[1:1 + n]\ntruoc2 = 0                   # f[i-2]\ntruoc1 = 0                   # f[i-1]\nfor x in a:\n    moi = max(truoc1, truoc2 + x)\n    truoc2 = truoc1\n    truoc1 = moi\nwith open('HAIDAU.OUT', 'w') as f:\n    f.write(f\"{truoc1}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

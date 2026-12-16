@@ -1,0 +1,13 @@
+{
+ "bai": "FIBONUM",
+ "kyThuat": "Bóc tách số + tạo sẵn tập Fibonacci",
+ "yTuong": "Sinh sẵn tập F = {1, 2, 3, 5, 8, ...} đến 10^19 một lần, rồi kiểm tra x in F (O(1)).",
+ "doPhucTap": "O(|S|)",
+ "loiHayGap": [
+  "Tách số sai khi số nằm ở CUỐI xâu (duyệt tay mà quên chốt số cuối).",
+  "So sánh trên xâu thay vì trên số: '007' phải hiểu là 7 (chuyển int trước khi xét).",
+  "Không thử trường hợp KHÔNG có số nào thỏa: kiểm tra đúng dòng ghi trong đề."
+ ],
+ "code": "# FIBONUM - Tạo sẵn tập số Fibonacci (chỉ ~90 số tới 10^19), tra cứu O(1)\nimport re\nF = set()\na, b = 1, 2\nwhile a <= 10**19:\n    F.add(a); a, b = b, a + b\nwith open('FIBONUM.INP') as f:\n    s = f.read()\nkq = [x for x in map(int, re.findall(r'\\d+', s)) if x in F]\nwith open('FIBONUM.OUT', 'w') as f:\n    if kq:\n        f.write(f\"{len(kq)}\\n{' '.join(map(str, kq))}\\n{sum(kq)}\\n\")\n    else:\n        f.write(\"-1\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

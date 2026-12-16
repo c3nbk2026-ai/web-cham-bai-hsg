@@ -1,0 +1,12 @@
+{
+ "bai": "VEMAYMAN",
+ "kyThuat": "Sàng Eratosthenes + mảng cộng dồn",
+ "yTuong": "Sàng bằng bytearray: sv[i*i::i] = bytes(...) rất nhanh. Rồi dem[x] = số nguyên tố ≤ x. Câu hỏi [L, R] → dem[R] − dem[L−1].",
+ "doPhucTap": "O(M log log M + Q)",
+ "loiHayGap": [
+  "Quên sv[1] = 0 (1 không phải số nguyên tố).",
+  "Sàng lại cho mỗi câu hỏi."
+ ],
+ "code": "# VEMAYMAN - Sàng Eratosthenes một lần + mảng đếm cộng dồn, mỗi đợt trả lời O(1)\nwith open('VEMAYMAN.INP') as f:\n    d = list(map(int, f.read().split()))\nq = d[0]\nqs = [(d[1 + 2 * i], d[2 + 2 * i]) for i in range(q)]\nM = max(r for l, r in qs)\nsv = bytearray([1]) * (M + 1)\nsv[0] = 0\nif M >= 1: sv[1] = 0\ni = 2\nwhile i * i <= M:\n    if sv[i]:\n        sv[i * i::i] = bytearray(len(range(i * i, M + 1, i)))   # gạch bội của i rất nhanh\n    i += 1\ndem = [0] * (M + 1)\nc = 0\nfor x in range(M + 1):\n    c += sv[x]; dem[x] = c                # dem[x] = số nguyên tố <= x\nwith open('VEMAYMAN.OUT', 'w') as f:\n    f.write('\\n'.join(str(dem[r] - dem[l - 1]) for l, r in qs) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

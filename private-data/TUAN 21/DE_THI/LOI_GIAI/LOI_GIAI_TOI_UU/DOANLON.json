@@ -1,0 +1,13 @@
+{
+ "bai": "DOANLON",
+ "kyThuat": "Tổng tiền tố + hàng đợi hai đầu (deque) giữ min trong cửa sổ",
+ "yTuong": "Đặt P[0] = 0, P[i] = A[1] + ... + A[i]. Tổng đoạn (l, r] là P[r] − P[l] với r − K ≤ l ≤ r − 1. Với mỗi r cần P[l] nhỏ nhất trong cửa sổ K chỉ số trước r: dùng deque giữ các chỉ số có P tăng dần, bỏ đầu khi chỉ số < r − K, bỏ cuối khi P[cuối] ≥ P[r]. Subtask 1: hai vòng lặp O(N·K). Bẫy: thuật toán Kadane không giới hạn độ dài cho kết quả sai ở 9/20 test; khởi tạo best = 0 sai khi mọi A[i] âm.",
+ "doPhucTap": "O(N)",
+ "loiHayGap": [
+  "Dùng Kadane không giới hạn độ dài: sai ở 9/20 test.",
+  "Khởi tạo best = 0: sai khi mọi A[i] âm (đáp án âm).",
+  "Dùng list.pop(0) thay cho deque.popleft(): O(N) mỗi lần, quá chậm."
+ ],
+ "code": "# DOANLON - Tổng tiền tố + hàng đợi hai đầu giữ chỉ số có P nhỏ nhất trong cửa sổ K\nfrom collections import deque\nwith open('DOANLON.INP') as f:\n    d = list(map(int, f.read().split()))\nn, k = d[0], d[1]\na = d[2:2 + n]\nP = [0] * (n + 1)\nfor i in range(n):\n    P[i + 1] = P[i] + a[i]\ndq = deque([0])                  # chỉ số l, P[l] tăng dần\nbest = -10**30\nfor r in range(1, n + 1):\n    while dq[0] < r - k:         # đoạn (l, r] dài quá K thì bỏ l\n        dq.popleft()\n    best = max(best, P[r] - P[dq[0]])\n    while dq and P[dq[-1]] >= P[r]:\n        dq.pop()\n    dq.append(r)\nwith open('DOANLON.OUT', 'w') as f:\n    f.write(str(best) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

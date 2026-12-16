@@ -1,0 +1,12 @@
+{
+ "bai": "DOICHE",
+ "kyThuat": "Duyệt mảng 2 chiều + mảng hướng",
+ "yTuong": "Dùng danh sách hướng [(1,0),(-1,0),(0,1),(0,-1)] và kiểm tra 0 ≤ i+di < M, 0 ≤ j+dj < N trước khi so sánh. Hoặc bao lưới bằng viền giá trị 0. Không có ô đỉnh thì độ cao ghi −1.",
+ "doPhucTap": "O(M·N)",
+ "loiHayGap": [
+  "Chỉ số âm trong Python không báo lỗi (H[-1] là hàng cuối) nên sai âm thầm ở biên.",
+  "So sánh ≥ thay cho >: đề yêu cầu cao hơn HẲN."
+ ],
+ "code": "# DOICHE - Duyệt lưới: ô đỉnh cao hơn HẲN mọi ô kề (ô ngoài lưới bỏ qua)\nwith open('DOICHE.INP') as f:\n    d = list(map(int, f.read().split()))\nm, n = d[0], d[1]\nH = [d[2 + i * n: 2 + (i + 1) * n] for i in range(m)]\ndem, mx = 0, -1\nfor i in range(m):\n    for j in range(n):\n        h = H[i][j]\n        if i > 0 and H[i - 1][j] >= h: continue      # kiểm tra chỉ số trước khi truy cập\n        if i < m - 1 and H[i + 1][j] >= h: continue\n        if j > 0 and H[i][j - 1] >= h: continue\n        if j < n - 1 and H[i][j + 1] >= h: continue\n        dem += 1\n        if h > mx: mx = h\nwith open('DOICHE.OUT', 'w') as f:\n    f.write(f\"{dem}\\n{mx}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

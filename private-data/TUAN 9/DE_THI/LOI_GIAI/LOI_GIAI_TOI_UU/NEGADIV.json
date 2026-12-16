@@ -1,0 +1,15 @@
+{
+ "bai": "NEGADIV",
+ "kyThuat": "Bóc tách số có dấu + set + sorted",
+ "yTuong": "Biểu thức chính quy r'-?\\d+' lấy cả dấu trừ. Lọc x % 3 == 0 and x % 9 != 0 (toán tử % của Python đúng với số âm). Dùng sorted(set(...)).",
+ "doPhucTap": "O(|S| + K log K)",
+ "loiHayGap": [
+  "Quên số âm hoặc tách '-' như ký tự thường.",
+  "Không bỏ trùng hoặc in theo thứ tự xuất hiện thay vì tăng dần.",
+  "Tách số sai khi số nằm ở CUỐI xâu (duyệt tay mà quên chốt số cuối).",
+  "So sánh trên xâu thay vì trên số: '007' phải hiểu là 7 (chuyển int trước khi xét).",
+  "Không thử trường hợp KHÔNG có số nào thỏa: kiểm tra đúng dòng ghi trong đề."
+ ],
+ "code": "# NEGADIV - Bóc tách số nguyên CÓ DẤU, lọc chia hết cho 3 nhưng không chia hết cho 9, bỏ trùng, sắp tăng\nimport re\nwith open('NEGADIV.INP') as f:\n    s = f.read()\nds = [int(x) for x in re.findall(r'-?\\d+', s)]          # '-?' lấy cả dấu trừ đứng ngay trước chữ số\nkq = sorted(set(x for x in ds if x % 3 == 0 and x % 9 != 0))   # set: bỏ trùng; sorted: tăng dần\nwith open('NEGADIV.OUT', 'w') as f:\n    if kq:\n        f.write(f\"{len(kq)}\\n{' '.join(map(str, kq))}\\n{sum(kq)}\\n\")\n    else:\n        f.write(\"-1\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

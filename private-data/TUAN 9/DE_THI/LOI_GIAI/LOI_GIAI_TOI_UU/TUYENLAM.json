@@ -1,0 +1,12 @@
+{
+ "bai": "TUYENLAM",
+ "kyThuat": "Hai con trỏ",
+ "yTuong": "Giữ tổng cur của đoạn [L, R]. Thêm A[R]; trong khi cur > K: bỏ A[L], L += 1. Cập nhật nếu (độ dài lớn hơn) hoặc (bằng độ dài và tổng lớn hơn). Không có đoạn nào thì in 0 0.",
+ "doPhucTap": "O(N)",
+ "loiHayGap": [
+  "Quên tiêu chí phụ: cùng độ dài thì chọn tổng LỚN hơn.",
+  "Hai vòng lặp O(N²) với N = 10^5."
+ ],
+ "code": "# TUYENLAM - Hai con trỏ: đoạn liên tiếp dài nhất có tổng <= K; cùng độ dài thì lấy tổng lớn hơn\nwith open('TUYENLAM.INP') as f:\n    d = list(map(int, f.read().split()))\nn, k = d[0], d[1]\na = d[2:2 + n]\nl = cur = 0\nbl = bs = 0                      # độ dài tốt nhất, tổng tương ứng\nfor r in range(n):\n    cur += a[r]\n    while cur > k:               # tổng vượt K thì thu hẹp từ bên trái (L chỉ tiến, không lùi)\n        cur -= a[l]; l += 1\n    ln = r - l + 1\n    if ln > bl or (ln == bl and cur > bs):\n        bl, bs = ln, cur\nwith open('TUYENLAM.OUT', 'w') as f:\n    f.write(f\"{bl} {bs}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

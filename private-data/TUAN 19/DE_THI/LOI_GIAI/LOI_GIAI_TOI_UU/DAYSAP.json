@@ -1,0 +1,13 @@
+{
+ "bai": "DAYSAP",
+ "kyThuat": "Hai con trỏ (cửa sổ trượt) + đếm tần suất bằng dict",
+ "yTuong": "Subtask 1: duyệt mọi L, mở rộng R và dùng set, dừng khi quá K loại – O(N²). Subtask 2: giữ cửa sổ [l, r]; thêm A[r], nếu số loại > K thì tăng l đến khi còn ≤ K. Cập nhật đáp án bằng dấu > để giữ L nhỏ nhất. Lỗi hay gặp: dùng len(set(...)) trong vòng lặp (O(N²)); quên giảm biến đếm loại khi tần suất về 0.",
+ "doPhucTap": "O(N)",
+ "loiHayGap": [
+  "Gọi len(set(a[l:r+1])) trong vòng lặp: O(N²), quá thời gian Subtask 2.",
+  "Quên giảm loai khi tần suất về 0.",
+  "Dùng ≥ khi cập nhật nên in ra L lớn nhất thay vì nhỏ nhất."
+ ],
+ "code": "# DAYSAP - Hai con trỏ + đếm tần suất (dict). Độ phức tạp O(N)\nwith open('DAYSAP.INP') as f:\n    data = f.read().split()\nn = int(data[0])\nk = int(data[1])\na = data[2:2 + n]            # giữ dạng xâu, chỉ cần so sánh bằng nhau\ncnt = {}                     # cnt[x] = số sạp loại x trong cửa sổ [l, r]\nkinds = 0                    # số loại khác nhau trong cửa sổ\nl = 0\nbest = 0\nbest_l = 1\nfor r in range(n):\n    x = a[r]\n    if cnt.get(x, 0) == 0:\n        kinds += 1\n    cnt[x] = cnt.get(x, 0) + 1\n    while kinds > k:         # quá K loại -> thu hẹp từ bên trái\n        y = a[l]\n        cnt[y] -= 1\n        if cnt[y] == 0:\n            kinds -= 1\n        l += 1\n    if r - l + 1 > best:     # dấu > để giữ đoạn có L nhỏ nhất\n        best = r - l + 1\n        best_l = l + 1\nwith open('DAYSAP.OUT', 'w') as f:\n    f.write(f\"{best} {best_l}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

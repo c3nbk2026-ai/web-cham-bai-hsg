@@ -69,6 +69,20 @@ export default function Home() {
     setSubtaskSummary(null);
   };
   const [subtaskSummary, setSubtaskSummary] = useState<any>(null);
+  // Lời giải tối ưu: chỉ mở khi đạt 10/10 bài trong DE_THI (máy chủ kiểm tra chữ ký điểm)
+  const [coLoiGiai, setCoLoiGiai] = useState(false);
+  const [loiGiai, setLoiGiai] = useState<any>(null);
+  const [xemLoiGiai, setXemLoiGiai] = useState(false);
+  useEffect(() => {
+    setLoiGiai(null); setXemLoiGiai(false); setCoLoiGiai(false);
+    if (!week || !problem || category !== 'DE_THI') return;
+    try {
+      const daLuu = localStorage.getItem(`loiGiai_${week}_${problem}`);
+      if (daLuu) { setLoiGiai(JSON.parse(daLuu)); setCoLoiGiai(true); return; }
+    } catch (e) {}
+    fetch(`/api/solution?week=${encodeURIComponent(week)}&problem=${encodeURIComponent(problem)}`, { cache: 'no-store' })
+      .then(r => r.json()).then(d => setCoLoiGiai(!!d.coLoiGiai)).catch(() => {});
+  }, [week, category, problem]);
   const [timeLimitMs, setTimeLimitMs] = useState(2000);
   // Chấm chuẩn HSG (giới hạn thời gian, TLE, điểm theo subtask) chỉ áp dụng cho Nâng Cao và Luyện Đề
   const strictMode = mode === 'DOI_TUYEN' || mode === 'LUYEN_DE';
@@ -269,6 +283,22 @@ export default function Home() {
           return { name: run.name, status: "SAI", css: "bg-rose-50 border-rose-200 text-rose-700", expected: v?.expected, actual: run.actual, time: fmt(run.ms) };
       });
       const passedCount = grade.passed;
+
+      // Đạt toàn bộ test của đề luyện: xin máy chủ mở lời giải tối ưu, lưu lại để xem lần sau
+      if (category === 'DE_THI' && grade.total > 0 && grade.passed === grade.total) {
+          try {
+              const lgRes = await fetch('/api/solution', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ week, problem, token: grade.token })
+              });
+              if (lgRes.ok) {
+                  const lg = await lgRes.json();
+                  setLoiGiai(lg);
+                  localStorage.setItem(`loiGiai_${week}_${problem}`, JSON.stringify(lg));
+              }
+          } catch (e) {}
+      }
 
       setResults(testResults);
       if (grade.subtasks) {
@@ -567,6 +597,35 @@ export default function Home() {
                 {subtaskSummary.subtasks.some((st: any) => st.tle > 0) && (
                   <div className="sm:col-span-3 text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
                     ⏱️ Code có test chạy quá {(timeLimitMs / 1000).toLocaleString('vi-VN')} giây: kết quả có thể đúng với dữ liệu nhỏ nhưng thuật toán chưa đủ nhanh với dữ liệu lớn. Em thử tìm cách giảm số vòng lặp lồng nhau (ví dụ dùng sort(), dict, set, mảng cộng dồn).
+                  </div>
+                )}
+              </div>
+            )}
+
+            {category === 'DE_THI' && coLoiGiai && (
+              <div className="mb-4 shrink-0">
+                {loiGiai ? (
+                  <button onClick={() => setXemLoiGiai(v => !v)} className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow">
+                    {xemLoiGiai ? 'Ẩn lời giải tối ưu' : '📘 Em đã đạt 10/10 – Xem lời giải tối ưu kèm giải thích'}
+                  </button>
+                ) : (
+                  <div className="text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    🔒 Đạt 10/10 bài này để mở lời giải tối ưu kèm giải thích. Đang bí? Mở "💡 Gợi ý 3 bậc" ở trang Luyện đề.
+                  </div>
+                )}
+                {loiGiai && xemLoiGiai && (
+                  <div className="mt-3 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-slate-800 text-sm space-y-2">
+                    <p><span className="font-black">Kỹ thuật:</span> {loiGiai.kyThuat}</p>
+                    <p><span className="font-black">Ý tưởng:</span> {loiGiai.yTuong}</p>
+                    <p><span className="font-black">Độ phức tạp:</span> {loiGiai.doPhucTap}</p>
+                    {Array.isArray(loiGiai.loiHayGap) && loiGiai.loiHayGap.length > 0 && (
+                      <div>
+                        <p className="font-black">Lỗi hay gặp:</p>
+                        <ul className="list-disc pl-5">{loiGiai.loiHayGap.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul>
+                      </div>
+                    )}
+                    <pre className="mt-2 p-3 rounded-xl bg-slate-900 text-emerald-200 text-xs overflow-x-auto whitespace-pre">{loiGiai.code}</pre>
+                    <p className="text-xs italic text-slate-500">{loiGiai.ghiChu}</p>
                   </div>
                 )}
               </div>

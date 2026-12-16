@@ -1,0 +1,12 @@
+{
+ "bai": "XECHO",
+ "kyThuat": "Sắp xếp + hai con trỏ (tham lam)",
+ "yTuong": "Sắp tăng dần, l = 0, r = n − 1. Mỗi xe chở bao nặng nhất a[r]; nếu a[l] + a[r] ≤ K thì ghép thêm a[l] (l += 1). Luôn r −= 1, số xe += 1. Lặp khi l ≤ r.",
+ "doPhucTap": "O(N log N)",
+ "loiHayGap": [
+  "Ghép hai bao nhẹ nhất với nhau: không tối ưu.",
+  "Thiếu điều kiện l < r khi còn đúng một bao."
+ ],
+ "code": "# XECHO - Sắp xếp + hai con trỏ: xe chở bao nặng nhất, ghép thêm bao nhẹ nhất nếu vừa tải\nwith open('XECHO.INP') as f:\n    d = list(map(int, f.read().split()))\nn, k = d[0], d[1]\na = sorted(d[2:2 + n])\nl, r, xe = 0, n - 1, 0\nwhile l <= r:\n    if l < r and a[l] + a[r] <= k:   # ghép được bao nhẹ nhất\n        l += 1\n    r -= 1                           # bao nặng nhất luôn lên xe này\n    xe += 1\nwith open('XECHO.OUT', 'w') as f:\n    f.write(f\"{xe}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

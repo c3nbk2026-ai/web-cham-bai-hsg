@@ -1,0 +1,12 @@
+{
+ "bai": "VUONDAU",
+ "kyThuat": "Tổng tiền tố 2 chiều",
+ "yTuong": "P[i][j] = A[i][j] + P[i−1][j] + P[i][j−1] − P[i−1][j−1]. Tổng (a,b)–(c,d) = P[c][d] − P[a−1][d] − P[c][b−1] + P[a−1][b−1].",
+ "doPhucTap": "O(M·N + Q)",
+ "loiHayGap": [
+  "Quên cộng lại phần bị trừ hai lần.",
+  "Đọc dữ liệu 500×500 bằng input() từng dòng: nên read().split()."
+ ],
+ "code": "# VUONDAU - Tổng tiền tố 2 chiều: mỗi truy vấn hình chữ nhật O(1)\nwith open('VUONDAU.INP') as f:\n    d = f.read().split()\nm, n, q = int(d[0]), int(d[1]), int(d[2])\nP = [[0] * (n + 1) for _ in range(m + 1)]\nk = 3\nfor i in range(1, m + 1):\n    hang, tren = P[i], P[i - 1]\n    acc = 0                                   # tổng dòng i từ cột 1..j\n    for j in range(1, n + 1):\n        acc += int(d[k]); k += 1\n        hang[j] = tren[j] + acc               # = A[i][j] + P[i-1][j] + P[i][j-1] - P[i-1][j-1]\nkq = []\nfor _ in range(q):\n    a, b, c, e = int(d[k]), int(d[k + 1]), int(d[k + 2]), int(d[k + 3]); k += 4\n    kq.append(P[c][e] - P[a - 1][e] - P[c][b - 1] + P[a - 1][b - 1])\nwith open('VUONDAU.OUT', 'w') as f:\n    f.write('\\n'.join(map(str, kq)) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

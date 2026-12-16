@@ -1,0 +1,13 @@
+{
+ "bai": "NHANGIONG",
+ "kyThuat": "Chia để trị trên n (giống lũy thừa nhanh)",
+ "yTuong": "Gọi S(n) = 1 + a + ... + a^(n−1). Ta có S(2k) = S(k)·(1 + a^k) và S(k+1) = S(k) + a^k. Viết hàm đệ quy trả về đồng thời cặp (S(n), a^n) mod m; mỗi lần n chẵn thì chia đôi, n lẻ thì giảm 1, nên độ sâu đệ quy khoảng 2·log2(n) ≈ 120. Subtask 1: cộng dồn bằng vòng lặp O(n) (3,0 điểm). Bẫy: công thức (a^n − 1)/(a − 1) dùng nghịch đảo modulo SAI vì m không nguyên tố (và khi a = 1). Cách khác đúng: tính x = pow(a, n, (a−1)·m) rồi lấy (x − 1)//(a − 1) mod m (a ≥ 2).",
+ "doPhucTap": "O(log n)",
+ "loiHayGap": [
+  "Dùng công thức (a^n − 1)/(a − 1) với nghịch đảo modulo: SAI vì m không nguyên tố, và chia cho 0 khi a = 1.",
+  "Quên lấy a %= m hoặc quên % m ở mỗi phép nhân.",
+  "Viết pow(a, n) không có tham số mod: số quá lớn, treo máy."
+ ],
+ "code": "# NHANGIONG - Chia để trị: S(n) = 1 + a + ... + a^(n-1) (mod m)\n# S(2k) = S(k) * (1 + a^k);  S(k+1) = S(k) + a^k\nimport sys\nsys.setrecursionlimit(10000)\n\ndef tinh(n):                     # trả về cặp (S(n), a^n) theo mod m\n    if n == 0:\n        return 0, 1 % m\n    if n % 2 == 0:\n        s, p = tinh(n // 2)\n        return s * (1 + p) % m, p * p % m\n    s, p = tinh(n - 1)\n    return (s + p) % m, p * a % m\n\nwith open('NHANGIONG.INP') as f:\n    a, n, m = map(int, f.read().split())\na %= m\nwith open('NHANGIONG.OUT', 'w') as f:\n    f.write(str(tinh(n)[0]) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

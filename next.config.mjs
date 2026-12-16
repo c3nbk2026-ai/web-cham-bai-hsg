@@ -12,6 +12,7 @@ const nextConfig = {
     outputFileTracingIncludes: {
       '/api/grade': ['./private-data/**/*'],
       '/api/login': ['./private-data/ma-pin.json'],
+      '/api/solution': ['./private-data/**/LOI_GIAI_TOI_UU/*.json'],
     },
   },
 };

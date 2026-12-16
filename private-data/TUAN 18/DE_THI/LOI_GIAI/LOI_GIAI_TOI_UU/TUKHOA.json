@@ -1,0 +1,13 @@
+{
+ "bai": "TUKHOA",
+ "kyThuat": "Tách từ + dict + sắp xếp theo khóa",
+ "yTuong": "re.findall(r'[A-Za-z0-9]+', s) tách từ; Counter đếm. Từ nhiều nhất, hòa lấy nhỏ nhất theo từ điển: min(c, key=lambda w: (-c[w], w)).",
+ "doPhucTap": "O(|S|)",
+ "loiHayGap": [
+  "Tách bằng split() nên 'Lat,' và 'Lat' thành hai từ khác nhau.",
+  "Quên trường hợp văn bản không có từ nào.",
+  "Dùng tu.count(w): O(N²)."
+ ],
+ "code": "# TUKHOA - Tách từ (chữ cái/chữ số), không phân biệt hoa thường, đếm tần suất bằng Counter\nimport re\nfrom collections import Counter\nwith open('TUKHOA.INP') as f:\n    s = f.read()\ntu = [w.lower() for w in re.findall(r'[A-Za-z0-9]+', s)]\nc = Counter(tu)\nwith open('TUKHOA.OUT', 'w') as f:\n    if not tu:\n        f.write(\"0\\n0\\n-1\\n\")\n    else:\n        best = min(c, key=lambda w: (-c[w], w))   # nhiều nhất, hòa thì nhỏ nhất theo từ điển\n        f.write(f\"{len(tu)}\\n{len(c)}\\n{best} {c[best]}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

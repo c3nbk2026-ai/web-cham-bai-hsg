@@ -1,0 +1,14 @@
+{
+ "bai": "HANGCAY",
+ "kyThuat": "Tổng tiền tố + lưu vị trí xuất hiện đầu tiên bằng dict",
+ "yTuong": "Đặt A = +1, B = −1, P[i] là tổng tiền tố (P[0] = 0). Đoạn [L, R] cân bằng ⇔ P[R] = P[L − 1]. Với mỗi R, đoạn dài nhất kết thúc tại R bắt đầu ngay sau vị trí ĐẦU TIÊN có cùng tổng tiền tố, nên chỉ lưu vị trí đầu tiên (khởi tạo dau = {0: 0}). Cập nhật bằng dấu > để giữ L nhỏ nhất. Subtask 1: hai vòng lặp O(N²). Lỗi hay gặp: ghi đè vị trí mỗi lần gặp lại (thành vị trí cuối); quên trường hợp 0 0.",
+ "doPhucTap": "O(|S|)",
+ "loiHayGap": [
+  "Ghi đè dau[p] mỗi lần gặp lại: thành vị trí cuối cùng, đoạn bị ngắn đi.",
+  "Quên dau = {0: 0}: bỏ sót các đoạn bắt đầu từ vị trí 1.",
+  "Không xử lý trường hợp không có đoạn cân bằng (phải in 0 0).",
+  "Hai vòng lặp O(N²): quá thời gian khi |S| = 10^6."
+ ],
+ "code": "# HANGCAY - Tổng tiền tố (A: +1, B: -1) + lưu vị trí xuất hiện ĐẦU TIÊN của mỗi tổng\nwith open('HANGCAY.INP') as f:\n    s = f.read().split()[0]\ndau = {0: 0}            # dau[p] = vị trí nhỏ nhất có tổng tiền tố bằng p\np = 0; best = 0; bl = 0\nfor r, c in enumerate(s, 1):\n    p += 1 if c == 'A' else -1\n    if p in dau:\n        if r - dau[p] > best:          # dùng > để giữ L nhỏ nhất\n            best = r - dau[p]; bl = dau[p] + 1\n    else:\n        dau[p] = r\nwith open('HANGCAY.OUT', 'w') as f:\n    f.write(f\"{best} {bl}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

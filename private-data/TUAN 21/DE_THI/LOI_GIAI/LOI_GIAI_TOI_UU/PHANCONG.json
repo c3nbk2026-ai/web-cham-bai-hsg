@@ -1,0 +1,13 @@
+{
+ "bai": "PHANCONG",
+ "kyThuat": "Quay lui sinh hoán vị + nhánh cận",
+ "yTuong": "Lần lượt chọn điểm thi cho giáo viên 1, 2, ..., N (mảng da_giao đánh dấu điểm đã nhận). Cận dưới: tổng hiện tại + tổng chi phí nhỏ nhất mỗi hàng của các giáo viên còn lại; nếu ≥ kết quả tốt nhất thì dừng nhánh. Thử các điểm theo chi phí tăng dần để sớm có kết quả tốt. Subtask 1: itertools.permutations duyệt hết N! ≤ 40320 hoán vị (3,0 điểm); với N = 10 cách này mất ~3 giây, N = 12 không kịp.",
+ "doPhucTap": "O(N!) trường hợp xấu, thực tế rất nhanh nhờ cắt nhánh",
+ "loiHayGap": [
+  "Dùng permutations cho N = 12 (479 triệu hoán vị): không kịp.",
+  "Quên trả lại da_giao[j] = False sau lời gọi đệ quy.",
+  "Khởi tạo best = 0 thay vì một phương án thật (ví dụ đường chéo)."
+ ],
+ "code": "# PHANCONG - Quay lui + nhánh cận (cận dưới = tổng chi phí nhỏ nhất của các người còn lại)\nimport sys\nsys.setrecursionlimit(10000)\nwith open('PHANCONG.INP') as f:\n    d = list(map(int, f.read().split()))\nn = d[0]\nc = [d[1 + i * n: 1 + (i + 1) * n] for i in range(n)]\ncon_lai = [0] * (n + 1)          # con_lai[i] = tổng min hàng i..n-1\nfor i in range(n - 1, -1, -1):\n    con_lai[i] = con_lai[i + 1] + min(c[i])\nthu_tu = [sorted(range(n), key=lambda j: c[i][j]) for i in range(n)]  # thử việc rẻ trước\nda_giao = [False] * n\nbest = sum(c[i][i] for i in range(n))   # một phương án ban đầu\n\ndef thu(i, tong):\n    global best\n    if tong + con_lai[i] >= best:       # cắt nhánh\n        return\n    if i == n:\n        best = tong\n        return\n    for j in thu_tu[i]:\n        if not da_giao[j]:\n            da_giao[j] = True\n            thu(i + 1, tong + c[i][j])\n            da_giao[j] = False\n\nthu(0, 0)\nwith open('PHANCONG.OUT', 'w') as f:\n    f.write(str(best) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

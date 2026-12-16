@@ -1,0 +1,12 @@
+{
+ "bai": "TAITRONG",
+ "kyThuat": "Chặt nhị phân trên đáp án + kiểm tra tham lam",
+ "yTuong": "Hàm du(C): chất lần lượt, chất không vừa thì mở chuyến mới; đúng nếu số chuyến ≤ M. Chặt nhị phân lo = max(A), hi = sum(A): mid = (lo+hi)//2, nếu du(mid) thì hi = mid, ngược lại lo = mid + 1.",
+ "doPhucTap": "O(N log(tổng A))",
+ "loiHayGap": [
+  "Bắt đầu lo = 0 hoặc 1: hàm du sai khi C < một kiện hàng.",
+  "Lặp vô hạn do cập nhật lo = mid thay vì mid + 1."
+ ],
+ "code": "# TAITRONG - Chặt nhị phân tải trọng nhỏ nhất + kiểm tra tham lam số chuyến\nwith open('TAITRONG.INP') as f:\n    d = list(map(int, f.read().split()))\nn, m = d[0], d[1]\na = d[2:2 + n]\n\ndef du(c):                       # với tải trọng c, chở hết trong <= m chuyến không?\n    chuyen, cur = 1, 0\n    for x in a:\n        if cur + x <= c:\n            cur += x\n        else:\n            chuyen += 1; cur = x\n    return chuyen <= m\n\nlo, hi = max(a), sum(a)          # đáp án chắc chắn nằm trong [max, tổng]\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if du(mid): hi = mid\n    else: lo = mid + 1\nwith open('TAITRONG.OUT', 'w') as f:\n    f.write(f\"{lo}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

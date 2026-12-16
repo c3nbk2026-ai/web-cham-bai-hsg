@@ -1,0 +1,13 @@
+{
+ "bai": "SANKHAU",
+ "kyThuat": "Tham lam: sắp xếp theo thời điểm kết thúc",
+ "yTuong": "Subtask 1: vét cạn 2^N tập con. Subtask 2: sắp các tiết mục theo E tăng dần; lần lượt chọn tiết mục có S ≥ E của tiết mục vừa chọn. Chứng minh: tiết mục kết thúc sớm nhất luôn có thể nằm trong một phương án tối ưu. Lỗi hay gặp: sắp theo S hoặc theo độ dài (sai với test 3, 4); dùng > thay cho ≥.",
+ "doPhucTap": "O(N log N)",
+ "loiHayGap": [
+  "Sắp theo S hoặc theo độ dài: sai ở nhiều test.",
+  "Dùng > thay cho ≥: đề cho phép bắt đầu đúng lúc tiết mục trước kết thúc.",
+  "Đọc N dòng bằng input() trong vòng lặp với N = 10^5: nên đọc cả tệp bằng read().split()."
+ ],
+ "code": "# SANKHAU - Tham lam: sắp xếp theo giờ kết thúc. Độ phức tạp O(N log N)\nwith open('SANKHAU.INP') as f:\n    data = list(map(int, f.read().split()))\nn = data[0]\nseg = []\nfor i in range(n):\n    s = data[1 + 2 * i]\n    e = data[2 + 2 * i]\n    seg.append((e, s))       # đặt giờ kết thúc lên trước để sort\nseg.sort()\ncnt = 0\nlast = -1                    # giờ kết thúc của tiết mục vừa chọn\nfor e, s in seg:\n    if s >= last:            # bắt đầu không sớm hơn lúc tiết mục trước kết thúc\n        cnt += 1\n        last = e\nwith open('SANKHAU.OUT', 'w') as f:\n    f.write(f\"{cnt}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

@@ -1,0 +1,13 @@
+{
+ "bai": "RLECOMP",
+ "kyThuat": "Duyệt nhóm liên tiếp + đếm tần suất",
+ "yTuong": "Thêm một ký tự lính canh khác mọi ký tự vào cuối, hoặc ghi nhóm cuối sau vòng lặp. Ghép kết quả bằng list rồi ''.join. Ký tự xuất hiện nhiều nhất: Counter, hòa thì lấy ký tự nhỏ nhất: min(c, key=lambda x: (-c[x], x)).",
+ "doPhucTap": "O(|S|)",
+ "loiHayGap": [
+  "Quên nhóm cuối cùng.",
+  "Cộng chuỗi trong vòng lặp với xâu dài: dùng join.",
+  "Đọc xâu còn ký tự xuống dòng."
+ ],
+ "code": "# RLECOMP - Nén theo nhóm ký tự giống nhau liên tiếp + ký tự xuất hiện nhiều nhất\nfrom collections import Counter\nwith open('RLECOMP.INP') as f:\n    s = f.read().strip()\nn = len(s)\nout = []\ni = 0\nwhile i < n:\n    j = i\n    while j < n and s[j] == s[i]:\n        j += 1\n    out.append(f\"{j - i}{s[i]}\")            # ví dụ 'aaa' -> '3a'\n    i = j                                    # nhảy sang nhóm kế tiếp: tổng O(N)\nc = Counter(s)\nbest = min(c, key=lambda x: (-c[x], x))      # nhiều nhất, hòa thì ký tự nhỏ nhất\nwith open('RLECOMP.OUT', 'w') as f:\n    f.write(''.join(out) + '\\n' + f\"{best} {c[best]}\\n\")\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

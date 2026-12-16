@@ -1,0 +1,13 @@
+{
+ "bai": "NHIETDO",
+ "kyThuat": "Ngăn xếp đơn điệu (Monotonic Stack) lưu chỉ số",
+ "yTuong": "Subtask 1: với mỗi i quét ngược đến ngày nóng hơn – O(N²). Subtask 2: ngăn xếp lưu chỉ số các ngày có nhiệt độ giảm ngặt; tại ngày i, bỏ khỏi đỉnh mọi ngày có T ≤ T[i]; đỉnh còn lại là ngày j gần nhất nóng hơn. Mỗi chỉ số vào/ra ngăn xếp một lần. Lỗi hay gặp: dùng < thay cho ≤ (sai khi nhiệt độ bằng nhau), lưu giá trị thay vì chỉ số.",
+ "doPhucTap": "O(N)",
+ "loiHayGap": [
+  "Dùng < thay cho ≤ khi lấy ra: sai khi có nhiệt độ bằng nhau.",
+  "Lưu giá trị thay vì chỉ số nên không tính được khoảng cách.",
+  "In từng số bằng print trong vòng lặp: chậm, nên dùng ' '.join."
+ ],
+ "code": "# NHIETDO - Ngăn xếp đơn điệu lưu CHỈ SỐ. Độ phức tạp O(N)\nwith open('NHIETDO.INP') as f:\n    data = list(map(int, f.read().split()))\nn = data[0]\nt = data[1:1 + n]\nst = []                      # chỉ số các ngày, nhiệt độ giảm ngặt từ đáy lên đỉnh\nres = []\nfor i in range(n):\n    while st and t[st[-1]] <= t[i]:   # bỏ các ngày không nóng hơn hôm nay\n        st.pop()\n    if st:\n        res.append(i - st[-1])        # ngày gần nhất nóng hơn nằm ở đỉnh ngăn xếp\n    else:\n        res.append(i + 1)\n    st.append(i)\nwith open('NHIETDO.OUT', 'w') as f:\n    f.write(' '.join(map(str, res)) + '\\n')\n    f.write(str(max(res)) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}
