@@ -181,7 +181,9 @@ export default function TuHocPage() {
     });
     const nhomCoTaiLieu = NHOM.filter(g => docTheoNhom[g.key].length > 0);
     const nhomHienTai = docTheoNhom[nhom]?.length ? nhom : (nhomCoTaiLieu[0]?.key || 'LYTHUYET');
-    const hienThi = docTheoNhom[nhomHienTai] || [];
+    // Trong cùng một tuần: tài liệu hướng dẫn buổi học đứng trước đề kiểm tra
+    const thuTu = (d: any) => /huong-dan/i.test(d.name) ? 0 : 1;
+    const hienThi = [...(docTheoNhom[nhomHienTai] || [])].sort((x: any, y: any) => weekNum(x.weekName) - weekNum(y.weekName) || thuTu(x) - thuTu(y));
     const moTaNhom = NHOM.find(g => g.key === nhomHienTai)?.moTa || '';
     // Thẻ Cơ bản / Nâng cao: xếp tài liệu thành 3 khu theo giai đoạn (buổi 1–8, 9–16, 17–24)
     const MO_TA_GD: any = mode === 'DOI_TUYEN'
@@ -458,7 +460,7 @@ export default function TuHocPage() {
                                                     {cleanName}
                                                 </h3>
                                                 <p className="text-slate-500 text-xs line-clamp-2 mb-5 flex-1 font-medium">
-                                                    {moTaNhom}
+                                                    {/de-kiem-tra/i.test(doc.name) && !/goi-y/i.test(doc.name) ? 'Đề kiểm tra cuối giai đoạn – làm như thi thật, chấm xong mới mở gợi ý.' : moTaNhom}
                                                 </p>
                                                 <div className="flex items-center gap-2 mt-auto">
                                                     <button 
