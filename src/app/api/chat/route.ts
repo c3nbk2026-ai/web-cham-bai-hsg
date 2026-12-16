@@ -128,7 +128,7 @@ Học sinh cần tự rèn luyện tư duy thuật toán và tự tay viết cod
         });
         const reply = result.text || "Xin lỗi, thầy/cô không thể trả lời lúc này.";
 
-        return NextResponse.json({ reply });
+        return NextResponse.json({ reply, model: result.model });
     } catch (error: any) {
         console.error("Chat API Error:", error);
         return NextResponse.json({ error: "Trợ giảng AI tạm thời không trả lời được, em thử lại sau ít phút nhé." }, { status: 500 });

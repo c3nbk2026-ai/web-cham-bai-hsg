@@ -333,7 +333,7 @@ export default function LuyenDePage() {
 
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs md:text-sm font-semibold shadow-sm">
                     <span>🎯</span>
-                    <span>Lộ trình nước rút: đang mở <strong>07 đề trọng tâm</strong> (Tuần 9, 11, 12, 13, 15, 17, 18); 11 đề còn lại tạm khóa để tránh phân tâm.</span>
+                    <span>Lộ trình nước rút: đang mở <strong>07 đề trọng tâm</strong> (Tuần 9, 11, 12, 13, 15, 17, 18) và 03 đề giai đoạn 2 (Tuần 19, 20: 3 câu Dạng 1–2–3; Tuần 21: 3 câu Dạng 3); 11 đề còn lại tạm khóa để tránh phân tâm.</span>
                 </div>
             </div>
 

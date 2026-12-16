@@ -96,6 +96,9 @@ export async function GET() {
                     'TUAN 16': ['TEST_HOMESTAY', 'TEST_THUYEN'],
                     'TUAN 17': ['TEST_DOICHE', 'TEST_VUONDAU'],
                     'TUAN 18': ['TEST_TUKHOA', 'TEST_DENLONG'],
+                    'TUAN 19': ['TEST_DAYSAP', 'TEST_CATVAI', 'TEST_NHIETDO'],
+                    'TUAN 20': ['TEST_HANGCAY', 'TEST_SANKHAU', 'TEST_HAIDAU'],
+                    'TUAN 21': ['TEST_NHANGIONG', 'TEST_DOANLON', 'TEST_PHANCONG'],
                 };
                 const expectedOrder = problemOrder[folder] || [];
                 const sortedDeThi = [...deThiDirs].sort((a, b) => {

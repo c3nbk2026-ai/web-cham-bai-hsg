@@ -54,6 +54,9 @@ export async function GET() {
                     'TUAN 16': ['HOMESTAY', 'THUYEN'],
                     'TUAN 17': ['DOICHE', 'VUONDAU'],
                     'TUAN 18': ['TUKHOA', 'DENLONG'],
+                    'TUAN 19': ['DAYSAP', 'CATVAI', 'NHIETDO'],
+                    'TUAN 20': ['HANGCAY', 'SANKHAU', 'HAIDAU'],
+                    'TUAN 21': ['NHANGIONG', 'DOANLON', 'PHANCONG'],
                 };
                 const expectedOrder = problemOrderMap[week] || [];
                 problems = fs.readdirSync(testCasesDir)
@@ -76,6 +79,14 @@ export async function GET() {
                 if (match) {
                     title = `Đề thi HSG Lâm Đồng Dạng 1 & 2 (Đề số ${match[1]})`;
                 }
+            }
+            // Đề có từ 3 bài trở lên (giai đoạn 2) là đề Dạng 1 – 2 – 3
+            if (problems.length >= 3) {
+                title = title.replace('Dạng 1 & 2', 'Dạng 1 – 2 – 3');
+            }
+            // Đề 21: cả 3 câu đều Dạng 3 (chia để trị, deque, quay lui)
+            if (weekNum === 21) {
+                title = title.replace('Dạng 1 – 2 – 3', 'Dạng 3 chuyên sâu');
             }
 
             exams.push({

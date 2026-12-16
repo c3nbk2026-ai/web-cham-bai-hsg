@@ -11,15 +11,15 @@
  * Key sai hoặc model không tồn tại được "cho nghỉ" một thời gian để lần sau bỏ qua ngay.
  */
 
+// Ưu tiên các model Flash-Lite hạn mức Free Tier cao (15 RPM / 500 RPD), nhanh, ít bị nghẽn khi cả lớp hỏi cùng lúc;
+// chỉ dự phòng sang các bản Flash / Gemini 4 (5 RPM / 20 RPD) khi các bản Lite bận hoặc hết hạn mức.
 const DEFAULT_MODELS = [
-    'gemini-3.8-flash',
-    'gemini-3.7-flash',
-    'gemini-3.6-flash',
-    'gemini-3.5-flash',
     'gemini-3.5-flash-lite',
     'gemini-3.1-flash-lite',
-    'gemini-2.5-flash',
     'gemini-2.5-flash-lite',
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-4-hydrogen',
 ];
 
 function splitList(v: string | undefined): string[] {
@@ -78,13 +78,20 @@ export async function generateWithFallback(req: GeminiRequest): Promise<GeminiRe
     const offset = roundRobin++ % keys.length;
     let lastError = 'Không có model nào khả dụng';
 
-    const body = JSON.stringify({
+    const basePayload = {
         ...(req.systemInstruction ? { systemInstruction: { parts: [{ text: req.systemInstruction }] } } : {}),
         contents: req.contents,
-    });
+    };
 
     for (const model of models) {
         if (isCooling('model:' + model)) continue;
+
+        // Dòng Gemini 4 mặc định thinkingLevel HIGH khá chậm; hạ xuống MEDIUM để phản hồi nhanh cho lớp học
+        const body = JSON.stringify(
+            model.startsWith('gemini-4-')
+                ? { ...basePayload, generationConfig: { thinkingConfig: { thinkingLevel: 'MEDIUM' } } }
+                : basePayload
+        );
 
         for (let i = 0; i < keys.length; i++) {
             const key = keys[(offset + i) % keys.length];
@@ -125,7 +132,8 @@ export async function generateWithFallback(req: GeminiRequest): Promise<GeminiRe
                     continue;
                 }
                 if (res.status === 429) {
-                    coolDown(pairId, 60_000); // key này hết hạn mức với model này: nghỉ 1 phút
+                    const isDaily = /per.?day|daily|rpd/i.test(msg);
+                    coolDown(pairId, isDaily ? 15 * 60_000 : 60_000); // hết hạn mức ngày: nghỉ 15 phút; hạn mức phút: nghỉ 1 phút
                     continue;
                 }
                 if (res.status >= 500) continue; // máy chủ Google lỗi tạm thời: thử key khác

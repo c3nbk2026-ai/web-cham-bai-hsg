@@ -11,6 +11,15 @@ function formatDisplayName(fileName: string, week: string): string {
         .replace(/\.pdf$/i, '')
         .trim();
 
+    // Tài liệu gợi ý 3 bậc và sổ tay tự ôn (bổ sung 16/12/2026)
+    const matchGoiY = clean.match(/^goi[-_ ]?y[-_ ]?tu[-_ ]?giai[-_ ]?de[-_ ]?tuan[-_ ]?(\d+)/i);
+    if (matchGoiY) {
+        return `Gợi ý tự giải Đề số ${matchGoiY[1]} (3 bậc)`;
+    }
+    if (/^so[-_ ]?tay[-_ ]?tu[-_ ]?on[-_ ]?thi/i.test(clean)) {
+        return 'Sổ tay tự ôn thi HSG (đọc trước)';
+    }
+
     const match = clean.match(/^(?:huong[-_ ]?dan[-_ ]?tu[-_ ]?hoc|hướng[-_ ]?dẫn[-_ ]?tự[-_ ]?học)[-_ ]?tuan[-_ ]?(\d+)/i);
     if (match) {
         return `Hướng dẫn tự học tuần ${match[1]}`;
