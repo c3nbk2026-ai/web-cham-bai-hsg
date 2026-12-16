@@ -1,0 +1,3 @@
+TEST_TONGUOC|Đề luyện số 1 – Bài 1: TONGUOC (Tổng các ước)
+TEST_DONGDINH|Đề luyện số 1 – Bài 2: DONGDINH (Đóng đinh các thanh gỗ)
+TEST_NHAYDA|Đề luyện số 1 – Bài 3: NHAYDA (Ếch nhảy đá)

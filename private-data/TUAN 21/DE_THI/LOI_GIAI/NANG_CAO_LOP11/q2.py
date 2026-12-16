@@ -200,6 +200,29 @@ add(w=15, ma='QUANHAU', altmax=5, ten='Xếp quân hậu',
  alt='from itertools import permutations\nn=int(input()); c=0; f=None\nfor p in permutations(range(1,n+1)):\n    if len({p[i]+i for i in range(n)})==n and len({p[i]-i for i in range(n)})==n:\n        c+=1\n        if f is None: f=p\nprint(c); print(*f if f else [0])\n',
  gen=lambda i,R: '4' if i==1 else str([0,0,1,2,3,8,9,10,11,6,7][i]))
 
+# ---- Buổi 16: hàng đợi ưu tiên (heap) ----
+add(w=16, ma='NOIDAY', altmax=5, ten='Nối dây',
+ de='Có N đoạn dây với độ dài a_i. Mỗi lần nối hai đoạn dây độ dài x và y thành một đoạn độ dài x + y tốn x + y đồng. Hỏi nối tất cả thành một đoạn dây tốn ít nhất bao nhiêu đồng?',
+ vao='Dòng 1: N (1 ≤ N ≤ 10^5). Dòng 2: N số a_i (1 ≤ a_i ≤ 10^9).', ra='Một số nguyên là chi phí ít nhất.',
+ st='Subtask 1 (5 điểm): N ≤ 8. Subtask 2 (5 điểm): N ≤ 10^5.',
+ sol=RD+'import heapq\nn = int(data[0])\nh = list(map(int, data[1:1+n]))\nheapq.heapify(h)\nkq = 0\nwhile len(h) > 1:\n    x = heapq.heappop(h); y = heapq.heappop(h)     # luôn nối hai đoạn ngắn nhất\n    kq += x + y\n    heapq.heappush(h, x + y)\nprint(kq)\n',
+ alt='import sys\nfrom functools import lru_cache\nn=int(input()); a=tuple(sorted(map(int,input().split())))\n@lru_cache(None)\ndef f(t):\n    if len(t)==1: return 0\n    b=None\n    for i in range(len(t)):\n        for j in range(i+1,len(t)):\n            r=list(t); x=r[i]+r[j]; del r[j]; del r[i]; r.append(x)\n            v=x+f(tuple(sorted(r)))\n            b=v if b is None else min(b,v)\n    return b\nprint(f(a))\n',
+ gen=lambda i,R: '4\n4 3 2 6' if i==1 else (lambda n: f'{n}\n'+day(R,n,1,20 if i<=5 else 10**9))(ri(R,1,8) if i<=5 else 10**5))
+add(w=16, ma='LONTHUK', altmax=5, ten='Lớn thứ K',
+ de='Các bài thi được chấm lần lượt, bài thứ i được a_i điểm. Sau mỗi bài được chấm, ban tổ chức cần biết điểm lớn thứ K trong các bài đã chấm (tính cả các điểm bằng nhau); nếu chưa đủ K bài thì ghi −1.',
+ vao='Dòng 1: N, K (1 ≤ K ≤ N ≤ 2·10^5). Dòng 2: N số a_i (0 ≤ a_i ≤ 10^9).', ra='Một dòng gồm N số.',
+ st='Subtask 1 (5 điểm): N ≤ 1000. Subtask 2 (5 điểm): N ≤ 2·10^5.',
+ sol=RD+'import heapq\nn, k = int(data[0]), int(data[1])\nh = []          # heap nhỏ nhất chứa K điểm lớn nhất đã gặp\nkq = []\nfor x in map(int, data[2:2+n]):\n    if len(h) < k: heapq.heappush(h, x)\n    elif x > h[0]: heapq.heapreplace(h, x)\n    kq.append(h[0] if len(h) == k else -1)\nprint(*kq)\n',
+ alt='n,k=map(int,input().split()); a=list(map(int,input().split())); r=[]\nfor i in range(n):\n    b=sorted(a[:i+1],reverse=True); r.append(b[k-1] if i+1>=k else -1)\nprint(*r)\n',
+ gen=lambda i,R: '6 3\n5 1 9 3 7 2' if i==1 else (lambda n: f'{n} {ri(R,1,n) if i not in (7,8) else (1 if i==7 else n)}\n'+day(R,n,0,10 if i%2 else 10**9))(nsize(i,ri(R,1,1000),2*10**5)))
+add(w=16, ma='TRUNGVI', altmax=5, ten='Trung vị liên tục',
+ de='Lần lượt nhận N số. Sau mỗi lần nhận, in trung vị của các số đã nhận: sắp xếp tăng dần m số đã nhận, trung vị là số ở vị trí thứ (m + 1) / 2 làm tròn xuống (đánh số từ 1), tức số đứng giữa, hoặc số nhỏ hơn trong hai số giữa khi m chẵn.',
+ vao='Dòng 1: N (1 ≤ N ≤ 2·10^5). Dòng 2: N số nguyên (|a_i| ≤ 10^9).', ra='Một dòng gồm N số.',
+ st='Subtask 1 (5 điểm): N ≤ 1000. Subtask 2 (5 điểm): N ≤ 2·10^5.',
+ sol=RD+'import heapq\nn = int(data[0])\nduoi = []   # heap lớn nhất (lưu số đối) chứa nửa nhỏ, nhiều hơn hoặc bằng nửa lớn\ntren = []   # heap nhỏ nhất chứa nửa lớn\nkq = []\nfor x in map(int, data[1:1+n]):\n    if duoi and x > -duoi[0]: heapq.heappush(tren, x)\n    else: heapq.heappush(duoi, -x)\n    if len(duoi) > len(tren) + 1: heapq.heappush(tren, -heapq.heappop(duoi))\n    if len(tren) > len(duoi): heapq.heappush(duoi, -heapq.heappop(tren))\n    kq.append(-duoi[0])\nprint(*kq)\n',
+ alt='from bisect import insort\nn=int(input()); b=[]; r=[]\nfor x in map(int,input().split()):\n    insort(b,x); r.append(b[(len(b)+1)//2-1])\nprint(*r)\n',
+ gen=lambda i,R: '5\n5 2 8 1 9' if i==1 else (lambda n: f'{n}\n'+(L(range(n)) if i==7 else day(R,n,-10 if i%2 else -10**9,10 if i%2 else 10**9)))(nsize(i,ri(R,1,1000),2*10**5)))
+
 # ---- Buổi 16: đề kiểm tra GĐ2 (3 bài, 120 phút) ----
 add(w=16, kt=True, ma='NHIETKE', altmax=5, ten='Chờ ngày ấm hơn',
  de='Trạm khí tượng ghi nhiệt độ của N ngày liên tiếp. Với mỗi ngày, hỏi phải chờ thêm bao nhiêu ngày nữa mới có một ngày nóng hơn hẳn ngày đó. Nếu không có ngày nào như vậy thì ghi 0.',

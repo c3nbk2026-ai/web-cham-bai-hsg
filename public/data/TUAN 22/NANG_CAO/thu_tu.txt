@@ -1,3 +1,3 @@
-TEST_NGHICHTHE|Bài 1 – NGHICHTHE (Đếm nghịch thế)
-TEST_FIBOLON|Bài 2 – FIBOLON (Fibonacci chỉ số lớn)
-TEST_THAMBAN|Bài 3 – THAMBAN (Đi thăm các bạn)
+TEST_FIBOLON|Đề luyện số 2 – Bài 1: FIBOLON (Fibonacci chỉ số lớn)
+TEST_DEMVUNG|Đề luyện số 2 – Bài 2: DEMVUNG (Đếm hồ nước)
+TEST_SUAXAU|Đề luyện số 2 – Bài 3: SUAXAU (Sửa xâu)

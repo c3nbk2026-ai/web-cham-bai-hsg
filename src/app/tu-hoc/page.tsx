@@ -187,7 +187,7 @@ export default function TuHocPage() {
     const moTaNhom = NHOM.find(g => g.key === nhomHienTai)?.moTa || '';
     // Thẻ Cơ bản / Nâng cao: xếp tài liệu thành 3 khu theo giai đoạn (buổi 1–8, 9–16, 17–24)
     const MO_TA_GD: any = mode === 'DOI_TUYEN'
-        ? ['Làm bài như thi thật: đọc/ghi tệp, chấm theo subtask', 'Kỹ thuật Dạng 2 – buổi 16 có đề kiểm tra', 'Tiếp cận Dạng 3: quy hoạch động, BFS, chia để trị']
+        ? ['Làm bài như thi thật: đọc/ghi tệp, chấm theo subtask – buổi 8 có đề kiểm tra', 'Kỹ thuật Dạng 2 – buổi 16 có đề kiểm tra', 'Quy hoạch động, BFS, chia để trị – buổi 21–24 là đề luyện']
         : ['Nền tảng lập trình theo SGK Tin 10 – buổi 8 có đề kiểm tra', 'Số học và thuật toán cơ bản – buổi 16 có đề kiểm tra', 'Chuyên đề và luyện đề Dạng 1'];
     const phanGD: { ten: string | null; moTa: string; ds: any[] }[] = (mode !== 'LUYEN_DE' && nhomHienTai !== 'SOTAY')
         ? [[1, 8], [9, 16], [17, 24]].map(([tu, den], i) => ({

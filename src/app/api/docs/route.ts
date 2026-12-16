@@ -50,27 +50,26 @@ function giaiDoanCoBan(n: number): number {
     return n <= 8 ? 1 : n <= 16 ? 2 : 3;
 }
 function formatCoBan(fileName: string, week: string): string | null {
+    // Nhóm giai đoạn đã hiện ở tiêu đề khu, nên tên từng tài liệu chỉ ghi buổi
     const lower = fileName.toLowerCase();
-    if (lower.includes('so-tay-lo-trinh')) return 'Sổ tay lộ trình tự học lớp Cơ bản (đọc trước)';
-    // Đề kiểm tra cuối giai đoạn: GĐ1 ở buổi 8, GĐ2 ở buổi 16 (chia lại 16/12/2026)
+    if (lower.includes('so-tay-lo-trinh')) return 'Sổ tay lộ trình tự học (đọc trước)';
     const kt = lower.match(/de-kiem-tra-gd(\d)/);
-    if (kt) return lower.includes('goi-y') ? `Gợi ý 3 bậc – Đề kiểm tra Giai đoạn ${kt[1]}` : `Giai đoạn ${kt[1]} · Đề kiểm tra Giai đoạn ${kt[1]} (buổi ${kt[1] === '1' ? 8 : 16})`;
+    if (kt) return lower.includes('goi-y') ? `Gợi ý 3 bậc – Đề kiểm tra Giai đoạn ${kt[1]}` : `Đề kiểm tra Giai đoạn ${kt[1]} (sau buổi ${kt[1] === '1' ? 8 : 16})`;
     const n = parseInt(week.replace(/[^0-9]/g, ''), 10) || 0;
-    if (lower.includes('goi-y-tu-giai')) return `Gợi ý 3 bậc – Đề luyện Dạng 1 số ${n - 20} (buổi ${n})`;
-    if (lower.includes('huong-dan-tu-hoc')) {
-        return `Giai đoạn ${giaiDoanCoBan(n)} · Buổi ${n}` + (n >= 21 ? ` – Đề luyện Dạng 1 số ${n - 20}` : '');
-    }
+    if (lower.includes('goi-y-tu-giai')) return `Gợi ý 3 bậc – Đề luyện số ${n - 20} (buổi ${n})`;
+    if (lower.includes('huong-dan-tu-hoc')) return `Buổi ${n}` + (n >= 21 ? ` – Đề luyện số ${n - 20}` : '');
     return null;
 }
 
 // Gói Nâng cao lớp 11: 24 buổi, 3 giai đoạn (1–8, 9–16, 17–24)
 function formatNangCao(fileName: string, week: string): string | null {
     const lower = fileName.toLowerCase();
-    if (lower.includes('so-tay')) return 'Sổ tay lộ trình lớp 11 (đọc trước)';
+    if (lower.includes('so-tay')) return 'Sổ tay lộ trình tự học (đọc trước)';
+    const kt = lower.match(/de-kiem-tra-gd(\d)/);
+    if (kt) return lower.includes('goi-y') ? `Gợi ý 3 bậc – Đề kiểm tra Giai đoạn ${kt[1]}` : `Đề kiểm tra Giai đoạn ${kt[1]} (sau buổi ${kt[1] === '1' ? 8 : 16})`;
     const n = parseInt(week.replace(/[^0-9]/g, ''), 10) || 0;
-    const gd = n <= 8 ? 1 : n <= 16 ? 2 : 3;
-    if (lower.includes('goi-y')) return `Lớp 11 · Gợi ý 3 bậc – buổi ${n}`;
-    if (lower.includes('huong-dan')) return `Lớp 11 · GĐ${gd} · Buổi ${n}`;
+    if (lower.includes('goi-y')) return `Gợi ý 3 bậc – Đề luyện số ${n - 20} (buổi ${n})`;
+    if (lower.includes('huong-dan')) return `Buổi ${n}` + (n >= 21 ? ` – Đề luyện số ${n - 20}` : '');
     return null;
 }
 

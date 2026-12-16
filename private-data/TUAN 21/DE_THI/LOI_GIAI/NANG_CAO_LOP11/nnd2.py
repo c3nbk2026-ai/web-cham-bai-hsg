@@ -107,12 +107,25 @@ C[15] = dict(ten='QUAY LUI VÀ NHÁNH CẬN',
  huong={'LIETKEK':'Giá trị tiếp theo lớn hơn giá trị vừa chọn; giới hạn trên để còn đủ chỗ cho các số còn lại.',
         'TAPTONG':'Sắp xếp giảm dần, cắt nhánh khi tổng vượt S hoặc phần còn lại không đủ.',
         'QUANHAU':'Thử cột từ 1 đến N ở mỗi hàng để cách đầu tiên tìm được là nhỏ nhất theo từ điển.'})
-C[16] = dict(ten='ĐỀ KIỂM TRA GIAI ĐOẠN 2', kt=True,
+KT = {}
+KT[16] = dict(ten='ĐỀ KIỂM TRA GIAI ĐOẠN 2', kt=True,
  mo='Đề kiểm tra cuối Giai đoạn 2: 3 bài, làm trong 120 phút như thi thật. Không xem tài liệu và gợi ý trong lúc làm. Làm xong mới mở tệp "Gợi ý 3 bậc" để tự chữa.',
- mt=['Đọc cả 3 bài, xác định mỗi bài thuộc kỹ thuật nào của buổi 9–15.',
+ mt=['Đọc cả 3 bài, xác định mỗi bài thuộc kỹ thuật nào của buổi 9–16.',
      'Làm chắc Subtask 1 (cách trực tiếp) của cả 3 bài trước, sau đó mới tối ưu Subtask 2.',
      'Đạt từ 18/30 điểm là đủ để chuyển sang Giai đoạn 3.'],
  lt=[('Chiến thuật lấy điểm', 'Subtask 1 (4 điểm) chỉ cần vét cạn hoặc mô phỏng trực tiếp. Subtask 2 (6 điểm) cần đúng kỹ thuật: ngăn xếp, chặt nhị phân theo đáp án, sắp xếp – gộp đoạn.', None)],
  loi=['Chặt nhị phân sai cận nên lặp vô hạn: luôn thử với ví dụ.',
       'Nộp mà chưa chạy thử ví dụ, sai tên tệp .INP/.OUT.'],
  huong={})
+
+C[16] = dict(ten='HÀNG ĐỢI ƯU TIÊN (HEAP)',
+ mo='Hàng đợi ưu tiên luôn lấy ra được phần tử nhỏ nhất trong O(log N), kể cả khi liên tục thêm phần tử mới. Python có thư viện heapq. Buổi này khép lại Giai đoạn 2; làm xong 3 bài thì làm Đề kiểm tra Giai đoạn 2 (tài liệu riêng).',
+ mt=['Dùng heapq: heappush, heappop, heapify, heapreplace; xem phần tử nhỏ nhất bằng h[0].', 'Tạo heap lớn nhất bằng cách lưu số đối.', 'Kết hợp heap với tham lam và duy trì K phần tử lớn nhất.'],
+ lt=[('Thư viện heapq', 'Heap là list đặc biệt: h[0] luôn nhỏ nhất. Thêm và lấy ra đều O(log N).',
+      "import heapq\nh = [5, 1, 8]\nheapq.heapify(h)\nheapq.heappush(h, 3)\nx = heapq.heappop(h)      # x = 1\nprint(h[0])                # 3: nhỏ nhất còn lại"),
+     ('Heap lớn nhất', 'heapq chỉ có heap nhỏ nhất; muốn lấy lớn nhất thì đẩy -x vào và lấy ra -heappop(h).', None),
+     ('Giữ K phần tử lớn nhất', 'Dùng heap nhỏ nhất kích thước K: phần tử mới lớn hơn h[0] thì thay h[0]. Khi đó h[0] là phần tử lớn thứ K.', None)],
+ loi=['Sắp xếp lại cả danh sách sau mỗi lần thêm: O(N² log N).', 'Quên đổi dấu khi dùng heap lớn nhất.', 'Dùng list.sort() rồi pop(0): chậm.'],
+ huong={'NOIDAY':'Tham lam: luôn nối hai đoạn ngắn nhất (lấy hai lần heappop).',
+        'LONTHUK':'Heap nhỏ nhất giữ K điểm lớn nhất; h[0] là đáp án khi đủ K bài.',
+        'TRUNGVI':'Hai heap: nửa nhỏ (heap lớn nhất) và nửa lớn (heap nhỏ nhất), giữ cân bằng kích thước.'})

@@ -6,9 +6,10 @@ src = open(os.path.expanduser('~/w21/sotay2.py'), encoding='utf-8').read()
 exec(src[:src.index('def so_tay')])
 def load(f):
     sp = importlib.util.spec_from_file_location(f, os.path.expanduser(f'~/nc/{f}.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
-C = {}; PB = []
+C = {}; KT = {}; PB = []
 for k in ('1', '2', '3'):
-    if os.path.exists(os.path.expanduser(f'~/nc/nnd{k}.py')): C.update(load('nnd' + k).C)
+    if os.path.exists(os.path.expanduser(f'~/nc/nnd{k}.py')):
+        m = load('nnd' + k); C.update(m.C); KT.update(getattr(m, 'KT', {}))
     if os.path.exists(os.path.expanduser(f'~/nc/q{k}.py')): PB += load('q' + k).P
 BT = os.path.expanduser('~/nc/bt')
 GD = lambda w: 1 if w <= 8 else 2 if w <= 16 else 3
@@ -45,20 +46,21 @@ def bai(d, k, b, w, goi_y=True):
         dong(d, "Định hướng:", C[w]['huong'][b['ma']])
 def nop(d, w, ds):
     muc(d, "NỘP BÀI VÀ TỰ KIỂM TRA TRÊN WEB")
-    gach(d, [("Bước 1:", f"chọn thẻ Nâng cao · Lớp 11 → Luyện code → TUAN {w} → Loại bài 'Tự học lớp 11' → chọn bài ({', '.join('TEST_' + b['ma'] for b in ds)})."),
+    gach(d, [("Bước 1:", f"chọn thẻ Nâng cao → Luyện code → thẻ Buổi {w} → Chấm code, rồi chọn bài ({', '.join('TEST_' + b['ma'] for b in ds)})."),
              ("Bước 2:", "dán code (đọc tệp .INP, ghi tệp .OUT) rồi chấm. Mỗi bài 10 test: test 1–5 là Subtask 1, test 6–10 là Subtask 2 với dữ liệu lớn nhất."),
              ("Bước 3:", "Subtask 2 bị QUÁ THỜI GIAN thì ước lượng lại số phép tính; SAI thì tự sinh test nhỏ và so với lời giải trâu (buổi 2)."),
              ("Bước 4:", "ghi lỗi vào vở; hôm sau tự gõ lại bài khó nhất không nhìn tài liệu.")], dau='▸')
-def tai_lieu(w):
-    c = C[w]; d = base(); g = GD(w)
-    ds = [p for p in PB if p['w'] == w]
+def tai_lieu(w, c=None, kt_rieng=False):
+    c = c or C[w]; d = base(); g = GD(w)
+    # Buổi học: chỉ các bài thường; đề kiểm tra (kt) in thành tài liệu riêng; đề luyện: cả 3 bài
+    ds = [p for p in PB if p['w'] == w and (bool(p.get('kt')) == kt_rieng or p.get('de_luyen'))]
     para(d, "BỘ TÀI LIỆU HỌC TẬP MÔN TIN HỌC – NĂM HỌC 2026-2027", bold=True, align='c', size=11.5)
-    para(d, "HƯỚNG DẪN TỰ HỌC – NÂNG CAO (LỚP 11)", bold=True, align='c', size=17, before=6, after=0, color=XANH)
-    para(d, f"Giai đoạn {g} ({TEN_GD[g]}) – BUỔI {w}: {c['ten']}", bold=True, align='c', size=13, after=2)
+    para(d, "ĐỀ KIỂM TRA – NÂNG CAO (LỚP 11)" if kt_rieng else ("ĐỀ LUYỆN TỔNG HỢP – NÂNG CAO (LỚP 11)" if w >= 21 else "HƯỚNG DẪN TỰ HỌC – NÂNG CAO (LỚP 11)"), bold=True, align='c', size=17, before=6, after=0, color=XANH)
+    para(d, f"Giai đoạn {g} ({TEN_GD[g]}) – " + (c['ten'] + f" (SAU BUỔI {w})" if kt_rieng else f"BUỔI {w}: {c['ten']}"), bold=True, align='c', size=13, after=2)
     para(d, "Đọc dữ liệu từ tệp TENBAI.INP, ghi kết quả ra tệp TENBAI.OUT – chấm theo subtask như thi thật", italic=True, align='c', size=11.5, after=6)
     hop(d, c['mo'], mono=False, fill='FFF2CC', size=12)
     if c.get('kt'):
-        muc(d, "CÁCH LÀM ĐỀ KIỂM TRA"); gach(d, c['mt'])
+        muc(d, "CÁCH LÀM BÀI"); gach(d, c['mt'])
         for td, nd, code in c['lt']:
             para(d, td, bold=True, color=XANH, keep=True, before=4, align='l'); para(d, nd)
         muc(d, f"ĐỀ BÀI ({c.get('phut', 120)} PHÚT)")
@@ -80,5 +82,7 @@ def tai_lieu(w):
     return d
 o = os.path.expanduser('~/nc/out'); os.makedirs(o, exist_ok=True)
 ws = [int(x) for x in sys.argv[1:]] or sorted(C)
-for w in ws: tai_lieu(w).save(f'{o}/hs-nc-huong-dan-tu-hoc-tuan-{w}.docx')
+for w in ws:
+    tai_lieu(w).save(f'{o}/hs-nc-huong-dan-tu-hoc-tuan-{w}.docx')
+    if w in KT: tai_lieu(w, KT[w], kt_rieng=True).save(f'{o}/hs-nc-de-kiem-tra-gd{GD(w)}.docx')
 print('ok', ws)

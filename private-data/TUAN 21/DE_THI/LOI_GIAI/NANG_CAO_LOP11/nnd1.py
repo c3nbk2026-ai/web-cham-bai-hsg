@@ -113,12 +113,25 @@ C[7] = dict(ten='ĐỆ QUY VÀ LIỆT KÊ',
  huong={'NHIPHAN':'Chỉ đặt 1 khi ký tự trước đó không phải 1. Thử 0 trước rồi 1 để ra đúng thứ tự từ điển.',
         'THAPHN':'Chuyển N đĩa = chuyển N − 1 đĩa sang cọc trung gian, chuyển đĩa N, rồi chuyển N − 1 đĩa về đích. Đọc kỹ đề hỏi gì.',
         'PHANTICH':'Gọi f(n, k) là số cách viết n thành tổng các số hạng không vượt quá k.'})
-C[8] = dict(ten='ĐỀ KIỂM TRA GIAI ĐOẠN 1', kt=True,
+KT = {}
+KT[8] = dict(ten='ĐỀ KIỂM TRA GIAI ĐOẠN 1', kt=True,
  mo='Đây là đề kiểm tra cuối Giai đoạn 1: 3 bài, làm trong 120 phút như thi thật. Không xem tài liệu và gợi ý trong lúc làm. Làm xong mới mở tệp "Gợi ý 3 bậc" để tự chữa.',
  mt=['Phân bổ thời gian: đọc cả 3 bài (10 phút), làm chắc Subtask 1 của cả 3 bài trước, rồi mới nâng cấp lên Subtask 2.',
      'Tự kiểm tra bằng ví dụ và test tự nghĩ trước khi nộp.',
      'Đạt từ 18/30 điểm trở lên là đủ để chuyển sang Giai đoạn 2.'],
- lt=[('Chiến thuật lấy điểm', 'Mỗi bài có Subtask 1 (4 điểm) dữ liệu nhỏ: cách làm trực tiếp là đủ. Subtask 2 (6 điểm) cần áp dụng kiến thức buổi 1–7: số học, sắp xếp, tổng tiền tố 2D.', None)],
+ lt=[('Chiến thuật lấy điểm', 'Mỗi bài có Subtask 1 (4 điểm) dữ liệu nhỏ: cách làm trực tiếp là đủ. Subtask 2 (6 điểm) cần áp dụng kiến thức buổi 1–8: số học, sắp xếp, tìm kiếm nhị phân, tổng tiền tố 2D.', None)],
  loi=['Sa đà vào một bài khó, bỏ trắng hai bài còn lại.',
       'Nộp mà chưa chạy thử ví dụ, sai tên tệp .INP/.OUT.'],
  huong={})
+
+C[8] = dict(ten='TÌM KIẾM NHỊ PHÂN VÀ THƯ VIỆN BISECT',
+ mo='Trên dãy đã sắp xếp, tìm kiếm nhị phân trả lời câu hỏi "có bao nhiêu số ≤ x", "số gần x nhất" chỉ trong khoảng 17 bước với N = 10^5. Python có sẵn thư viện bisect làm việc này. Buổi này khép lại Giai đoạn 1; làm xong 3 bài thì làm Đề kiểm tra Giai đoạn 1 (tài liệu riêng).',
+ mt=['Dùng bisect_left, bisect_right trên dãy đã sắp xếp.', 'Trả lời Q câu hỏi trong O((N + Q) log N) thay vì O(N·Q).', 'Kết hợp sắp xếp + bisect để đếm cặp.'],
+ lt=[('bisect_left và bisect_right', 'bisect_left(a, x) là số phần tử < x (cũng là vị trí đầu tiên có a[k] ≥ x). bisect_right(a, x) là số phần tử ≤ x.',
+      "from bisect import bisect_left, bisect_right\na = [1, 3, 5, 5, 7]\nprint(bisect_left(a, 5), bisect_right(a, 5))   # 2 4\n# số phần tử trong [L, R] = bisect_right(a, R) - bisect_left(a, L)"),
+     ('Phần tử gần x nhất', 'Sau khi tìm k = bisect_left(a, x), chỉ có hai ứng viên: a[k] (nhỏ nhất ≥ x) và a[k − 1] (lớn nhất < x). Nhớ kiểm tra k có nằm trong dãy.', None),
+     ('Đếm cặp sau khi sắp xếp', 'Với mỗi i, các j > i thỏa a[j] ≤ a[i] + D là một đoạn liền nhau ngay sau i; độ dài đoạn tìm bằng bisect_right.', None)],
+ loi=['Dùng bisect trên dãy chưa sắp xếp.', 'Nhầm bisect_left với bisect_right khi có phần tử bằng x.', 'Quên trường hợp k = 0 hoặc k = N khi lấy a[k − 1], a[k].'],
+ huong={'DEMKHOANG':'Sắp xếp một lần; mỗi câu hỏi là hiệu hai lần bisect.',
+        'GIATRIGAN':'So hai ứng viên a[k − 1] và a[k]; cách đều thì lấy số nhỏ hơn.',
+        'CAPCHENH':'Sắp xếp; với mỗi i cộng bisect_right(a, a[i] + D) − i − 1.'})

@@ -1,3 +1,3 @@
-TEST_TONGDUONG|Bài 1 – TONGDUONG (Đường đi nhiều quà nhất)
-TEST_DEMDUONG|Bài 2 – DEMDUONG (Đếm đường đi trên lưới)
-TEST_VUONGLON|Bài 3 – VUONGLON (Hình vuông toàn số 1)
+TEST_MECUNG|Bài 1 – MECUNG (Thoát mê cung)
+TEST_LANCHAY|Bài 2 – LANCHAY (Đám cháy lan)
+TEST_NGHICHTHE|Bài 3 – NGHICHTHE (Đếm nghịch thế)

@@ -19,11 +19,11 @@ const TEN_CO_BAN: Record<number, string> = {
 };
 const TEN_NANG_CAO: Record<number, string> = {
     1: 'Đọc/ghi tệp, cấu trúc bài thi', 2: 'Độ phức tạp, cộng dồn, tự sinh test', 3: 'Số học nâng cao', 4: 'Sắp xếp nhiều tiêu chí, xử lý đoạn',
-    5: 'Xâu nâng cao', 6: 'Mảng hai chiều, tiền tố 2D', 7: 'Đệ quy và liệt kê', 8: 'Đề kiểm tra Giai đoạn 1',
+    5: 'Xâu nâng cao', 6: 'Mảng hai chiều, tiền tố 2D', 7: 'Đệ quy và liệt kê', 8: 'Tìm kiếm nhị phân, bisect',
     9: 'Hai con trỏ, cửa sổ trượt', 10: 'Chặt nhị phân theo đáp án', 11: 'Tham lam', 12: 'Ngăn xếp',
-    13: 'Hàng đợi và deque', 14: 'Mảng hiệu và từ điển', 15: 'Quay lui, nhánh cận', 16: 'Đề kiểm tra Giai đoạn 2',
-    17: 'Quy hoạch động 1', 18: 'Quy hoạch động 2', 19: 'Quy hoạch động 3', 20: 'Quy hoạch động trên lưới',
-    21: 'BFS trên lưới', 22: 'Chia để trị, nhánh cận', 23: 'Đề luyện tổng hợp 1', 24: 'Đề luyện tổng hợp 2',
+    13: 'Hàng đợi và deque', 14: 'Mảng hiệu và từ điển', 15: 'Quay lui, nhánh cận', 16: 'Hàng đợi ưu tiên (heap)',
+    17: 'Quy hoạch động một chiều', 18: 'Quy hoạch động: cái túi, đổi tiền', 19: 'Quy hoạch động trên xâu và lưới', 20: 'BFS trên lưới, chia để trị',
+    21: 'Đề luyện tổng hợp số 1', 22: 'Đề luyện tổng hợp số 2', 23: 'Đề luyện tổng hợp số 3', 24: 'Đề luyện tổng hợp số 4',
 };
 const GIAI_DOAN = {
     CO_BAN: [
@@ -32,9 +32,9 @@ const GIAI_DOAN = {
         { ten: 'Giai đoạn 3', moTa: 'Chuyên đề và luyện đề Dạng 1', tu: 17, den: 24 },
     ],
     NANG_CAO: [
-        { ten: 'Giai đoạn 1', moTa: 'Làm bài như thi thật: đọc/ghi tệp, chấm theo subtask', tu: 1, den: 8 },
+        { ten: 'Giai đoạn 1', moTa: 'Làm bài như thi thật: đọc/ghi tệp, chấm theo subtask – buổi 8 có đề kiểm tra', tu: 1, den: 8 },
         { ten: 'Giai đoạn 2', moTa: 'Kỹ thuật Dạng 2 – buổi 16 có đề kiểm tra', tu: 9, den: 16 },
-        { ten: 'Giai đoạn 3', moTa: 'Tiếp cận Dạng 3: quy hoạch động, BFS, chia để trị', tu: 17, den: 24 },
+        { ten: 'Giai đoạn 3', moTa: 'Quy hoạch động, BFS, chia để trị – buổi 21–24 là đề luyện', tu: 17, den: 24 },
     ],
 };
 const MAU = ['from-emerald-500 to-teal-600', 'from-sky-500 to-indigo-600', 'from-violet-500 to-fuchsia-600'];
@@ -103,7 +103,7 @@ export default function LoTrinhPage() {
                             {huongDan ? (
                                 <a href={encodeURI(huongDan.url)} target="_blank" rel="noopener noreferrer"
                                     className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center shadow-md shadow-emerald-500/20 transition-all hover:scale-[1.02]">
-                                    {nangCao && (coKT || coDeLuyen) ? 'Đọc đề' : 'Đọc tài liệu'}
+                                    {coDeLuyen ? 'Đọc đề' : 'Đọc tài liệu'}
                                 </a>
                             ) : <span className="w-full py-2 px-3 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs text-center">Chưa có tài liệu</span>}
                             <button onClick={() => router.push(`/?week=${encodeURIComponent(week)}&cat=${bo}`)}

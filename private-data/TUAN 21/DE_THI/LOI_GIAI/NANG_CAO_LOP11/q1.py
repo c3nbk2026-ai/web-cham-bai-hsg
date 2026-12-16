@@ -224,6 +224,29 @@ add(w=7, ma='PHANTICH', ten='Phân tích thành tổng',
  alt='n=int(input())\nf=[1]+[0]*n\nfor k in range(1,n+1):\n    for s in range(k,n+1): f[s]+=f[s-k]\nprint(f[n])\n',
  gen=lambda i,R: {1:'4',2:'1',3:'7',4:'20',5:'25',6:'60',7:'85',8:'100',9:'115',10:'120'}[i])
 
+# ---- Buổi 8: tìm kiếm nhị phân và bisect ----
+add(w=8, ma='DEMKHOANG', altmax=5, ten='Đếm số trong khoảng',
+ de='Cho dãy N số nguyên và Q câu hỏi, mỗi câu hỏi gồm hai số L, R (L ≤ R): đếm số phần tử của dãy có giá trị nằm trong đoạn [L, R].',
+ vao='Dòng 1: N, Q (1 ≤ N, Q ≤ 10^5). Dòng 2: N số nguyên a_i (|a_i| ≤ 10^9). Q dòng tiếp: L, R.', ra='Q dòng, mỗi dòng một kết quả.',
+ st='Subtask 1 (5 điểm): N, Q ≤ 1000. Subtask 2 (5 điểm): N, Q ≤ 10^5.',
+ sol=RD+'from bisect import bisect_left, bisect_right\nn, q = int(data[0]), int(data[1])\na = sorted(map(int, data[2:2+n]))\nkq = []\nfor i in range(q):\n    l, r = int(data[2+n+2*i]), int(data[3+n+2*i])\n    kq.append(bisect_right(a, r) - bisect_left(a, l))\nprint("\\n".join(map(str, kq)))\n',
+ alt='n,q=map(int,input().split()); a=list(map(int,input().split()))\nfor _ in range(q):\n    l,r=map(int,input().split()); print(sum(1 for x in a if l<=x<=r))\n',
+ gen=lambda i,R: '6 3\n5 1 9 3 5 7\n3 5\n6 6\n0 100' if i==1 else (lambda n,q,hi: f'{n} {q}\n'+day(R,n,-hi,hi)+'\n'+'\n'.join((lambda l: f'{l} {l+ri(R,0,hi)}')(ri(R,-hi,hi)) for _ in range(q)))(nsize(i,ri(R,1,1000),10**5),nsize(i,ri(R,1,1000),10**5),20 if i<=3 else 10**9))
+add(w=8, ma='GIATRIGAN', altmax=5, ten='Giá trị gần nhất',
+ de='Cho dãy N số nguyên và Q số x. Với mỗi x, tìm phần tử của dãy có giá trị gần x nhất (|a_i − x| nhỏ nhất); nếu có hai giá trị cách đều thì chọn giá trị nhỏ hơn.',
+ vao='Dòng 1: N, Q (1 ≤ N, Q ≤ 10^5). Dòng 2: N số nguyên a_i. Dòng 3: Q số nguyên x (mọi số có trị tuyệt đối ≤ 10^9).', ra='Một dòng gồm Q số là kết quả cho từng x.',
+ st='Subtask 1 (5 điểm): N, Q ≤ 1000. Subtask 2 (5 điểm): N, Q ≤ 10^5.',
+ sol=RD+'from bisect import bisect_left\nn, q = int(data[0]), int(data[1])\na = sorted(map(int, data[2:2+n]))\nkq = []\nfor x in map(int, data[2+n:2+n+q]):\n    k = bisect_left(a, x)          # a[k] là phần tử nhỏ nhất ≥ x\n    ung = []\n    if k < n: ung.append(a[k])\n    if k > 0: ung.append(a[k-1])\n    kq.append(min(ung, key=lambda v: (abs(v - x), v)))\nprint(*kq)\n',
+ alt='n,q=map(int,input().split()); a=list(map(int,input().split()))\nprint(*[min(a,key=lambda v:(abs(v-x),v)) for x in map(int,input().split())])\n',
+ gen=lambda i,R: '5 4\n10 3 7 20 15\n8 5 17 100' if i==1 else (lambda n,q,hi: f'{n} {q}\n'+day(R,n,-hi,hi)+'\n'+day(R,q,-hi-5,hi+5))(nsize(i,ri(R,1,1000),10**5),nsize(i,ri(R,1,1000),10**5),30 if i<=3 else 10**9))
+add(w=8, ma='CAPCHENH', altmax=5, ten='Cặp chênh lệch nhỏ',
+ de='Cho dãy N số nguyên và số D. Đếm số cặp (i, j) với i < j mà |a_i − a_j| ≤ D.',
+ vao='Dòng 1: N, D (1 ≤ N ≤ 10^5; 0 ≤ D ≤ 10^9). Dòng 2: N số nguyên a_i (|a_i| ≤ 10^9).', ra='Một số nguyên là số cặp.',
+ st='Subtask 1 (5 điểm): N ≤ 1000. Subtask 2 (5 điểm): N ≤ 10^5.',
+ sol=RD+'from bisect import bisect_right\nn, d = int(data[0]), int(data[1])\na = sorted(map(int, data[2:2+n]))\nkq = 0\nfor i in range(n):\n    # các phần tử đứng sau i có giá trị ≤ a[i] + d\n    kq += bisect_right(a, a[i] + d) - i - 1\nprint(kq)\n',
+ alt='n,d=map(int,input().split()); a=list(map(int,input().split()))\nprint(sum(1 for i in range(n) for j in range(i+1,n) if abs(a[i]-a[j])<=d))\n',
+ gen=lambda i,R: '5 2\n1 4 2 8 3' if i==1 else (lambda n: f'{n} {ri(R,0,[0,0,3,0,10,100,10,10**6,0,10**9,1000][i])}\n'+day(R,n,-[0,0,10,10,100,10**4,10**4,10**9,5,10**9,10**6][i],[0,0,10,10,100,10**4,10**4,10**9,5,10**9,10**6][i]))(nsize(i,ri(R,1,1000),10**5)))
+
 # ---- Buổi 8: đề kiểm tra GĐ1 (3 bài, 120 phút) ----
 SANG='def sang(n):\n    nt = bytearray([1]) * (n + 1)\n    nt[0] = 0\n    if n >= 1: nt[1] = 0\n    i = 2\n    while i * i <= n:\n        if nt[i]:\n            nt[i*i::i] = bytearray(len(range(i*i, n + 1, i)))\n        i += 1\n    return nt\n'
 add(w=8, kt=True, ma='BAUOC', ten='Số có đúng ba ước',

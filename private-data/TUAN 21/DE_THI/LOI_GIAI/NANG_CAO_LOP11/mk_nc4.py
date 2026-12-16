@@ -19,8 +19,8 @@ def dau_trang(d, a, b, c):
     para(d, a, bold=True, align='c', size=17, before=6, after=0, color=XANH)
     para(d, b, bold=True, align='c', size=12.5, after=2)
     para(d, c, italic=True, align='c', size=11.5, after=6)
-def goi_y(w, tieu_de):
-    d = base(); ds = [p for p in PB if p['w'] == w]
+def goi_y(w, tieu_de, ten_file, kt=False):
+    d = base(); ds = [p for p in PB if p['w'] == w and (bool(p.get('kt')) == kt or p.get('de_luyen'))]
     dau_trang(d, "GỢI Ý TỰ GIẢI 3 BẬC – NÂNG CAO (LỚP 11)", tieu_de, "Chỉ mở sau khi đã làm xong đề hoặc tự nghĩ ít nhất 15 phút – đọc từng bậc rồi quay lại tự làm")
     hop(d, "Bậc 1 giúp hiểu đúng đề và nhận ra dạng bài. Bậc 2 cho ý tưởng thuật toán và lý do nó đủ nhanh cho Subtask 2. Bậc 3 là code chính (đọc/ghi tệp). Nếu phải mở bậc 3, hôm sau hãy tự gõ lại cả bài không nhìn gợi ý và nộp lại.", mono=False, fill='FFF2CC', size=12)
     for k, p in enumerate(ds, 1):
@@ -33,16 +33,16 @@ def goi_y(w, tieu_de):
             shade(c._tc, mau); para(d, '', after=0)
         para(d, "Bậc 3 – Phần code chính:", bold=True, keep=True, after=1)
         hop2(d, b3, fill='FCE4D6')
-    d.save(f'{O}/hs-nc-goi-y-tu-giai-de-tuan-{w}.docx')
+    d.save(f'{O}/{ten_file}.docx')
 def so_tay():
     d = base()
     dau_trang(d, "SỔ TAY LỘ TRÌNH TỰ HỌC – NÂNG CAO", "LẬP TRÌNH PYTHON LỚP 11 – 24 BUỔI – 3 GIAI ĐOẠN", "Đọc trước khi bắt đầu buổi 1 – dùng kèm thẻ Nâng cao · Lớp 11 trên web")
     hop(d, "Mục tiêu: làm bài như thi thật (đọc/ghi tệp, chấm theo subtask), nắm các kỹ thuật Dạng 2 và tiếp cận Dạng 3 (quy hoạch động, BFS, chia để trị) của đề thi học sinh giỏi. Học xong gói này, em đủ nền tảng để vào phần Luyện đề của đội tuyển.", mono=False, fill='FFF2CC', size=12)
     muc(d, "1. BA GIAI ĐOẠN CỦA LỘ TRÌNH")
     bang(d, [["Giai đoạn", "Buổi", "Nội dung", "Mốc kiểm tra"],
-             ["1. Làm bài như thi thật", "1 – 8", "Đọc/ghi tệp, độ phức tạp, cộng dồn, số học nâng cao, sắp xếp nhiều tiêu chí, xâu, mảng 2 chiều, đệ quy", "Buổi 8: đề kiểm tra 3 bài, 120 phút – đạt từ 18/30"],
-             ["2. Kỹ thuật Dạng 2", "9 – 16", "Hai con trỏ, chặt nhị phân theo đáp án, tham lam, ngăn xếp, deque, mảng hiệu, quay lui – nhánh cận", "Buổi 16: đề kiểm tra 3 bài, 120 phút – đạt từ 18/30"],
-             ["3. Tiếp cận Dạng 3", "17 – 24", "Quy hoạch động (dãy, cái túi, xâu, lưới), BFS trên lưới, chia để trị; 2 đề luyện tổng hợp", "Buổi 23, 24: đề luyện 135 phút – đạt từ 20/30"]],
+             ["1. Làm bài như thi thật", "1 – 8", "Đọc/ghi tệp, độ phức tạp, cộng dồn, số học nâng cao, sắp xếp nhiều tiêu chí, xâu, mảng 2 chiều, đệ quy, tìm kiếm nhị phân", "Sau buổi 8: Đề kiểm tra Giai đoạn 1 (3 bài, 120 phút) – đạt từ 18/30"],
+             ["2. Kỹ thuật Dạng 2", "9 – 16", "Hai con trỏ, chặt nhị phân theo đáp án, tham lam, ngăn xếp, deque, mảng hiệu, quay lui – nhánh cận, heap", "Sau buổi 16: Đề kiểm tra Giai đoạn 2 (3 bài, 120 phút) – đạt từ 18/30"],
+             ["3. Tiếp cận Dạng 3", "17 – 24", "Quy hoạch động (dãy, cái túi, xâu, lưới), BFS trên lưới, chia để trị (buổi 17 – 20); 4 đề luyện tổng hợp (buổi 21 – 24)", "Mỗi đề luyện 135 phút – đạt từ 20/30"]],
          [3.4, 1.5, 7.5, 5.0])
     para(d, "Trên web: chọn thẻ Nâng cao · Lớp 11 → Luyện code để xem các buổi chia theo 3 giai đoạn; mỗi buổi có nút Đọc tài liệu và Chấm code. Buổi n tương ứng với TUAN n.", italic=True)
     muc(d, "2. KHUÔN BÀI LÀM BẮT BUỘC")
@@ -66,12 +66,13 @@ def so_tay():
     rows = [["Buổi", "Chủ đề", "Bài 1", "Bài 2", "Bài 3", "Ngày xong"]]
     for w in range(1, 25):
         rows.append([str(w), C[w]['ten'].capitalize(), "/10", "/10", "/10", ""])
+        if w in (8, 16): rows.append(["KT", f"Đề kiểm tra Giai đoạn {w // 8} (3 bài)", "/10", "/10", "/10", ""])
     bang(d, rows, [1.3, 7.4, 1.6, 1.6, 1.6, 3.9], size=10.5)
     para(d, "Tài liệu tự học môn Tin học năm học 2026-2027 – Tổ Tin học, Trường THCS&THPT Nguyễn Bỉnh Khiêm.", italic=True, align='c', size=11, before=6)
     d.save(f'{O}/hs-nc-so-tay-lo-trinh-lop-11.docx')
 so_tay()
-goi_y(8, "ĐỀ KIỂM TRA GIAI ĐOẠN 1 (BUỔI 8)")
-goi_y(16, "ĐỀ KIỂM TRA GIAI ĐOẠN 2 (BUỔI 16)")
-goi_y(23, "ĐỀ LUYỆN TỔNG HỢP SỐ 1 (BUỔI 23)")
-goi_y(24, "ĐỀ LUYỆN TỔNG HỢP SỐ 2 (BUỔI 24)")
+goi_y(8, "ĐỀ KIỂM TRA GIAI ĐOẠN 1 (SAU BUỔI 8)", 'hs-nc-goi-y-tu-giai-de-kiem-tra-gd1', kt=True)
+goi_y(16, "ĐỀ KIỂM TRA GIAI ĐOẠN 2 (SAU BUỔI 16)", 'hs-nc-goi-y-tu-giai-de-kiem-tra-gd2', kt=True)
+for w in range(21, 25):
+    goi_y(w, f"ĐỀ LUYỆN TỔNG HỢP SỐ {w - 20} (BUỔI {w})", f'hs-nc-goi-y-tu-giai-de-tuan-{w}')
 print('ok')
