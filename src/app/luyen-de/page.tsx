@@ -47,7 +47,9 @@ export default function LuyenDePage() {
                 console.error("Lỗi tải đề thi:", err);
                 setIsLoading(false);
             });
-    }, [setMode]);
+        // Chỉ chạy 1 lần khi mở trang: nếu chạy lại theo setMode sẽ kéo thẻ về Luyện đề khi HS bấm Cơ bản/Nâng cao
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
