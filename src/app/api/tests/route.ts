@@ -99,6 +99,7 @@ export async function GET() {
                     'TUAN 19': ['TEST_DAYSAP', 'TEST_CATVAI', 'TEST_NHIETDO'],
                     'TUAN 20': ['TEST_HANGCAY', 'TEST_SANKHAU', 'TEST_HAIDAU'],
                     'TUAN 21': ['TEST_NHANGIONG', 'TEST_DOANLON', 'TEST_PHANCONG'],
+                    'TUAN 22': ['TEST_NGOAC', 'TEST_GANNHAT', 'TEST_TONGLT', 'TEST_CAITUI', 'TEST_LUOI'],
                 };
                 const expectedOrder = problemOrder[folder] || [];
                 const sortedDeThi = [...deThiDirs].sort((a, b) => {

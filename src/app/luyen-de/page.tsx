@@ -333,7 +333,7 @@ export default function LuyenDePage() {
 
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs md:text-sm font-semibold shadow-sm">
                     <span>🎯</span>
-                    <span>Lộ trình nước rút: làm <strong>03 đề Giai đoạn 2</strong> trước, sau đó <strong>07 đề trọng tâm</strong> Giai đoạn 1.</span>
+                    <span>Lộ trình nước rút: làm <strong>04 đề Giai đoạn 2</strong> trước, sau đó <strong>07 đề trọng tâm</strong> Giai đoạn 1.</span>
                 </div>
                 <div>
                     <a

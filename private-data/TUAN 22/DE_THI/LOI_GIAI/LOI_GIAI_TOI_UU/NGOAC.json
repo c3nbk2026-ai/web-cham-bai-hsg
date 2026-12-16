@@ -1,0 +1,14 @@
+{
+ "bai": "NGOAC",
+ "kyThuat": "Ngăn xếp (stack)",
+ "yTuong": "Duyệt từng ký tự: gặp ngoặc mở thì đẩy vào ngăn xếp; gặp ngoặc đóng thì ngăn xếp phải khác rỗng và đỉnh phải là ngoặc mở cùng loại (lấy đỉnh ra), nếu không thì kết luận NO ngay. Hết xâu mà ngăn xếp còn phần tử thì cũng NO. Bẫy: chỉ đếm số ngoặc mở/đóng (sai với \"([)]\" và \")(\"); quên kiểm tra ngăn xếp rỗng trước khi lấy đỉnh (lỗi chạy với \")(\"); quên kiểm tra ngăn xếp còn dư ở cuối (sai với \"((\"). Cách thay thế liên tục \"()\", \"[]\", \"{}\" bằng xâu rỗng đúng nhưng O(|S|²) trường hợp xấu.",
+ "doPhucTap": "O(|S|)",
+ "loiHayGap": [
+  "Chỉ đếm số ngoặc mở bằng số ngoặc đóng: sai với \"([)]\" và \")(\".",
+  "Gọi st.pop() khi ngăn xếp rỗng: lỗi chạy (RTE).",
+  "Quên kiểm tra ngăn xếp còn dư sau khi duyệt hết: sai với \"((\".",
+  "Đọc xâu bằng input() rồi quên strip() ký tự xuống dòng."
+ ],
+ "code": "# NGOAC - Ngăn xếp: gặp ngoặc mở thì đẩy vào, gặp ngoặc đóng thì so với đỉnh\nwith open('NGOAC.INP') as f:\n    s = f.read().strip()\ncap = {')': '(', ']': '[', '}': '{'}     # ngoặc đóng -> ngoặc mở tương ứng\nst = []\nok = True\nfor c in s:\n    if c in '([{':\n        st.append(c)\n    elif not st or st.pop() != cap[c]:  # ngăn xếp rỗng hoặc sai loại ngoặc\n        ok = False\n        break\nif st:                                  # còn ngoặc mở chưa được đóng\n    ok = False\nwith open('NGOAC.OUT', 'w') as f:\n    f.write('YES\\n' if ok else 'NO\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

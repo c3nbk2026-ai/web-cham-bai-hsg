@@ -1,0 +1,17 @@
+{
+  "_ghi_chu": "Cấu hình chấm chuẩn HSG. Subtask 1: test 1-10, Subtask 2: test 11-20.",
+  "diemToiDa": 10,
+  "gioiHanThoiGianGiay": 3,
+  "subtasks": [
+    {
+      "ten": "Subtask 1",
+      "tests": "1-10",
+      "diem": 5.0
+    },
+    {
+      "ten": "Subtask 2",
+      "tests": "11-20",
+      "diem": 5.0
+    }
+  ]
+}

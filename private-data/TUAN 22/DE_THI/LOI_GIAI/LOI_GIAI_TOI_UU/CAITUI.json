@@ -1,0 +1,13 @@
+{
+ "bai": "CAITUI",
+ "kyThuat": "Quy hoạch động cái túi 0/1",
+ "yTuong": "dp[c] = tổng hữu ích lớn nhất với tổng khối lượng ≤ c. Với mỗi món (w, v), duyệt c từ W GIẢM về w: dp[c] = max(dp[c], dp[c − w] + v). Duyệt giảm để mỗi món chỉ được chọn một lần (duyệt tăng sẽ thành bài cái túi không giới hạn – sai). Đáp án dp[W]. Subtask 1: duyệt 2^n tập con (2,0 điểm). Bẫy: tham lam theo tỉ lệ v/w cho kết quả sai; dùng mảng 2 chiều vẫn đúng nhưng tốn bộ nhớ hơn.",
+ "doPhucTap": "O(n·W)",
+ "loiHayGap": [
+  "Duyệt c tăng dần: một món bị chọn nhiều lần (thành cái túi không giới hạn).",
+  "Tham lam theo v/w: sai ở nhiều test.",
+  "Duyệt 2^n tập con: chỉ đạt Subtask 1 (n ≤ 15)."
+ ],
+ "code": "# CAITUI - Quy hoạch động cái túi 0/1, mảng 1 chiều duyệt sức chứa GIẢM dần\nwith open('CAITUI.INP') as f:\n    d = list(map(int, f.read().split()))\nn, W = d[0], d[1]\ndp = [0] * (W + 1)              # dp[c] = giá trị lớn nhất với tổng khối lượng <= c\nfor i in range(n):\n    w, v = d[2 + 2 * i], d[3 + 2 * i]\n    for c in range(W, w - 1, -1):    # giảm dần để mỗi đồ vật chỉ chọn 1 lần\n        if dp[c - w] + v > dp[c]:\n            dp[c] = dp[c - w] + v\nwith open('CAITUI.OUT', 'w') as f:\n    f.write(str(dp[W]) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

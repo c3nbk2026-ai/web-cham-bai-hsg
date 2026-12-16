@@ -1,0 +1,13 @@
+{
+ "bai": "GANNHAT",
+ "kyThuat": "Ngăn xếp đơn điệu lưu chỉ số",
+ "yTuong": "Duyệt i từ trái sang phải, ngăn xếp lưu chỉ số các ngày CHƯA tìm được ngày lớn hơn (giá trị không tăng từ đáy lên đỉnh). Khi gặp a[i]: trong khi đỉnh có a[đỉnh] < a[i] thì kết quả của đỉnh là a[i], lấy đỉnh ra; sau đó đẩy i vào. Các chỉ số còn lại cuối cùng có kết quả −1. Mỗi chỉ số vào/ra đúng một lần nên O(N). Subtask 1: hai vòng lặp O(N²) (2,0 điểm). Bẫy: dùng ≤ thay cho < (đề yêu cầu lớn hơn HẲN); in từng số bằng print trong vòng lặp gây chậm.",
+ "doPhucTap": "O(N)",
+ "loiHayGap": [
+  "Dùng ≤ thay cho <: sai khi có giá trị bằng nhau (đề yêu cầu lớn hơn HẲN).",
+  "Lưu giá trị thay vì chỉ số nên không biết ghi kết quả vào vị trí nào.",
+  "In bằng print trong vòng lặp N = 2·10^5 lần: chậm, nên dùng ' '.join."
+ ],
+ "code": "# GANNHAT - Ngăn xếp đơn điệu lưu CHỈ SỐ các phần tử chưa tìm được số lớn hơn\nwith open('GANNHAT.INP') as f:\n    d = list(map(int, f.read().split()))\nn = d[0]\na = d[1:1 + n]\nres = [-1] * n                  # mặc định -1 (không có số lớn hơn bên phải)\nst = []                         # giá trị a[st] giảm dần (không tăng) từ đáy lên đỉnh\nfor i in range(n):\n    while st and a[st[-1]] < a[i]:   # a[i] là số lớn hơn gần nhất của đỉnh\n        res[st.pop()] = a[i]\n    st.append(i)\nwith open('GANNHAT.OUT', 'w') as f:\n    f.write(' '.join(map(str, res)) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}

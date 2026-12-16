@@ -1,0 +1,14 @@
+{
+ "bai": "TONGLT",
+ "kyThuat": "Chia để trị trên n (giống lũy thừa nhanh)",
+ "yTuong": "Gọi S(n) = a + ... + a^n. Ta có S(2k) = S(k)·(1 + a^k) và S(2k + 1) = S(2k) + a^(2k+1). Hàm đệ quy trả về đồng thời cặp (S(n), a^n) mod p, mỗi lần chia đôi n nên độ sâu ≈ 60. Subtask 1: cộng dồn O(n) (2,0 điểm). Cách khác: công thức a·(a^n − 1)/(a − 1) nhân với nghịch đảo modulo của (a − 1) theo định lý Fermat (p = 10^9 + 7 nguyên tố), NHƯNG phải xử lý riêng a ≡ 1 (mod p) (khi đó S = n mod p) – đây là bẫy của test 2 và test 11.",
+ "doPhucTap": "O(log n)",
+ "loiHayGap": [
+  "Dùng công thức (a^(n+1) − a)/(a − 1) mà quên trường hợp a = 1 (chia cho 0) – test 2 và test 11.",
+  "Chia thường (/) trong modulo thay vì nhân nghịch đảo: sai kết quả.",
+  "Quên lấy mod sau mỗi phép nhân: số quá lớn, chạy chậm.",
+  "Vòng lặp cộng dồn O(n): chỉ đạt Subtask 1."
+ ],
+ "code": "# TONGLT - Chia để trị: tính đồng thời (S(n), a^n) với S(n) = a + a^2 + ... + a^n\nMOD = 10**9 + 7\nwith open('TONGLT.INP') as f:\n    a, n = map(int, f.read().split())\na %= MOD\ndef tinh(n):\n    if n == 0:\n        return 0, 1                      # S(0) = 0, a^0 = 1\n    s, p = tinh(n // 2)                  # S(k), a^k với k = n // 2\n    s = s * (1 + p) % MOD                # S(2k) = S(k) * (1 + a^k)\n    p = p * p % MOD                      # a^(2k)\n    if n % 2 == 1:                       # n lẻ: thêm số hạng a^n\n        p = p * a % MOD\n        s = (s + p) % MOD\n    return s, p\nwith open('TONGLT.OUT', 'w') as f:\n    f.write(str(tinh(n)[0]) + '\\n')\n",
+ "ghiChu": "Lời giải chỉ mở khi em đã đạt 10/10. Hãy so sánh với bài của em: cách nào nhanh hơn, gọn hơn? Hôm sau tự gõ lại không nhìn."
+}
