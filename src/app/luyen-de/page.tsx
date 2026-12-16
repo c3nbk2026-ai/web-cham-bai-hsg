@@ -335,6 +335,16 @@ export default function LuyenDePage() {
                     <span>🎯</span>
                     <span>Lộ trình nước rút: làm <strong>03 đề Giai đoạn 2</strong> trước, sau đó <strong>07 đề trọng tâm</strong> Giai đoạn 1.</span>
                 </div>
+                <div>
+                    <a
+                        href={encodeURI('/data/TUAN 9/TL_TU_HOC/hs-hsg-so-tay-tu-on-thi.pdf')}
+                        target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-bold shadow-sm transition-colors"
+                    >
+                        📒 Sổ tay tự ôn thi – đọc trước khi luyện đề
+                    </a>
+                    <p className="mt-2 text-xs text-slate-500">Mỗi đề có nút <strong>💡 Gợi ý 3 bậc</strong>; đạt 10/10 sẽ mở lời giải tối ưu.</p>
+                </div>
             </div>
 
             {/* Danh sách đề thi: chia 2 nhóm Giai đoạn 2 (mới) – Giai đoạn 1 */}
@@ -406,9 +416,7 @@ export default function LuyenDePage() {
                                     </div>
                                     <div className="flex justify-center gap-4 pt-2 text-[11px] font-medium">
                                         <a
-                                            href={encodeURI(exam.weekNum >= 19
-                                                ? `/data/${exam.week}/TL_TU_HOC/hs-hsg-huong-dan-tu-hoc-tuan-${exam.weekNum}.pdf`
-                                                : `/data/${exam.week}/TL_TU_HOC/hs-hsg-goi-y-tu-giai-de-tuan-${exam.weekNum}.pdf`)}
+                                            href={encodeURI(`/data/${exam.week}/TL_TU_HOC/hs-hsg-goi-y-tu-giai-de-tuan-${exam.weekNum}.pdf`)}
                                             target="_blank" rel="noopener noreferrer"
                                             className="text-amber-600 hover:text-amber-700 font-bold"
                                             title="Định hướng ý tưởng theo 3 bậc – chỉ mở khi đã tự nghĩ 15 phút"
