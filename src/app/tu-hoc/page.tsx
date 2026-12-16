@@ -163,7 +163,6 @@ export default function TuHocPage() {
     // Phân nhóm tài liệu theo tên tệp để dễ tra cứu
     const nhomCua = (d: any) => {
         const n = String(d.name || '').toLowerCase();
-        if (n.startsWith('hs-nc-')) return 'LOP11';
         if (n.includes('goi-y-tu-giai')) return 'GOIY';
         if (n.includes('so-tay')) return 'SOTAY';
         return 'LYTHUYET';
@@ -172,10 +171,9 @@ export default function TuHocPage() {
         { key: 'LYTHUYET', ten: 'Hướng dẫn tự học', moTa: 'Lý thuyết, ví dụ và bài khởi động theo tuần.' },
         { key: 'GOIY', ten: 'Gợi ý tự giải đề', moTa: 'Gợi ý 3 bậc cho đề luyện tập – chỉ mở khi đã tự nghĩ 15 phút.' },
         { key: 'SOTAY', ten: 'Sổ tay ôn thi', moTa: 'Quy trình tự học, tự sinh test, chiến thuật phòng thi.' },
-        { key: 'LOP11', ten: 'Lộ trình lớp 11', moTa: 'Gói Nâng cao lớp 11: 24 buổi, 3 giai đoạn, đọc/ghi tệp – nộp ở mục "Tự học lớp 11".' },
     ];
     const daThay = new Set<string>();
-    const docTheoNhom: any = { LYTHUYET: [], GOIY: [], SOTAY: [], LOP11: [] };
+    const docTheoNhom: any = { LYTHUYET: [], GOIY: [], SOTAY: [] };
     allFlatDocs.forEach((d: any) => {
         const k = nhomCua(d);
         if (k === 'SOTAY') { if (daThay.has(d.name)) return; daThay.add(d.name); }   // sổ tay chỉ hiện 1 lần
@@ -185,6 +183,16 @@ export default function TuHocPage() {
     const nhomHienTai = docTheoNhom[nhom]?.length ? nhom : (nhomCoTaiLieu[0]?.key || 'LYTHUYET');
     const hienThi = docTheoNhom[nhomHienTai] || [];
     const moTaNhom = NHOM.find(g => g.key === nhomHienTai)?.moTa || '';
+    // Thẻ Cơ bản / Nâng cao: xếp tài liệu thành 3 khu theo giai đoạn (buổi 1–8, 9–16, 17–24)
+    const MO_TA_GD: any = mode === 'DOI_TUYEN'
+        ? ['Làm bài như thi thật: đọc/ghi tệp, chấm theo subtask', 'Kỹ thuật Dạng 2 – buổi 16 có đề kiểm tra', 'Tiếp cận Dạng 3: quy hoạch động, BFS, chia để trị']
+        : ['Nền tảng lập trình theo SGK Tin 10 – buổi 8 có đề kiểm tra', 'Số học và thuật toán cơ bản – buổi 16 có đề kiểm tra', 'Chuyên đề và luyện đề Dạng 1'];
+    const phanGD: { ten: string | null; moTa: string; ds: any[] }[] = (mode !== 'LUYEN_DE' && nhomHienTai !== 'SOTAY')
+        ? [[1, 8], [9, 16], [17, 24]].map(([tu, den], i) => ({
+            ten: `Giai đoạn ${i + 1}`, moTa: `Buổi ${tu}–${den} · ${MO_TA_GD[i]}`,
+            ds: hienThi.filter((d: any) => { const n = weekNum(d.weekName); return n >= tu && n <= den; }),
+        })).filter(g => g.ds.length > 0)
+        : [{ ten: null, moTa: '', ds: hienThi }];
 
     const progressPercent = totalDocs === 0 ? 0 : Math.round((completedCount / totalDocs) * 100);
 
@@ -409,8 +417,17 @@ export default function TuHocPage() {
                         ))}
                     </div>
                 )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 pb-20">
-                    {hienThi.map((doc: any, idx: number) => {
+                <div className="space-y-10 pb-20">
+                {phanGD.map(sec => (
+                <section key={sec.ten || 'tat-ca'}>
+                    {sec.ten && (
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+                            <h2 className="text-xl md:text-2xl font-black text-slate-800">{sec.ten}</h2>
+                            <span className="text-sm text-slate-500 font-medium">{sec.moTa}</span>
+                        </div>
+                    )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                    {sec.ds.map((doc: any, idx: number) => {
                         const gradient = gradients[idx % gradients.length];
                         const cleanName = doc.displayName || doc.name.replace(/^hs-hsg[-_ ]?/i, '').replace(/^hs-hs[-_ ]?/i, '').replace('.pdf', '').replace(/[-_]/g, ' ');
                         const isCompleted = completedDocs.includes(doc.url);
@@ -462,6 +479,9 @@ export default function TuHocPage() {
                                         </div>
                                     );
                                 })}
+                </div>
+                </section>
+                ))}
                 </div>
                 </div>
             )}

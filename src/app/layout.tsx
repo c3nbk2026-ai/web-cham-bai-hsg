@@ -12,7 +12,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "ProCoder VIP - Nền Tảng Thi Đua HSG",
+  title: "Nguyễn Bỉnh Khiêm's VIP - Nền Tảng Thi Đua HSG",
   description: "Nền tảng thi đua HSG môn Tin học",
 };
 
