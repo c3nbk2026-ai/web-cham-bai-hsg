@@ -146,7 +146,7 @@ export default function TuHocPage() {
             const ten = String(doc.name || '').toLowerCase();
             if (!doc.mode || doc.mode === 'ALL') return true;
             if (mode === 'DAI_TRA') return doc.mode === 'DAI_TRA';
-            if (mode === 'DOI_TUYEN') return ten.startsWith('hs-nc-') || (ten.startsWith('hs-hsg') && ten.includes('huong-dan'));
+            if (mode === 'DOI_TUYEN') return ten.startsWith('hs-nc-');   // Nâng cao chỉ dùng tài liệu lớp 11
             return doc.mode === 'DOI_TUYEN' && !ten.startsWith('hs-nc-');
         };
         const filtered = docsTree[week].filter(thay);

@@ -45,13 +45,13 @@ export default function Navbar() {
         { mode: 'LUYEN_DE', ten: 'Luyện đề 📝', doiTuong: 'Đội tuyển HSG', moTa: 'Đội tuyển HSG cấp Tỉnh: 24 đề luyện, gợi ý, sổ tay ôn thi', mau: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white' },
     ];
     // Luyện code: Cơ bản/Nâng cao nộp bài ở trang Chấm code; Luyện đề chọn đề ở trang Luyện đề
-    const trangLuyenCode = mode === 'LUYEN_DE' ? '/luyen-de' : '/';
+    const trangLuyenCode = mode === 'LUYEN_DE' ? '/luyen-de' : '/lo-trinh';
     const dangTuHoc = pathname === '/tu-hoc';
-    const dangLuyenCode = pathname === '/' || pathname === '/luyen-de';
+    const dangLuyenCode = pathname === '/' || pathname === '/luyen-de' || pathname === '/lo-trinh';
     const chonDoiTuong = (m: 'DAI_TRA' | 'DOI_TUYEN' | 'LUYEN_DE') => {
         setMode(m);
         if (pathname === '/tu-hoc') return;              // đang tự học: giữ trang tự học
-        router.push(m === 'LUYEN_DE' ? '/luyen-de' : '/');
+        router.push(m === 'LUYEN_DE' ? '/luyen-de' : '/lo-trinh');
     };
 
     let logoBg = 'bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-indigo-500/30';

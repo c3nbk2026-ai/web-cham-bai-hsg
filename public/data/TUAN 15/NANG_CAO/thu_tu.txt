@@ -1,0 +1,3 @@
+TEST_LIETKEK|Bài 1 – LIETKEK (Liệt kê tổ hợp)
+TEST_TAPTONG|Bài 2 – TAPTONG (Tập con có tổng S)
+TEST_QUANHAU|Bài 3 – QUANHAU (Xếp quân hậu)

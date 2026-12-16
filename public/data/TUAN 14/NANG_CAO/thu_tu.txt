@@ -1,0 +1,3 @@
+TEST_CONGDOAN|Bài 1 – CONGDOAN (Cộng trên đoạn)
+TEST_PHUNHIEU|Bài 2 – PHUNHIEU (Điểm được phủ nhiều nhất)
+TEST_TRUNGBINH|Bài 3 – TRUNGBINH (Đoạn có trung bình K)

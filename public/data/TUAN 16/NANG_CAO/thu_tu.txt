@@ -1,0 +1,3 @@
+TEST_NHIETKE|Kiểm tra GĐ2 – Bài 1: NHIETKE (Chờ ngày ấm hơn)
+TEST_CATCAY|Kiểm tra GĐ2 – Bài 2: CATCAY (Khai thác gỗ)
+TEST_DENDUONG|Kiểm tra GĐ2 – Bài 3: DENDUONG (Đèn đường)

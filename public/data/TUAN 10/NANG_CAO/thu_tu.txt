@@ -1,0 +1,3 @@
+TEST_CATGO|Bài 1 – CATGO (Cắt gỗ)
+TEST_CHIADAY|Bài 2 – CHIADAY (Chia dãy thành K phần)
+TEST_MAYIN|Bài 3 – MAYIN (Phòng máy in)

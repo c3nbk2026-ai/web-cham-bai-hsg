@@ -108,6 +108,7 @@ export default function Home() {
     // Nâng cao (lớp 11) không còn mục Đề thi: đề của đội tuyển nằm ở thẻ Luyện đề
     if (mode === 'DOI_TUYEN' && category === 'DE_THI') setCategory('NANG_CAO');
     if (mode !== 'DAI_TRA' && category === 'CO_BAN') setCategory(mode === 'DOI_TUYEN' ? 'NANG_CAO' : 'TL_TU_HOC');
+    if (mode === 'DOI_TUYEN' && (category === 'TL_TU_HOC' || category === 'DE_THI')) setCategory('NANG_CAO');   // thẻ Nâng cao chỉ dùng bộ lớp 11
     if (mode !== 'DOI_TUYEN' && category === 'NANG_CAO') setCategory(mode === 'DAI_TRA' ? 'CO_BAN' : 'TL_TU_HOC');
   }, [mode, category]);
 
@@ -476,8 +477,8 @@ export default function Home() {
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Loại Bài</label>
                   <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={category} onChange={(e) => setCategory(e.target.value)}>
                     {mode === 'DAI_TRA' && <option value="CO_BAN">Tự học</option>}
-                    {mode === 'DOI_TUYEN' && <option value="NANG_CAO">Tự học lớp 11</option>}
-                    {mode !== 'DAI_TRA' && <option value="TL_TU_HOC">{mode === 'DOI_TUYEN' ? 'Tự học (bộ cũ)' : 'Tự học'}</option>}
+                    {mode === 'DOI_TUYEN' && <option value="NANG_CAO">Tự học</option>}
+                    {mode === 'LUYEN_DE' && <option value="TL_TU_HOC">Tự học</option>}
                     {mode === 'LUYEN_DE' && <option value="DE_THI">Đề thi</option>}
                   </select>
                 </div>

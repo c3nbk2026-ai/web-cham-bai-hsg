@@ -1,0 +1,17 @@
+{
+  "_ghi_chu": "Gói Nâng cao lớp 11. Subtask 1: test 1-5, Subtask 2: test 6-10.",
+  "diemToiDa": 10,
+  "gioiHanThoiGianGiay": 3,
+  "subtasks": [
+    {
+      "ten": "Subtask 1",
+      "tests": "1-5",
+      "diem": 5.0
+    },
+    {
+      "ten": "Subtask 2",
+      "tests": "6-10",
+      "diem": 5.0
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+TEST_CUASOMIN|Bài 1 – CUASOMIN (Nhỏ nhất trên cửa sổ)
+TEST_LOAIVONG|Bài 2 – LOAIVONG (Trò chơi vòng tròn)
+TEST_CHOQUAY|Bài 3 – CHOQUAY (Xếp hàng ở quầy)

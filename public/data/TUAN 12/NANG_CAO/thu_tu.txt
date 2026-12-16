@@ -1,0 +1,3 @@
+TEST_PHAILON|Bài 1 – PHAILON (Phần tử lớn hơn bên phải)
+TEST_HCNMAX|Bài 2 – HCNMAX (Hình chữ nhật lớn nhất)
+TEST_HAUTO|Bài 3 – HAUTO (Biểu thức hậu tố)

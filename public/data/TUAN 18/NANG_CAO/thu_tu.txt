@@ -1,0 +1,3 @@
+TEST_TUIDO|Bài 1 – TUIDO (Chuẩn bị ba lô)
+TEST_DOITIEN|Bài 2 – DOITIEN (Đổi tiền ít tờ nhất)
+TEST_DEMCACH|Bài 3 – DEMCACH (Đếm cách đổi tiền)
