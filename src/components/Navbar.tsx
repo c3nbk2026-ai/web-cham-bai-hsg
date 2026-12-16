@@ -38,6 +38,22 @@ export default function Navbar() {
 
     if (pathname === '/thi') return null;
 
+    // Đối tượng sử dụng từng thẻ
+    const DOI_TUONG: { mode: 'DAI_TRA' | 'DOI_TUYEN' | 'LUYEN_DE'; ten: string; doiTuong: string; moTa: string; mau: string }[] = [
+        { mode: 'DAI_TRA', ten: 'Cơ bản', doiTuong: 'Lớp 10', moTa: 'Lớp 10: 24 buổi, nhập từ bàn phím – in ra màn hình', mau: 'bg-white text-indigo-600' },
+        { mode: 'DOI_TUYEN', ten: 'Nâng cao 🚀', doiTuong: 'Lớp 11', moTa: 'Lớp 11: 24 buổi, đọc/ghi tệp, chấm chuẩn Themis', mau: 'bg-gradient-to-r from-rose-500 to-amber-500 text-white' },
+        { mode: 'LUYEN_DE', ten: 'Luyện đề 📝', doiTuong: 'Đội tuyển HSG', moTa: 'Đội tuyển HSG cấp Tỉnh: 24 đề luyện, gợi ý, sổ tay ôn thi', mau: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white' },
+    ];
+    // Luyện code: Cơ bản/Nâng cao nộp bài ở trang Chấm code; Luyện đề chọn đề ở trang Luyện đề
+    const trangLuyenCode = mode === 'LUYEN_DE' ? '/luyen-de' : '/';
+    const dangTuHoc = pathname === '/tu-hoc';
+    const dangLuyenCode = pathname === '/' || pathname === '/luyen-de';
+    const chonDoiTuong = (m: 'DAI_TRA' | 'DOI_TUYEN' | 'LUYEN_DE') => {
+        setMode(m);
+        if (pathname === '/tu-hoc') return;              // đang tự học: giữ trang tự học
+        router.push(m === 'LUYEN_DE' ? '/luyen-de' : '/');
+    };
+
     let logoBg = 'bg-gradient-to-br from-indigo-500 to-cyan-500 shadow-indigo-500/30';
     let logoText = 'bg-gradient-to-r from-indigo-600 to-cyan-600';
     if (mode === 'DOI_TUYEN') {
@@ -62,56 +78,38 @@ export default function Navbar() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center bg-slate-200/50 rounded-xl p-1 shadow-inner border border-slate-200 mr-2">
-                    <button 
-                        onClick={() => {
-                            setMode('DAI_TRA');
-                            if (pathname === '/luyen-de') router.push('/tu-hoc');
-                        }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${mode === 'DAI_TRA' && pathname !== '/luyen-de' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                    >
-                        Cơ Bản
-                    </button>
-                    <button 
-                        onClick={() => {
-                            setMode('DOI_TUYEN');
-                            if (pathname === '/luyen-de') router.push('/tu-hoc');
-                        }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${mode === 'DOI_TUYEN' && pathname !== '/luyen-de' ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                    >
-                        Nâng Cao 🚀
-                    </button>
-                    <button 
-                        onClick={() => {
-                            setMode('LUYEN_DE');
-                            router.push('/luyen-de');
-                        }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${mode === 'LUYEN_DE' || pathname === '/luyen-de' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                    >
-                        Luyện Đề 📝
-                    </button>
+              {/* 3 đối tượng: Cơ bản (lớp 10) – Nâng cao (lớp 11) – Luyện đề (đội tuyển HSG) */}
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex items-center bg-slate-200/50 rounded-xl p-1 shadow-inner border border-slate-200">
+                    {DOI_TUONG.map(d => {
+                        const dangChon = mode === d.mode;
+                        return (
+                            <button key={d.mode} onClick={() => chonDoiTuong(d.mode)} title={d.moTa}
+                                className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all leading-tight text-left ${dangChon ? d.mau + ' shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                                <span className="block">{d.ten}</span>
+                                <span className={`hidden md:block text-[10px] font-semibold ${dangChon ? 'opacity-90' : 'opacity-70'}`}>{d.doiTuong}</span>
+                            </button>
+                        );
+                    })}
                 </div>
 
-                <nav className="flex items-center gap-2 sm:gap-4">
-                  <Link href="/" className={`px-3 py-2 rounded-xl text-sm font-bold transition-all ${pathname === '/' ? 'text-indigo-600 bg-indigo-50/50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50'}`}>
-                    Chấm Code
-                  </Link>
-                  <a href="/tu-hoc" onClick={(e) => { 
+                {/* 2 chế độ: Tự học (tài liệu) – Luyện code (nộp bài, chấm tự động) */}
+                <nav className="flex items-center bg-white/80 rounded-xl p-1 border border-slate-200 shadow-sm">
+                  <a href="/tu-hoc" onClick={(e) => {
                       if (window.location.pathname === '/tu-hoc') {
                           e.preventDefault();
                           window.dispatchEvent(new Event('resetTuHoc'));
                       }
-                  }} className={`cursor-pointer px-3 py-2 rounded-xl text-sm font-bold transition-all ${pathname === '/tu-hoc' ? 'text-indigo-600 bg-indigo-50/50' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50'}`}>
-                    Tự Học
+                  }} className={`cursor-pointer px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${dangTuHoc ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-600'}`}>
+                    📖 Tự học
                   </a>
-                  <Link href="/luyen-de" className={`px-3 py-2 rounded-xl text-sm font-bold transition-all ${pathname === '/luyen-de' ? 'text-emerald-600 bg-emerald-50/50' : 'text-slate-600 hover:text-emerald-600 hover:bg-emerald-50/50'}`}>
-                    Luyện Đề
+                  <Link href={trangLuyenCode} className={`px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${dangLuyenCode ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-indigo-600'}`}>
+                    💻 Luyện code
                   </Link>
-                  <button onClick={() => setShowHistory(true)} className="hidden sm:inline-flex px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-sm font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-transform">
-                    Lịch sử nộp bài
-                  </button>
                 </nav>
+                <button onClick={() => setShowHistory(true)} className="hidden lg:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-sm font-bold shadow-md shadow-indigo-500/20 hover:scale-105 transition-transform">
+                  Lịch sử nộp bài
+                </button>
               </div>
             </div>
           </div>

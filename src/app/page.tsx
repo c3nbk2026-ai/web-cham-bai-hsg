@@ -87,17 +87,28 @@ export default function Home() {
   // Chấm chuẩn HSG (giới hạn thời gian, TLE, điểm theo subtask) chỉ áp dụng cho Nâng Cao và Luyện Đề
   const strictMode = mode === 'DOI_TUYEN' || mode === 'LUYEN_DE';
 
+  // Bộ bài riêng (CO_BAN lớp 10, NANG_CAO lớp 11): chỉ hiện tuần có bài; NANG_CAO không bị khóa tuần nước rút
+  const boRieng = category === 'CO_BAN' || category === 'NANG_CAO';
   const weekOk = (w: string) => w !== 'DE_KTGK'
-    && (!strictMode || isWeekAllowedInStrictMode(w))
-    && (category !== 'CO_BAN' || (structure[w]?.CO_BAN?.length || 0) > 0);
+    && (!strictMode || boRieng || isWeekAllowedInStrictMode(w))
+    && (!boRieng || (structure[w]?.[category]?.length || 0) > 0);
   const availableWeeks = Object.keys(structure)
     .filter(weekOk)
     .sort((a, b) => weekNumberOf(a) - weekNumberOf(b));
 
+  // Vào thẻ Nâng cao: mặc định bộ bài lớp 11
+  useEffect(() => {
+    if (mode === 'DOI_TUYEN') setCategory('NANG_CAO');
+  }, [mode]);
+
   // Lớp Cơ bản dùng bộ bài tự học riêng (CO_BAN); Nâng cao / Luyện đề dùng TL_TU_HOC
   useEffect(() => {
-    if (mode === 'DAI_TRA' && category === 'TL_TU_HOC') setCategory('CO_BAN');
-    if (mode !== 'DAI_TRA' && category === 'CO_BAN') setCategory('TL_TU_HOC');
+    // Lớp Cơ bản (lớp 10) không hiện mục Đề thi HSG theo tuần
+    if (mode === 'DAI_TRA' && (category === 'TL_TU_HOC' || category === 'DE_THI')) setCategory('CO_BAN');
+    // Nâng cao (lớp 11) không còn mục Đề thi: đề của đội tuyển nằm ở thẻ Luyện đề
+    if (mode === 'DOI_TUYEN' && category === 'DE_THI') setCategory('NANG_CAO');
+    if (mode !== 'DAI_TRA' && category === 'CO_BAN') setCategory(mode === 'DOI_TUYEN' ? 'NANG_CAO' : 'TL_TU_HOC');
+    if (mode !== 'DOI_TUYEN' && category === 'NANG_CAO') setCategory(mode === 'DAI_TRA' ? 'CO_BAN' : 'TL_TU_HOC');
   }, [mode, category]);
 
   useEffect(() => {
@@ -204,7 +215,7 @@ export default function Home() {
       // Chỉ tải dữ liệu vào (.INP). Đáp án (.OUT) nằm trên máy chủ: máy chủ tự so và tính điểm.
       setProgress("Đang tải dữ liệu test...");
       const testCases: { name: string, inp: string }[] = [];
-      const maxTests = category === "DE_THI" ? 20 : 10;
+      const maxTests = (category === "TL_TU_HOC" || category === "CO_BAN") ? 10 : 20;
       for (let i = 1; i <= maxTests; i++) {
         const testFolder = `Test${i.toString().padStart(2, "0")}`;
         try {
@@ -240,7 +251,8 @@ export default function Home() {
         setProgress(`Đang chạy ${t.name} (${idx + 1}/${testCases.length})...`);
 
         let smartInp = t.inp;
-        if (mode === 'DAI_TRA' && !code.includes('split(') && !code.includes('split()') && !code.includes('sys.stdin.read')) {
+        // Chỉ tách mỗi số một dòng khi dữ liệu toàn là số (bài xâu có dấu cách phải giữ nguyên dòng)
+        if (mode === 'DAI_TRA' && /^[-+0-9.\s]*$/.test(t.inp || '') && !code.includes('split(') && !code.includes('split()') && !code.includes('sys.stdin.read')) {
             smartInp = (t.inp || "").trim().replace(/[ \t]+/g, '\n');
         }
 
@@ -447,18 +459,26 @@ export default function Home() {
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tuần</label>
                   <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={week} onChange={(e) => setWeek(e.target.value)}>
-                    {availableWeeks.map((w) => (
-                      <option key={w} value={w}>{w}</option>
-                    ))}
+                    {(mode === 'DAI_TRA' || category === 'NANG_CAO')
+                      ? (mode === 'DAI_TRA' ? [['Giai đoạn 1 – Nền tảng (buổi 1–8)', 1, 8], ['Giai đoạn 2 – Số học, thuật toán (buổi 9–16)', 9, 16], ['Giai đoạn 3 – Chuyên đề, luyện đề Dạng 1 (buổi 17–24)', 17, 24]] : [['Lớp 11 · GĐ1 – Làm bài như thi thật (buổi 1–8)', 1, 8], ['Lớp 11 · GĐ2 – Kỹ thuật Dạng 2 (buổi 9–16)', 9, 16], ['Lớp 11 · GĐ3 – Tiếp cận Dạng 3 (buổi 17–24)', 17, 24]]).map(([nhan, tu, den]: any) => (
+                          <optgroup key={nhan} label={nhan}>
+                            {availableWeeks.filter(w => weekNumberOf(w) >= tu && weekNumberOf(w) <= den).map((w) => (
+                              <option key={w} value={w}>{w}</option>
+                            ))}
+                          </optgroup>
+                        ))
+                      : availableWeeks.map((w) => (
+                          <option key={w} value={w}>{w}</option>
+                        ))}
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Loại Bài</label>
                   <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={category} onChange={(e) => setCategory(e.target.value)}>
-                    {mode === 'DAI_TRA'
-                      ? <option value="CO_BAN">Tự học</option>
-                      : <option value="TL_TU_HOC">Tự học</option>}
-                    <option value="DE_THI">Đề thi</option>
+                    {mode === 'DAI_TRA' && <option value="CO_BAN">Tự học</option>}
+                    {mode === 'DOI_TUYEN' && <option value="NANG_CAO">Tự học lớp 11</option>}
+                    {mode !== 'DAI_TRA' && <option value="TL_TU_HOC">{mode === 'DOI_TUYEN' ? 'Tự học (bộ cũ)' : 'Tự học'}</option>}
+                    {mode === 'LUYEN_DE' && <option value="DE_THI">Đề thi</option>}
                   </select>
                 </div>
               </div>
@@ -472,7 +492,7 @@ export default function Home() {
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Chọn Bài Thi</label>
                 <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-indigo-700 font-mono font-bold cursor-pointer shadow-sm" value={problem} onChange={(e) => setProblem(e.target.value)}>
                   {structure[week]?.[category]?.map((p: string) => (
-                    <option key={p} value={p}>{p}</option>
+                    <option key={p} value={p}>{structure[week]?.[category + '_NHAN']?.[p] || p}</option>
                   ))}
                 </select>
               </div>
@@ -519,7 +539,10 @@ export default function Home() {
                 ) : (
                   <button onClick={() => {
                     const weekDocs = docsTree[week] || [];
-                    const doc = weekDocs.find((d: any) => d.mode === 'ALL' || d.mode === mode) || weekDocs[0];
+                    const hop = weekDocs.filter((d: any) => d.mode === 'ALL' || d.mode === mode || (mode === 'LUYEN_DE' && d.mode === 'DOI_TUYEN'));
+                    // Tự học lớp 11 dùng tài liệu hs-nc-*, các mục khác không lấy tài liệu lớp 11
+                    const hop2 = hop.filter((d: any) => (category === 'NANG_CAO') === /^hs-nc-/i.test(d.name));
+                    const doc = hop2.find((d: any) => /huong-dan/i.test(d.name)) || hop2[0] || hop[0] || weekDocs[0];
                     if(doc) {
                       setTheoryUrl(doc.url);
                       setModalTitle('Lý thuyết đang học');

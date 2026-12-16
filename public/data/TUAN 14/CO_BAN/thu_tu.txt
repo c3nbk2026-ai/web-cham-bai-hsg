@@ -1,3 +1,3 @@
-TEST_KHACNHAU
-TEST_XUATHIEN
-TEST_CAPTONG
+TEST_KHACNHAU|Bài 1 – KHACNHAU (Số giá trị khác nhau)
+TEST_XUATHIEN|Bài 2 – XUATHIEN (Giá trị xuất hiện nhiều nhất)
+TEST_CAPTONG|Bài 3 – CAPTONG (Cặp có tổng bằng K)

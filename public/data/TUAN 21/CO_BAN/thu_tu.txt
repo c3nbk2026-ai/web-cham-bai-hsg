@@ -1,0 +1,3 @@
+TEST_CHIAQUA|Bài 1 – CHIAQUA (Chia quà Trung thu)
+TEST_DOIDAO|Bài 2 – DOIDAO (Số dồi dào)
+TEST_BATDEN|Bài 3 – BATDEN (Bật tắt đèn)

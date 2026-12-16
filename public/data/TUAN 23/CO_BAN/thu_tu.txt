@@ -1,0 +1,3 @@
+TEST_XEPHOP|Bài 1 – XEPHOP (Xếp khối hộp)
+TEST_TANGDAN|Bài 2 – TANGDAN (Mã số tăng dần)
+TEST_TONGKE|Bài 3 – TONGKE (Tổng các số liên tiếp)

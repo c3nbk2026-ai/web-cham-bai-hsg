@@ -1,0 +1,3 @@
+TEST_NTDX|Bài 1 – NTDX (Số nguyên tố đối xứng)
+TEST_GCDMAX|Bài 2 – GCDMAX (Cặp có ƯCLN lớn nhất)
+TEST_TONGSOUOC|Bài 3 – TONGSOUOC (Tổng số ước)

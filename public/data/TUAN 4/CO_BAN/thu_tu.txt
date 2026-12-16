@@ -1,3 +1,3 @@
-TEST_DEMCS
-TEST_DAOSO
-TEST_SODEP
+TEST_DEMCS|Bài 1 – DEMCS (Chữ số của một số)
+TEST_DAOSO|Bài 2 – DAOSO (Đảo ngược số)
+TEST_SODEP|Bài 3 – SODEP (Đếm số đẹp)

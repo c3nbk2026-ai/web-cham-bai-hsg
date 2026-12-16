@@ -1,3 +1,7 @@
-TEST_DEMKT
-TEST_CHUANTEN
-TEST_XAUDX
+TEST_DEMKT|Bài 1 – DEMKT (Phân loại ký tự)
+TEST_CHUANTEN|Bài 2 – CHUANTEN (Chuẩn hóa họ tên)
+TEST_XAUDX|Bài 3 – XAUDX (Câu đối xứng)
+TEST_GIAVE|Kiểm tra Giai đoạn 1 – Bài 1: GIAVE (Mua vé xem phim)
+TEST_SOMAYMAN|Kiểm tra Giai đoạn 1 – Bài 2: SOMAYMAN (Số may mắn)
+TEST_VIETTAT|Kiểm tra Giai đoạn 1 – Bài 3: VIETTAT (Viết tắt họ tên)
+TEST_CHONDOI|Kiểm tra Giai đoạn 1 – Bài 4: CHONDOI (Nhìn thấy sân khấu)

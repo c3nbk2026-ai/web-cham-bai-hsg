@@ -1,3 +1,3 @@
-TEST_THONGKE
-TEST_TRENTB
-TEST_VITRIMAX
+TEST_THONGKE|Bài 1 – THONGKE (Thống kê dãy số)
+TEST_TRENTB|Bài 2 – TRENTB (Trên trung bình)
+TEST_VITRIMAX|Bài 3 – VITRIMAX (Vị trí số lớn nhất)

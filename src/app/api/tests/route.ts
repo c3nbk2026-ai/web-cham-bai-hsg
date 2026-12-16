@@ -14,7 +14,7 @@ export async function GET() {
         const folders = fs.readdirSync(dataDir).filter(f => f.startsWith('TUAN') || f.startsWith('DE_'));
         
         for (const folder of folders) {
-            tree[folder] = { "TL_TU_HOC": [], "DE_THI": [], "CO_BAN": [] };
+            tree[folder] = { "TL_TU_HOC": [], "DE_THI": [], "CO_BAN": [], "CO_BAN_NHAN": {}, "NANG_CAO": [], "NANG_CAO_NHAN": {} };
             
             if (folder.startsWith('DE_')) {
                 // Đọc file .pdf và .docx làm danh sách đề thi
@@ -75,14 +75,25 @@ export async function GET() {
 
                 const tuHocDirs = getDirs(['TL_TU_HOC/BO_TEST', 'TAI_LIEU/BO_TEST', 'BO_TEST']);
                 tree[folder]["TL_TU_HOC"] = tuHocDirs;
-                // Bộ bài tự học riêng của Lớp Cơ bản (lớp 10, nhập/xuất bàn phím) – tách khỏi bộ Nâng cao
-                // Thứ tự bài theo tài liệu (CO_BAN/thu_tu.txt, mỗi dòng một bài), bài còn lại xếp theo tên
-                const coBan = getDirs(['CO_BAN/BO_TEST']).filter(d => d.startsWith('TEST_')).sort();
-                let thuTu: string[] = [];
-                try { thuTu = fs.readFileSync(path.join(dataDir, folder, 'CO_BAN', 'thu_tu.txt'), 'utf8').split(/\s+/).filter(Boolean); } catch (e) {}
-                const viTri = (d: string) => { const k = thuTu.indexOf(d); return k === -1 ? 999 : k; };
-                tree[folder]["CO_BAN"] = coBan.sort((x, y) => viTri(x) - viTri(y));
-                
+                // Bộ bài tự học riêng: CO_BAN (lớp 10, nhập/xuất bàn phím) và NANG_CAO (lớp 11, đọc/ghi tệp).
+                // Thứ tự và nhãn bài lấy từ <bộ>/thu_tu.txt, mỗi dòng: TEST_X|Nhãn hiển thị
+                for (const bo of ['CO_BAN', 'NANG_CAO']) {
+                    const ds = getDirs([`${bo}/BO_TEST`]).filter(d => d.startsWith('TEST_')).sort();
+                    const thuTu: string[] = [];
+                    const nhan: Record<string, string> = {};
+                    try {
+                        fs.readFileSync(path.join(dataDir, folder, bo, 'thu_tu.txt'), 'utf8').split(/\r?\n/).forEach(line => {
+                            const [ma, ...rest] = line.split('|');
+                            if (!ma || !ma.trim()) return;
+                            thuTu.push(ma.trim());
+                            if (rest.length) nhan[ma.trim()] = rest.join('|').trim();
+                        });
+                    } catch (e) {}
+                    const viTri = (d: string) => { const k = thuTu.indexOf(d); return k === -1 ? 999 : k; };
+                    tree[folder][bo] = ds.sort((x, y) => viTri(x) - viTri(y));
+                    tree[folder][bo + '_NHAN'] = nhan;
+                }
+
                 const deThiDirs = getDirs(['DE_THI/TestCases', 'DE_THI/BO_TEST']);
                 const problemOrder: Record<string, string[]> = {
                     'TUAN 1': ['TEST_NUMPRIME', 'TEST_CHONQUA'],

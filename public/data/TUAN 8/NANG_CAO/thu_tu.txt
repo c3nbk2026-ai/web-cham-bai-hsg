@@ -1,0 +1,3 @@
+TEST_BAUOC|Kiểm tra GĐ1 – Bài 1: BAUOC (Số có đúng ba ước)
+TEST_CHONHOP|Kiểm tra GĐ1 – Bài 2: CHONHOP (Chọn hộp quà)
+TEST_CHUTHAP|Kiểm tra GĐ1 – Bài 3: CHUTHAP (Đặt trạm phát sóng)

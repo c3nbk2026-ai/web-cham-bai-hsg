@@ -1,0 +1,3 @@
+TEST_SUMMAX|Bài 1 – SUMMAX (Tổng và giá trị lớn nhất)
+TEST_DIEMTHI|Bài 2 – DIEMTHI (Xét học sinh đạt)
+TEST_CAPCHIA|Bài 3 – CAPCHIA (Cặp chia hết)

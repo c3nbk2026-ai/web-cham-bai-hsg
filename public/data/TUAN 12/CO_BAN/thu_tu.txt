@@ -1,3 +1,3 @@
-TEST_PTTSNT
-TEST_UOCGT
-TEST_SOKHONG
+TEST_PTTSNT|Bài 1 – PTTSNT (Phân tích ra thừa số nguyên tố)
+TEST_UOCGT|Bài 2 – UOCGT (Số ước của giai thừa)
+TEST_SOKHONG|Bài 3 – SOKHONG (Chữ số 0 tận cùng của giai thừa)

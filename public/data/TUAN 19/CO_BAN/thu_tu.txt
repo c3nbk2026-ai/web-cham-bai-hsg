@@ -1,0 +1,3 @@
+TEST_DOICOSO|Bài 1 – DOICOSO (Chuyển hệ cơ số)
+TEST_CHIAXAU|Bài 2 – CHIAXAU (Dấu hiệu chia hết)
+TEST_MODXAU|Bài 3 – MODXAU (Số dư của số rất lớn)

@@ -1,0 +1,3 @@
+TEST_NHIPHAN|Bài 1 – NHIPHAN (Xâu nhị phân không có hai số 1 liền nhau)
+TEST_THAPHN|Bài 2 – THAPHN (Tháp Hà Nội)
+TEST_PHANTICH|Bài 3 – PHANTICH (Phân tích thành tổng)

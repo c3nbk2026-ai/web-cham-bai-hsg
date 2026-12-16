@@ -1,0 +1,3 @@
+TEST_DAOCHU|Bài 1 – DAOCHU (Nhóm từ đảo chữ)
+TEST_TIMXAU|Bài 2 – TIMXAU (Tìm xâu mẫu)
+TEST_DOIXUNGDAI|Bài 3 – DOIXUNGDAI (Xâu con đối xứng dài nhất)

@@ -1,3 +1,7 @@
-TEST_TIMX
-TEST_DEMNHO
-TEST_CAPNHO
+TEST_TIMX|Bài 1 – TIMX (Tìm vị trí)
+TEST_DEMNHO|Bài 2 – DEMNHO (Đếm số không lớn hơn x)
+TEST_CAPNHO|Bài 3 – CAPNHO (Cặp có tổng không vượt quá S)
+TEST_DIEMCHUAN|Kiểm tra Giai đoạn 2 – Bài 1: DIEMCHUAN (Điểm chuẩn)
+TEST_NTKETIEP|Kiểm tra Giai đoạn 2 – Bài 2: NTKETIEP (Số nguyên tố kế tiếp)
+TEST_VIKHUAN|Kiểm tra Giai đoạn 2 – Bài 3: VIKHUAN (Nuôi cấy vi khuẩn)
+TEST_DATMUC|Kiểm tra Giai đoạn 2 – Bài 4: DATMUC (Đạt mục tiêu tiết kiệm)

@@ -1,0 +1,3 @@
+TEST_TIMX|Bài 1 – TIMX (Tìm vị trí)
+TEST_DEMNHO|Bài 2 – DEMNHO (Đếm số không lớn hơn x)
+TEST_CAPNHO|Bài 3 – CAPNHO (Cặp có tổng không vượt quá S)

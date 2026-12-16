@@ -2,7 +2,7 @@ import sys, os, random, subprocess, time, hashlib, importlib.util
 sys.setrecursionlimit(10000)
 def load(f):
     sp=importlib.util.spec_from_file_location(f, os.path.expanduser(f'~/cb2/{f}.py')); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m.P
-P = load('p1')+load('p2')+load('p3')
+P = load('p1')+load('p2')+load('p3')+load('p4')+load('p5')+load('p6')
 only = set(sys.argv[1:])
 OUT = os.path.expanduser('~/cb2/bt'); os.makedirs('/tmp/cbsrc', exist_ok=True)
 def run(code, inp, to=60):

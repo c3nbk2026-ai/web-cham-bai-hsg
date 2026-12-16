@@ -1,0 +1,3 @@
+TEST_SOUOCQ|Bài 1 – SOUOCQ (Số ước của nhiều số)
+TEST_CHIANT|Bài 2 – CHIANT (Chia hết cho một trong các số nguyên tố)
+TEST_THAPMU|Bài 3 – THAPMU (Tháp lũy thừa)

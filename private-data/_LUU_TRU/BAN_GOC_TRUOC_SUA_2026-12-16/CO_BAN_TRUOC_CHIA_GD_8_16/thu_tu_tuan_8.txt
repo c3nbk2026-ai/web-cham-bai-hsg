@@ -1,0 +1,3 @@
+TEST_DEMKT|Bài 1 – DEMKT (Phân loại ký tự)
+TEST_CHUANTEN|Bài 2 – CHUANTEN (Chuẩn hóa họ tên)
+TEST_XAUDX|Bài 3 – XAUDX (Câu đối xứng)

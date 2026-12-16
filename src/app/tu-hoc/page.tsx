@@ -141,7 +141,15 @@ export default function TuHocPage() {
 
     const weekNum = (w: string) => parseInt(w.replace(/[^0-9]/g, '')) || 0;
     Object.keys(docsTree).sort((a, b) => weekNum(a) - weekNum(b)).forEach(week => {
-        const filtered = docsTree[week].filter((doc: any) => !doc.mode || doc.mode === 'ALL' || doc.mode === mode);
+        // Cơ bản: tài liệu hs-hs; Nâng cao (lớp 11): hs-nc + hướng dẫn bộ cũ hs-hsg; Luyện đề (đội tuyển): toàn bộ hs-hsg
+        const thay = (doc: any) => {
+            const ten = String(doc.name || '').toLowerCase();
+            if (!doc.mode || doc.mode === 'ALL') return true;
+            if (mode === 'DAI_TRA') return doc.mode === 'DAI_TRA';
+            if (mode === 'DOI_TUYEN') return ten.startsWith('hs-nc-') || (ten.startsWith('hs-hsg') && ten.includes('huong-dan'));
+            return doc.mode === 'DOI_TUYEN' && !ten.startsWith('hs-nc-');
+        };
+        const filtered = docsTree[week].filter(thay);
         if (filtered.length > 0) {
             filteredDocsTree[week] = filtered;
             filtered.forEach((d: any) => {
@@ -155,6 +163,7 @@ export default function TuHocPage() {
     // Phân nhóm tài liệu theo tên tệp để dễ tra cứu
     const nhomCua = (d: any) => {
         const n = String(d.name || '').toLowerCase();
+        if (n.startsWith('hs-nc-')) return 'LOP11';
         if (n.includes('goi-y-tu-giai')) return 'GOIY';
         if (n.includes('so-tay')) return 'SOTAY';
         return 'LYTHUYET';
@@ -163,9 +172,10 @@ export default function TuHocPage() {
         { key: 'LYTHUYET', ten: 'Hướng dẫn tự học', moTa: 'Lý thuyết, ví dụ và bài khởi động theo tuần.' },
         { key: 'GOIY', ten: 'Gợi ý tự giải đề', moTa: 'Gợi ý 3 bậc cho đề luyện tập – chỉ mở khi đã tự nghĩ 15 phút.' },
         { key: 'SOTAY', ten: 'Sổ tay ôn thi', moTa: 'Quy trình tự học, tự sinh test, chiến thuật phòng thi.' },
+        { key: 'LOP11', ten: 'Lộ trình lớp 11', moTa: 'Gói Nâng cao lớp 11: 24 buổi, 3 giai đoạn, đọc/ghi tệp – nộp ở mục "Tự học lớp 11".' },
     ];
     const daThay = new Set<string>();
-    const docTheoNhom: any = { LYTHUYET: [], GOIY: [], SOTAY: [] };
+    const docTheoNhom: any = { LYTHUYET: [], GOIY: [], SOTAY: [], LOP11: [] };
     allFlatDocs.forEach((d: any) => {
         const k = nhomCua(d);
         if (k === 'SOTAY') { if (daThay.has(d.name)) return; daThay.add(d.name); }   // sổ tay chỉ hiện 1 lần
@@ -341,7 +351,7 @@ export default function TuHocPage() {
             <div className="mb-10 text-center space-y-6">
                 <div className="inline-flex items-center justify-center p-1.5 bg-white/60 backdrop-blur-md rounded-full shadow-sm border border-white">
                     <span className="px-4 py-1.5 bg-white rounded-full text-indigo-600 font-bold text-sm shadow-sm">
-                        {mode === 'DAI_TRA' ? 'Lớp Cơ Bản' : 'Lớp Nâng Cao'}
+                        {mode === 'DAI_TRA' ? 'Cơ bản · Lớp 10' : mode === 'DOI_TUYEN' ? 'Nâng cao · Lớp 11' : 'Luyện đề · Đội tuyển HSG'}
                     </span>
                     <span className="px-4 py-1.5 text-slate-500 font-medium text-sm">
                         Hành trình học tập

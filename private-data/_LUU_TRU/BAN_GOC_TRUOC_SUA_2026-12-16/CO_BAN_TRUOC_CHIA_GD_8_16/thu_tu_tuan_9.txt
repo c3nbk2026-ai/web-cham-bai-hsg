@@ -1,0 +1,7 @@
+TEST_DEMNT|Bài 1 – DEMNT (Đếm số nguyên tố trong dãy)
+TEST_SODX|Bài 2 – SODX (Số đối xứng)
+TEST_SIEUNT|Bài 3 – SIEUNT (Số siêu nguyên tố)
+TEST_GIAVE|Kiểm tra giữa chặng – Bài 1: GIAVE (Mua vé xem phim)
+TEST_SOMAYMAN|Kiểm tra giữa chặng – Bài 2: SOMAYMAN (Số may mắn)
+TEST_VIETTAT|Kiểm tra giữa chặng – Bài 3: VIETTAT (Viết tắt họ tên)
+TEST_CHONDOI|Kiểm tra giữa chặng – Bài 4: CHONDOI (Nhìn thấy sân khấu)

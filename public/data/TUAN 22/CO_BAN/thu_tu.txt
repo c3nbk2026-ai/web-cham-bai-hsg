@@ -1,0 +1,3 @@
+TEST_TRUCNHAT|Bài 1 – TRUCNHAT (Lịch trực nhật)
+TEST_BANNT|Bài 2 – BANNT (Số bán nguyên tố)
+TEST_CHUSOK|Bài 3 – CHUSOK (Chữ số thứ K)

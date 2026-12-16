@@ -1,3 +1,3 @@
-TEST_CHIAKEO
-TEST_HINHCN
-TEST_XEBUYT
+TEST_CHIAKEO|Bài 1 – CHIAKEO (Chia kẹo)
+TEST_HINHCN|Bài 2 – HINHCN (Mảnh vườn hình chữ nhật)
+TEST_XEBUYT|Bài 3 – XEBUYT (Thuê xe đi tham quan)

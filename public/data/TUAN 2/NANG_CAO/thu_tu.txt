@@ -1,0 +1,3 @@
+TEST_DOANMAX|Bài 1 – DOANMAX (Đoạn con có tổng lớn nhất)
+TEST_TONGHIEU|Bài 2 – TONGHIEU (Tổng các hiệu)
+TEST_TONGS|Bài 3 – TONGS (Đoạn có tổng bằng S)

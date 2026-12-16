@@ -1,0 +1,3 @@
+TEST_TONGHCN|Bài 1 – TONGHCN (Tổng hình chữ nhật)
+TEST_VUONGMAX|Bài 2 – VUONGMAX (Mảnh vườn vuông tốt nhất)
+TEST_XOANOC|Bài 3 – XOANOC (Duyệt xoắn ốc)

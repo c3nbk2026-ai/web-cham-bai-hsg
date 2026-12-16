@@ -1,3 +1,3 @@
-TEST_SAPXEP
-TEST_CHENHLECH
-TEST_MUAQUA
+TEST_SAPXEP|Bài 1 – SAPXEP (Sắp xếp dãy số)
+TEST_CHENHLECH|Bài 2 – CHENHLECH (Chênh lệch nhỏ nhất)
+TEST_MUAQUA|Bài 3 – MUAQUA (Mua quà nhiều nhất)
