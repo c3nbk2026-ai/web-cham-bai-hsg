@@ -100,10 +100,10 @@ export function readProblemConfig(baseDir: string, testNames: string[]): Problem
 
 function resolveHsg(body: any) {
     const week = safeSegment(body?.week, 'Tuần');
-    const category = body?.category === 'TL_TU_HOC' ? 'TL_TU_HOC' : 'DE_THI';
+    const category = body?.category === 'TL_TU_HOC' ? 'TL_TU_HOC' : body?.category === 'CO_BAN' ? 'CO_BAN' : 'DE_THI';
     const problem = safeSegment(body?.problem, 'Tên bài');
     const pName = problem.replace(/^TEST_/i, '');
-    const sub = category === 'TL_TU_HOC' ? 'BO_TEST' : 'TestCases';
+    const sub = category === 'DE_THI' ? 'TestCases' : 'BO_TEST';
     return { baseDir: path.join(PRIVATE_DATA_DIR, week, category, sub, problem), pName, problem };
 }
 

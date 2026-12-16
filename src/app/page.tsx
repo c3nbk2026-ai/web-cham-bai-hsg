@@ -87,18 +87,27 @@ export default function Home() {
   // Chấm chuẩn HSG (giới hạn thời gian, TLE, điểm theo subtask) chỉ áp dụng cho Nâng Cao và Luyện Đề
   const strictMode = mode === 'DOI_TUYEN' || mode === 'LUYEN_DE';
 
+  const weekOk = (w: string) => w !== 'DE_KTGK'
+    && (!strictMode || isWeekAllowedInStrictMode(w))
+    && (category !== 'CO_BAN' || (structure[w]?.CO_BAN?.length || 0) > 0);
   const availableWeeks = Object.keys(structure)
-    .filter(w => w !== 'DE_KTGK' && (!strictMode || isWeekAllowedInStrictMode(w)))
+    .filter(weekOk)
     .sort((a, b) => weekNumberOf(a) - weekNumberOf(b));
+
+  // Lớp Cơ bản dùng bộ bài tự học riêng (CO_BAN); Nâng cao / Luyện đề dùng TL_TU_HOC
+  useEffect(() => {
+    if (mode === 'DAI_TRA' && category === 'TL_TU_HOC') setCategory('CO_BAN');
+    if (mode !== 'DAI_TRA' && category === 'CO_BAN') setCategory('TL_TU_HOC');
+  }, [mode, category]);
 
   useEffect(() => {
     const allowed = Object.keys(structure)
-      .filter(w => w !== 'DE_KTGK' && (!strictMode || isWeekAllowedInStrictMode(w)))
+      .filter(weekOk)
       .sort((a, b) => weekNumberOf(a) - weekNumberOf(b));
     if (allowed.length > 0 && !allowed.includes(week)) {
       setWeek(allowed[0]);
     }
-  }, [strictMode, structure, week]);
+  }, [strictMode, structure, week, category]);
 
   useEffect(() => {
     return () => { runnerRef.current?.dispose(); };
@@ -163,7 +172,7 @@ export default function Home() {
   }, [week, category, structure]);
 
   const getTestUrl = (testName: string, ext: string) => {
-    const subfolder = category === "TL_TU_HOC" ? "BO_TEST" : "TestCases";
+    const subfolder = category === "DE_THI" ? "TestCases" : "BO_TEST";
     const problemName = problem.replace("TEST_", "");
     return `/data/${week}/${category}/${subfolder}/${problem}/${testName}/${problemName}.${ext}`;
   };
@@ -195,7 +204,7 @@ export default function Home() {
       // Chỉ tải dữ liệu vào (.INP). Đáp án (.OUT) nằm trên máy chủ: máy chủ tự so và tính điểm.
       setProgress("Đang tải dữ liệu test...");
       const testCases: { name: string, inp: string }[] = [];
-      const maxTests = category === "TL_TU_HOC" ? 10 : 20;
+      const maxTests = category === "DE_THI" ? 20 : 10;
       for (let i = 1; i <= maxTests; i++) {
         const testFolder = `Test${i.toString().padStart(2, "0")}`;
         try {
@@ -356,7 +365,7 @@ export default function Home() {
       content += `PHIẾU CHẤM BÀI - HỆ THỐNG THI HSG\n`;
       content += `=======================================\n`;
       content += `Học sinh: ${studentName}\n`;
-      content += `Tuần: ${week} | Loại: ${category === "TL_TU_HOC" ? "Tự Học" : "Đề Thi"}\n`;
+      content += `Tuần: ${week} | Loại: ${category === "DE_THI" ? "Đề Thi" : "Tự Học"}\n`;
       content += `Bài thi: ${problem}\n`;
       content += `Thời gian nộp: ${new Date().toLocaleString('vi-VN')}\n`;
       content += `---------------------------------------\n`;
@@ -446,7 +455,9 @@ export default function Home() {
                 <div>
                   <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Loại Bài</label>
                   <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={category} onChange={(e) => setCategory(e.target.value)}>
-                    <option value="TL_TU_HOC">Tự học</option>
+                    {mode === 'DAI_TRA'
+                      ? <option value="CO_BAN">Tự học</option>
+                      : <option value="TL_TU_HOC">Tự học</option>}
                     <option value="DE_THI">Đề thi</option>
                   </select>
                 </div>

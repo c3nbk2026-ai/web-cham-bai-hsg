@@ -14,7 +14,7 @@ export async function GET() {
         const folders = fs.readdirSync(dataDir).filter(f => f.startsWith('TUAN') || f.startsWith('DE_'));
         
         for (const folder of folders) {
-            tree[folder] = { "TL_TU_HOC": [], "DE_THI": [] };
+            tree[folder] = { "TL_TU_HOC": [], "DE_THI": [], "CO_BAN": [] };
             
             if (folder.startsWith('DE_')) {
                 // Đọc file .pdf và .docx làm danh sách đề thi
@@ -75,6 +75,13 @@ export async function GET() {
 
                 const tuHocDirs = getDirs(['TL_TU_HOC/BO_TEST', 'TAI_LIEU/BO_TEST', 'BO_TEST']);
                 tree[folder]["TL_TU_HOC"] = tuHocDirs;
+                // Bộ bài tự học riêng của Lớp Cơ bản (lớp 10, nhập/xuất bàn phím) – tách khỏi bộ Nâng cao
+                // Thứ tự bài theo tài liệu (CO_BAN/thu_tu.txt, mỗi dòng một bài), bài còn lại xếp theo tên
+                const coBan = getDirs(['CO_BAN/BO_TEST']).filter(d => d.startsWith('TEST_')).sort();
+                let thuTu: string[] = [];
+                try { thuTu = fs.readFileSync(path.join(dataDir, folder, 'CO_BAN', 'thu_tu.txt'), 'utf8').split(/\s+/).filter(Boolean); } catch (e) {}
+                const viTri = (d: string) => { const k = thuTu.indexOf(d); return k === -1 ? 999 : k; };
+                tree[folder]["CO_BAN"] = coBan.sort((x, y) => viTri(x) - viTri(y));
                 
                 const deThiDirs = getDirs(['DE_THI/TestCases', 'DE_THI/BO_TEST']);
                 const problemOrder: Record<string, string[]> = {

@@ -221,7 +221,7 @@ export async function POST(req: Request) {
         const sheets = google.sheets({ version: 'v4', auth });
         
         const timestamp = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-        const loaiBai = category === "TL_TU_HOC" ? "Tự học" : "Đề thi";
+        const loaiBai = category === "TL_TU_HOC" ? "Tự học" : category === "CO_BAN" ? "Tự học Cơ bản" : "Đề thi";
         const soTestSai = gradeValid ? Math.max(0, grade!.t - grade!.pa) : Math.max(0, numMaxScore - originalScore);
         
         // Điểm thực hành KTGK luôn luôn lưu đúng thang 3 điểm (tối đa 3.0), TUYỆT ĐỐI không quy đổi ra thang 10
