@@ -319,7 +319,7 @@ export default function LuyenDePage() {
                         Luyện Đề Thi HSG
                     </span>
                     <span className="px-4 py-1.5 text-slate-600 font-semibold text-xs md:text-sm">
-                        Cấu trúc đề Tỉnh Lâm Đồng (Dạng 1 & 2)
+                        Cấu trúc đề Tỉnh Lâm Đồng (Dạng 1 – 2 – 3)
                     </span>
                 </div>
 
@@ -333,152 +333,122 @@ export default function LuyenDePage() {
 
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs md:text-sm font-semibold shadow-sm">
                     <span>🎯</span>
-                    <span>Lộ trình nước rút: đang mở <strong>07 đề trọng tâm</strong> (Tuần 9, 11, 12, 13, 15, 17, 18) và 03 đề giai đoạn 2 (Tuần 19, 20: 3 câu Dạng 1–2–3; Tuần 21: 3 câu Dạng 3); 11 đề còn lại tạm khóa để tránh phân tâm.</span>
+                    <span>Lộ trình nước rút: làm <strong>03 đề Giai đoạn 2</strong> trước, sau đó <strong>07 đề trọng tâm</strong> Giai đoạn 1.</span>
                 </div>
             </div>
 
-            {/* Danh sách đề thi */}
+            {/* Danh sách đề thi: chia 2 nhóm Giai đoạn 2 (mới) – Giai đoạn 1 */}
             {isLoading ? (
                 <div className="flex justify-center py-20">
                     <div className="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin shadow-lg"></div>
                 </div>
             ) : exams.length === 0 ? (
                 <div className="p-12 text-center border-2 border-dashed border-slate-300 bg-white/50 backdrop-blur-sm rounded-3xl shadow-sm max-w-md mx-auto">
-                    <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
-                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    </div>
                     <p className="text-slate-600 font-bold text-base">Chưa tìm thấy đề thi nào trong hệ thống!</p>
                 </div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
-                    {[...exams]
-                        .sort((a, b) => {
-                            const la = isWeekAllowedInStrictMode(a.weekNum) ? 0 : 1;
-                            const lb = isWeekAllowedInStrictMode(b.weekNum) ? 0 : 1;
-                            return la !== lb ? la - lb : a.weekNum - b.weekNum;
-                        })
-                        .map((exam, idx) => {
-                        const isLocked = !isWeekAllowedInStrictMode(exam.weekNum);
-                        const gradient = isLocked ? "from-slate-300 to-slate-400" : gradients[idx % gradients.length];
-                        return (
-                            <div
-                                key={exam.week}
-                                className={
-                                    isLocked
-                                        ? "bg-slate-50/80 rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between relative overflow-hidden opacity-60"
-                                        : "bg-white rounded-3xl p-6 shadow-md hover:shadow-2xl transition-all duration-300 border border-slate-100 hover:border-emerald-200 flex flex-col justify-between hover:-translate-y-1 relative overflow-hidden group"
-                                }
-                            >
-                                {/* Dải trang trí trên đỉnh */}
-                                <div className={`absolute top-0 left-0 right-0 h-2 bg-gradient-to-r ${gradient}`}></div>
+            ) : (() => {
+                // Hiệu ứng viền sáng cho đề giai đoạn 2
+                const glowCss = `@keyframes vienSang{0%,100%{box-shadow:0 0 0 2px rgba(251,191,36,.9),0 0 14px 2px rgba(251,191,36,.45)}50%{box-shadow:0 0 0 2px rgba(16,185,129,.9),0 0 26px 6px rgba(16,185,129,.45)}}.vien-sang{animation:vienSang 2.4s ease-in-out infinite}`;
+                const sorted = [...exams].sort((a, b) => a.weekNum - b.weekNum);
+                const gd2 = sorted.filter(e => e.weekNum >= 19);
+                const gd1 = sorted.filter(e => e.weekNum < 19);
+                const gd1Mo = gd1.filter(e => isWeekAllowedInStrictMode(e.weekNum));
+                const gd1Khoa = gd1.filter(e => !isWeekAllowedInStrictMode(e.weekNum));
+                // Nhãn dạng đề rút gọn: "Dạng 1 – 2 – 3", "Dạng 3 chuyên sâu"
+                const dang = (t: string) => (t.match(/Dạng[^()]*/)?.[0] || '').trim();
 
-                                <div>
-                                    {/* Tuần & Huy hiệu */}
-                                    <div className="flex justify-between items-center mb-4 pt-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className={isLocked ? "px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-200 text-slate-600 border border-slate-300" : "px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-100"}>
-                                                {exam.week}
-                                            </span>
-                                            <span className="text-[11px] font-bold text-slate-400">
-                                                Đề số {exam.weekNum}
-                                            </span>
-                                        </div>
-                                        {isLocked ? (
-                                            <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-200 text-slate-600">
-                                                🔒 Tạm khóa
-                                            </span>
-                                        ) : (
-                                            <span className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                Trọng tâm nước rút
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    {/* Tiêu đề đề thi */}
-                                    <h3 className={isLocked ? "text-lg font-black text-slate-600 mb-3 line-clamp-2" : "text-lg font-black text-slate-800 mb-3 group-hover:text-emerald-700 transition-colors line-clamp-2"}>
-                                        {exam.title}
+                const theDe = (exam: ExamItem, idx: number, moi: boolean) => {
+                    const isLocked = !isWeekAllowedInStrictMode(exam.weekNum);
+                    const gradient = moi ? "from-amber-400 via-emerald-500 to-teal-600" : gradients[idx % gradients.length];
+                    return (
+                        <div
+                            key={exam.week}
+                            className={`bg-white rounded-3xl p-5 shadow-md hover:shadow-2xl transition-all duration-300 border border-slate-100 hover:border-emerald-200 flex flex-col justify-between hover:-translate-y-1 relative overflow-hidden group ${moi ? 'vien-sang' : ''}`}
+                        >
+                            <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${gradient}`}></div>
+                            <div>
+                                <div className="flex items-center justify-between gap-2 mb-3 pt-1">
+                                    <h3 className="text-lg font-black text-slate-800 group-hover:text-emerald-700 transition-colors">
+                                        Đề số {exam.weekNum}
                                     </h3>
-
-                                    {/* Danh sách các bài toán */}
-                                    {exam.problems.length > 0 && (
-                                        <div className="mb-6 space-y-2">
-                                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Các bài trong đề:</p>
-                                            <div className="flex flex-wrap gap-2">
-                                                {exam.problems.map((prob, pIdx) => (
-                                                    <span
-                                                        key={prob}
-                                                        className="px-2.5 py-1 bg-slate-100 text-slate-600 font-mono font-bold text-xs rounded-lg border border-slate-200"
-                                                    >
-                                                        Bài {pIdx + 1}: {prob}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
+                                    {moi ? (
+                                        <span className="px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-white shadow-sm">MỚI</span>
+                                    ) : null}
                                 </div>
-
-                                {/* Hành động */}
-                                <div className="space-y-2 pt-4 border-t border-slate-100">
-                                    {isLocked ? (
-                                        <>
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <button
-                                                    type="button"
-                                                    disabled
-                                                    className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs cursor-not-allowed"
-                                                >
-                                                    <span>🔒 Tạm khóa</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    disabled
-                                                    className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs cursor-not-allowed"
-                                                >
-                                                    <span>🔒 Tạm khóa</span>
-                                                </button>
-                                            </div>
-                                            <p className="w-full text-center py-1.5 text-slate-400 font-medium text-xs">
-                                                Ngoài 07 đề trọng tâm nước rút
-                                            </p>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <button
-                                                    onClick={() => setSelectedExam(exam)}
-                                                    className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all hover:scale-[1.02]"
-                                                >
-                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                                    <span>Đọc Đề Thi</span>
-                                                </button>
-
-                                                <button
-                                                    onClick={() => goToSubmitCode(exam.week)}
-                                                    className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-bold text-xs border border-slate-200 hover:border-emerald-200 transition-all"
-                                                >
-                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
-                                                    <span>Chấm Code</span>
-                                                </button>
-                                            </div>
-
-                                            {exam.docxUrl && (
-                                                <a
-                                                    href={exam.docxUrl}
-                                                    download
-                                                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-50 font-medium text-xs transition-colors"
-                                                >
-                                                    <svg className="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                                    <span>Tải tệp Word (.docx)</span>
-                                                </a>
-                                            )}
-                                        </>
-                                    )}
-                                </div>
+                                {moi && dang(exam.title) && (
+                                    <p className="text-xs font-bold text-emerald-700 mb-2">{dang(exam.title)}</p>
+                                )}
+                                {exam.problems.length > 0 && (
+                                    <div className="flex flex-wrap gap-1.5 mb-4">
+                                        {exam.problems.map((prob, pIdx) => (
+                                            <span key={prob} className="px-2 py-0.5 bg-slate-100 text-slate-600 font-mono font-bold text-xs rounded-md border border-slate-200">
+                                                {pIdx + 1}. {prob}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
-                        );
-                    })}
-                </div>
-            )}
+                            {isLocked ? null : (
+                                <div className="pt-3 border-t border-slate-100">
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <button
+                                            onClick={() => setSelectedExam(exam)}
+                                            className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all hover:scale-[1.02]"
+                                        >
+                                            Đọc đề
+                                        </button>
+                                        <button
+                                            onClick={() => goToSubmitCode(exam.week)}
+                                            className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-bold text-xs border border-slate-200 hover:border-emerald-200 transition-all"
+                                        >
+                                            Chấm code
+                                        </button>
+                                    </div>
+                                    {exam.docxUrl && (
+                                        <a href={exam.docxUrl} download className="block text-center pt-2 text-slate-400 hover:text-slate-700 font-medium text-[11px] transition-colors">
+                                            Tải tệp Word
+                                        </a>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    );
+                };
+
+                return (
+                    <div className="space-y-10 pb-20">
+                        <style>{glowCss}</style>
+                        {gd2.length > 0 && (
+                            <section>
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+                                    <h2 className="text-xl md:text-2xl font-black text-slate-800">Giai đoạn 2</h2>
+                                    <span className="text-sm text-slate-500 font-medium">Đề 3 câu theo khung đề Tỉnh – làm trước</span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {gd2.map((e, i) => theDe(e, i, true))}
+                                </div>
+                            </section>
+                        )}
+                        <section>
+                            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+                                <h2 className="text-xl md:text-2xl font-black text-slate-800">Giai đoạn 1</h2>
+                                <span className="text-sm text-slate-500 font-medium">Đề 2 câu (Dạng 1 & 2) – {gd1Mo.length} đề trọng tâm nước rút</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                                {gd1Mo.map((e, i) => theDe(e, i, false))}
+                            </div>
+                            {gd1Khoa.length > 0 && (
+                                <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
+                                    <span className="font-bold text-slate-500">🔒 Tạm khóa ({gd1Khoa.length} đề ngoài lộ trình nước rút):</span>
+                                    {gd1Khoa.map(e => (
+                                        <span key={e.week} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-400 border border-slate-200 font-semibold">Đề {e.weekNum}</span>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    </div>
+                );
+            })()}
         </div>
     );
 }
