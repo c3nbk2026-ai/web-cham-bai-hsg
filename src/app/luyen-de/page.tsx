@@ -404,11 +404,23 @@ export default function LuyenDePage() {
                                             Chấm code
                                         </button>
                                     </div>
-                                    {exam.docxUrl && (
-                                        <a href={exam.docxUrl} download className="block text-center pt-2 text-slate-400 hover:text-slate-700 font-medium text-[11px] transition-colors">
-                                            Tải tệp Word
+                                    <div className="flex justify-center gap-4 pt-2 text-[11px] font-medium">
+                                        <a
+                                            href={encodeURI(exam.weekNum >= 19
+                                                ? `/data/${exam.week}/TL_TU_HOC/hs-hsg-huong-dan-tu-hoc-tuan-${exam.weekNum}.pdf`
+                                                : `/data/${exam.week}/TL_TU_HOC/hs-hsg-goi-y-tu-giai-de-tuan-${exam.weekNum}.pdf`)}
+                                            target="_blank" rel="noopener noreferrer"
+                                            className="text-amber-600 hover:text-amber-700 font-bold"
+                                            title="Định hướng ý tưởng theo 3 bậc – chỉ mở khi đã tự nghĩ 15 phút"
+                                        >
+                                            💡 Gợi ý 3 bậc
                                         </a>
-                                    )}
+                                        {exam.docxUrl && (
+                                            <a href={exam.docxUrl} download className="text-slate-400 hover:text-slate-700 transition-colors">
+                                                Tải tệp Word
+                                            </a>
+                                        )}
+                                    </div>
                                 </div>
                             )}
                         </div>

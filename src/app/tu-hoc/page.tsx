@@ -10,6 +10,8 @@ export default function TuHocPage() {
     const { mode } = useMode();
     const [docsTree, setDocsTree] = useState<any>({});
     const [selectedDoc, setSelectedDoc] = useState<any>(null);
+    // Nhóm tài liệu đang xem: LYTHUYET (hướng dẫn tự học) | GOIY (gợi ý tự giải đề) | SOTAY
+    const [nhom, setNhom] = useState<string>('LYTHUYET');
     const [isLoading, setIsLoading] = useState(true);
     
     // Progress tracking
@@ -149,6 +151,30 @@ export default function TuHocPage() {
             completedCount += filtered.filter((d:any) => completedDocs.includes(d.url)).length;
         }
     });
+
+    // Phân nhóm tài liệu theo tên tệp để dễ tra cứu
+    const nhomCua = (d: any) => {
+        const n = String(d.name || '').toLowerCase();
+        if (n.includes('goi-y-tu-giai')) return 'GOIY';
+        if (n.includes('so-tay')) return 'SOTAY';
+        return 'LYTHUYET';
+    };
+    const NHOM = [
+        { key: 'LYTHUYET', ten: 'Hướng dẫn tự học', moTa: 'Lý thuyết, ví dụ và bài khởi động theo tuần.' },
+        { key: 'GOIY', ten: 'Gợi ý tự giải đề', moTa: 'Gợi ý 3 bậc cho đề luyện tập – chỉ mở khi đã tự nghĩ 15 phút.' },
+        { key: 'SOTAY', ten: 'Sổ tay ôn thi', moTa: 'Quy trình tự học, tự sinh test, chiến thuật phòng thi.' },
+    ];
+    const daThay = new Set<string>();
+    const docTheoNhom: any = { LYTHUYET: [], GOIY: [], SOTAY: [] };
+    allFlatDocs.forEach((d: any) => {
+        const k = nhomCua(d);
+        if (k === 'SOTAY') { if (daThay.has(d.name)) return; daThay.add(d.name); }   // sổ tay chỉ hiện 1 lần
+        docTheoNhom[k].push(d);
+    });
+    const nhomCoTaiLieu = NHOM.filter(g => docTheoNhom[g.key].length > 0);
+    const nhomHienTai = docTheoNhom[nhom]?.length ? nhom : (nhomCoTaiLieu[0]?.key || 'LYTHUYET');
+    const hienThi = docTheoNhom[nhomHienTai] || [];
+    const moTaNhom = NHOM.find(g => g.key === nhomHienTai)?.moTa || '';
 
     const progressPercent = totalDocs === 0 ? 0 : Math.round((completedCount / totalDocs) * 100);
 
@@ -359,8 +385,22 @@ export default function TuHocPage() {
                     <p className="text-slate-500 font-bold text-lg">Chưa có tài liệu nào cho chế độ này!</p>
                 </div>
             ) : (
+                <div>
+                {nhomCoTaiLieu.length > 1 && (
+                    <div className="flex flex-wrap justify-center gap-2 mb-8">
+                        {nhomCoTaiLieu.map(g => (
+                            <button
+                                key={g.key}
+                                onClick={() => setNhom(g.key)}
+                                className={`px-4 py-2 rounded-full text-sm font-bold border transition-all ${nhomHienTai === g.key ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'}`}
+                            >
+                                {g.ten} <span className={nhomHienTai === g.key ? 'text-indigo-200' : 'text-slate-400'}>({docTheoNhom[g.key].length})</span>
+                            </button>
+                        ))}
+                    </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6 pb-20">
-                    {allFlatDocs.map((doc: any, idx: number) => {
+                    {hienThi.map((doc: any, idx: number) => {
                         const gradient = gradients[idx % gradients.length];
                         const cleanName = doc.displayName || doc.name.replace(/^hs-hsg[-_ ]?/i, '').replace(/^hs-hs[-_ ]?/i, '').replace('.pdf', '').replace(/[-_]/g, ' ');
                         const isCompleted = completedDocs.includes(doc.url);
@@ -381,7 +421,7 @@ export default function TuHocPage() {
                                                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                                                     </div>
                                                     <div className="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-[10px] font-black border border-white/30 uppercase tracking-widest shadow-sm flex items-center gap-1">
-                                                        <span>{doc.weekName}</span>
+                                                        <span>{nhomHienTai === 'SOTAY' ? 'Đọc trước' : doc.weekName.replace('TUAN', 'Tuần')}</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -391,7 +431,7 @@ export default function TuHocPage() {
                                                     {cleanName}
                                                 </h3>
                                                 <p className="text-slate-500 text-xs line-clamp-2 mb-5 flex-1 font-medium">
-                                                    Tài liệu lý thuyết, ví dụ và bài tập thực hành.
+                                                    {moTaNhom}
                                                 </p>
                                                 <div className="flex items-center gap-2 mt-auto">
                                                     <button 
@@ -412,6 +452,7 @@ export default function TuHocPage() {
                                         </div>
                                     );
                                 })}
+                </div>
                 </div>
             )}
             
