@@ -12,7 +12,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "Nguyễn Bỉnh Khiêm's VIP - Nền Tảng Thi Đua HSG",
+  title: "NBK's VIP - Nền Tảng Thi Đua HSG",
   description: "Nền tảng thi đua HSG môn Tin học",
 };
 
@@ -23,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className={beVietnamPro.variable}>
-      <body className={`${beVietnamPro.className} font-sans antialiased bg-slate-50 min-h-screen flex flex-col selection:bg-indigo-500/20 relative overflow-x-hidden`}>
+      <body className={`${beVietnamPro.className} font-sans antialiased bg-giay min-h-screen flex flex-col selection:bg-indigo-500/20 relative overflow-x-hidden`}>
 
         <ModeProvider>
             <Navbar />

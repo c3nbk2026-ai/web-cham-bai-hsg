@@ -5,6 +5,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMode } from "@/components/ModeContext";
+import { DauDat } from "@/components/ConDau";
+import { docTienDo, layKetQua, trangThai, KetQua } from "@/lib/tienDo";
 
 type Doc = { name: string; displayName: string; url: string; mode: string };
 
@@ -37,7 +39,8 @@ const GIAI_DOAN = {
         { ten: 'Giai đoạn 3', moTa: 'Quy hoạch động, BFS, chia để trị – buổi 21–24 là đề luyện', tu: 17, den: 24 },
     ],
 };
-const MAU = ['from-emerald-500 to-teal-600', 'from-sky-500 to-indigo-600', 'from-violet-500 to-fuchsia-600'];
+// Vạch màu đầu thẻ theo giai đoạn: mực nhạt dần đậm
+const MAU = ['bg-muc-300', 'bg-muc-500', 'bg-muc-700'];
 
 export default function LoTrinhPage() {
     const router = useRouter();
@@ -45,6 +48,9 @@ export default function LoTrinhPage() {
     const [tests, setTests] = useState<any>({});
     const [docs, setDocs] = useState<Record<string, Doc[]>>({});
     const [dangTai, setDangTai] = useState(true);
+    // Tiến độ cá nhân lưu trên máy học sinh (ghi khi chấm code)
+    const [tienDo, setTienDo] = useState<Record<string, KetQua>>({});
+    useEffect(() => { setTienDo(docTienDo()); }, []);
 
     // Thẻ Luyện đề có trang riêng
     useEffect(() => { if (mode === 'LUYEN_DE') router.replace('/luyen-de'); }, [mode, router]);
@@ -61,9 +67,20 @@ export default function LoTrinhPage() {
     const tien = nangCao ? 'hs-nc-' : 'hs-hs-';
     const tenBuoi = nangCao ? TEN_NANG_CAO : TEN_CO_BAN;
 
+    // Trạng thái một buổi: 'dat' khi mọi bài đều đúng hết test
+    const baiCua = (n: number): string[] => Array.isArray(tests?.[`TUAN ${n}`]?.[bo]) ? tests[`TUAN ${n}`][bo].map(String) : [];
+    const ttBuoi = (n: number): 'dat' | 'dang' | 'chua' | 'khoa' => {
+        const bai = baiCua(n);
+        if (!bai.length) return 'khoa';
+        const tt = bai.map(p => trangThai(layKetQua(tienDo, bo, `TUAN ${n}`, p)));
+        if (tt.every(x => x === 'dat')) return 'dat';
+        return tt.some(x => x !== 'chua') ? 'dang' : 'chua';
+    };
+
     const theBuoi = (n: number, mau: string) => {
         const week = `TUAN ${n}`;
-        const bai: string[] = Array.isArray(tests?.[week]?.[bo]) ? tests[week][bo].map(String) : [];
+        const bai: string[] = baiCua(n);
+        const daDat = ttBuoi(n) === 'dat';
         // _NHAN là bảng { TEST_X: 'nhãn' } do api/tests đọc từ thu_tu.txt
         const bangNhan: Record<string, string> = tests?.[week]?.[bo + '_NHAN'] || {};
         const nhan: string[] = bai.map(p => String(bangNhan?.[p] || ''));
@@ -76,24 +93,30 @@ export default function LoTrinhPage() {
         const coDeLuyen = nhan.some(x => x.startsWith('Đề luyện'));
         const mo = bai.length > 0;
         return (
-            <div key={n} className={`bg-white rounded-3xl p-5 shadow-md border border-slate-100 flex flex-col justify-between relative overflow-hidden transition-all duration-300 ${mo ? 'hover:shadow-2xl hover:-translate-y-1 hover:border-emerald-200' : 'opacity-60'}`}>
-                <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${mau}`}></div>
+            <div key={n} id={`buoi-${n}`} className={`scroll-mt-24 bg-white rounded-3xl p-5 shadow-sm border flex flex-col justify-between relative overflow-hidden transition-shadow duration-300 ${daDat ? 'border-son/30' : 'border-slate-200'} ${mo ? 'hover:shadow-lg' : 'opacity-60'}`}>
+                <div className={`absolute top-0 left-0 right-0 h-1.5 ${mau}`}></div>
+                {daDat && <div className="absolute right-3 top-9" title="Em đã làm đúng hết các bài của buổi này"><DauDat nho /></div>}
                 <div>
                     <div className="flex items-center justify-between gap-2 mb-1 pt-1">
                         <h3 className="text-lg font-black text-slate-800">Buổi {n}</h3>
-                        {coKT ? <span className="px-2 py-0.5 rounded-lg text-[11px] font-black bg-rose-500 text-white">KIỂM TRA</span>
-                            : coDeLuyen ? <span className="px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-white">ĐỀ LUYỆN</span>
+                        {coKT ? <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-son text-white">Kiểm tra</span>
+                            : coDeLuyen ? <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Đề luyện</span>
                             : !mo ? <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-500">Sắp mở</span> : null}
                     </div>
-                    <p className="text-sm font-bold text-emerald-700 mb-3">{tenBuoi[n]}</p>
+                    <p className={`text-sm font-bold text-muc-700 mb-3 ${daDat ? 'pr-12' : ''}`}>{tenBuoi[n]}</p>
                     {mo && (
                         <div className="flex flex-wrap gap-1.5 mb-4">
-                            {bai.map((p, i) => (
-                                <span key={p} title={nhan[i] || p}
-                                    className={`px-2 py-0.5 font-mono font-bold text-xs rounded-md border ${(nhan[i] || '').startsWith('Kiểm tra') ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                            {bai.map((p, i) => {
+                                const kq = layKetQua(tienDo, bo, week, p);
+                                const tt = trangThai(kq);
+                                return (
+                                <span key={p} title={(nhan[i] || p) + (kq ? `: tốt nhất ${kq.d}/${kq.t} test` : ': chưa nộp')}
+                                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 font-mono font-bold text-xs rounded-md border ${(nhan[i] || '').startsWith('Kiểm tra') ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
+                                    <span aria-hidden="true" className={`w-2 h-2 rounded-full ${tt === 'dat' ? 'bg-son' : tt === 'dang' ? 'border-2 border-son bg-white' : 'border border-slate-300 bg-white'}`} />
                                     {i + 1}. {p.replace(/^TEST_/, '')}
                                 </span>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </div>
@@ -102,12 +125,12 @@ export default function LoTrinhPage() {
                         <div className="grid grid-cols-2 gap-2">
                             {huongDan ? (
                                 <a href={encodeURI(huongDan.url)} target="_blank" rel="noopener noreferrer"
-                                    className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center shadow-md shadow-emerald-500/20 transition-all hover:scale-[1.02]">
+                                    className="w-full py-2 px-3 rounded-xl bg-muc-700 hover:bg-muc-600 text-white font-bold text-xs text-center transition-colors">
                                     {coDeLuyen ? 'Đọc đề' : 'Đọc tài liệu'}
                                 </a>
                             ) : <span className="w-full py-2 px-3 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs text-center">Chưa có tài liệu</span>}
                             <button onClick={() => router.push(`/?week=${encodeURIComponent(week)}&cat=${bo}`)}
-                                className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-bold text-xs border border-slate-200 hover:border-emerald-200 transition-all">
+                                className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-muc-50 text-slate-700 hover:text-muc-700 font-bold text-xs border border-slate-200 hover:border-muc-200 transition-colors">
                                 Chấm code
                             </button>
                         </div>
@@ -131,14 +154,14 @@ export default function LoTrinhPage() {
         <div className="w-full max-w-[1700px] mx-auto p-4 md:p-8 min-h-[calc(100vh-64px)] relative z-10">
             <div className="mb-10 text-center space-y-4">
                 <div className="inline-flex items-center justify-center p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm border border-white">
-                    <span className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xs md:text-sm rounded-full shadow-sm">
+                    <span className={`px-4 py-1.5 text-white font-black text-xs md:text-sm rounded-full ${nangCao ? 'bg-nangcao' : 'bg-coban'}`}>
                         {nangCao ? 'Nâng cao · Lớp 11' : 'Cơ bản · Lớp 10'}
                     </span>
                     <span className="px-4 py-1.5 text-slate-600 font-semibold text-xs md:text-sm">
                         {nangCao ? 'Đọc/ghi tệp – chấm theo subtask' : 'Nhập bàn phím – in màn hình'}
                     </span>
                 </div>
-                <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 leading-tight py-2">
+                <h1 className="text-3xl md:text-5xl font-black text-muc-900 tracking-tight leading-tight py-2">
                     Lộ trình 24 buổi – 3 giai đoạn
                 </h1>
                 <p className="max-w-2xl mx-auto text-slate-500 text-sm md:text-base font-medium">
@@ -151,9 +174,40 @@ export default function LoTrinhPage() {
                     </a>
                 )}
             </div>
+            {!dangTai && (() => {
+                // Bản đồ 24 buổi: mỗi buổi một trạm, đóng dấu son khi làm đúng hết
+                const ds = Array.from({ length: 24 }, (_, i) => ({ n: i + 1, tt: ttBuoi(i + 1) }));
+                const soDat = ds.filter(x => x.tt === 'dat').length;
+                const soMo = ds.filter(x => x.tt !== 'khoa').length;
+                return (
+                    <div className="mb-10 max-w-5xl mx-auto bg-white rounded-3xl border border-slate-200 px-5 md:px-8 py-5">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                            <p className="text-base font-black text-slate-800">Bản đồ của em: <span className="text-son tabular-nums">{soDat}</span>/{soMo} buổi đã làm đúng hết</p>
+                            <p className="text-xs text-slate-500">Lưu trên máy này. Bấm một trạm để tới buổi đó.</p>
+                        </div>
+                        <ol className="grid grid-cols-1 md:grid-cols-3 gap-y-3 gap-x-6">
+                            {GIAI_DOAN[bo].map(g => (
+                                <li key={g.ten}>
+                                    <p className="text-xs font-bold text-slate-500 mb-2">{g.ten}</p>
+                                    <div className="relative flex justify-between items-center">
+                                        <div aria-hidden="true" className="absolute left-1 right-1 top-1/2 h-0.5 -translate-y-1/2 bg-slate-200" />
+                                        {ds.slice(g.tu - 1, g.den).map(({ n, tt }) => (
+                                            <a key={n} href={`#buoi-${n}`} aria-label={`Buổi ${n}: ${tt === 'dat' ? 'đã đạt' : tt === 'dang' ? 'đang làm' : tt === 'khoa' ? 'sắp mở' : 'chưa làm'}`}
+                                                title={`Buổi ${n}: ${tenBuoi[n]}`}
+                                                className={`relative z-10 flex items-center justify-center rounded-full font-bold tabular-nums transition-transform hover:scale-110 w-6 h-6 md:w-8 md:h-8 text-[10px] md:text-xs ${tt === 'dat' ? 'bg-son text-white' : tt === 'dang' ? 'bg-white text-son border-2 border-son' : tt === 'khoa' ? 'bg-slate-100 text-slate-300 border border-slate-200' : 'bg-white text-slate-500 border border-slate-300'}`}>
+                                                {n}
+                                            </a>
+                                        ))}
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                );
+            })()}
             {dangTai ? (
                 <div className="flex justify-center py-20">
-                    <div className="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin shadow-lg"></div>
+                    <div className="w-12 h-12 border-4 border-muc-200 border-t-muc-600 rounded-full animate-spin"></div>
                 </div>
             ) : (
                 <div className="space-y-10 pb-20">

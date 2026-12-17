@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMode } from "@/components/ModeContext";
 import { isWeekAllowedInStrictMode } from "@/lib/sprintConfig";
+import { DauDat } from "@/components/ConDau";
+import { docTienDo, layKetQua, trangThai, KetQua } from "@/lib/tienDo";
 import ReactMarkdown from "react-markdown";
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -26,6 +28,9 @@ export default function LuyenDePage() {
     const [exams, setExams] = useState<ExamItem[]>([]);
     const [selectedExam, setSelectedExam] = useState<ExamItem | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    // Tiến độ cá nhân (lưu trên máy khi chấm code)
+    const [tienDo, setTienDo] = useState<Record<string, KetQua>>({});
+    useEffect(() => { setTienDo(docTienDo()); }, []);
 
     // AI Chat
     const [isChatOpen, setIsChatOpen] = useState(false);
@@ -117,14 +122,8 @@ export default function LuyenDePage() {
         router.push(`/?week=${encodeURIComponent(week)}&cat=DE_THI`);
     };
 
-    const gradients = [
-        "from-emerald-500 to-teal-600",
-        "from-teal-500 to-cyan-600",
-        "from-cyan-500 to-blue-600",
-        "from-blue-600 to-indigo-600",
-        "from-indigo-500 to-violet-600",
-        "from-violet-500 to-purple-600"
-    ];
+    // Vạch đầu thẻ đề: màu ngọc của thẻ Luyện đề
+    const gradients = ["bg-luyende/70"];
 
     // GIAO DIỆN XEM CHI TIẾT ĐỀ THI
     if (selectedExam) {
@@ -317,7 +316,7 @@ export default function LuyenDePage() {
             {/* Header Trang Luyện Đề */}
             <div className="mb-10 text-center space-y-4">
                 <div className="inline-flex items-center justify-center p-1.5 bg-white/70 backdrop-blur-md rounded-full shadow-sm border border-white">
-                    <span className="px-4 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xs md:text-sm rounded-full shadow-sm">
+                    <span className="px-4 py-1.5 bg-luyende text-white font-black text-xs md:text-sm rounded-full">
                         Luyện Đề Thi HSG
                     </span>
                     <span className="px-4 py-1.5 text-slate-600 font-semibold text-xs md:text-sm">
@@ -325,7 +324,7 @@ export default function LuyenDePage() {
                     </span>
                 </div>
 
-                <h1 className="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 leading-tight py-2">
+                <h1 className="text-3xl md:text-5xl font-black text-muc-900 tracking-tight leading-tight py-2">
                     Thư Viện Đề Thi Theo Tuần
                 </h1>
                 
@@ -371,32 +370,40 @@ export default function LuyenDePage() {
 
                 const theDe = (exam: ExamItem, idx: number, moi: boolean) => {
                     const isLocked = !isWeekAllowedInStrictMode(exam.weekNum);
-                    const gradient = moi ? "from-amber-400 via-emerald-500 to-teal-600" : gradients[idx % gradients.length];
+                    const gradient = moi ? "bg-luyende" : gradients[idx % gradients.length];
+                    const ttBai = exam.problems.map(p => trangThai(layKetQua(tienDo, 'DE_THI', exam.week, p)));
+                    const daDat = ttBai.length > 0 && ttBai.every(x => x === 'dat');
                     return (
                         <div
                             key={exam.week}
-                            className={`bg-white rounded-3xl p-5 shadow-md hover:shadow-2xl transition-all duration-300 border border-slate-100 hover:border-emerald-200 flex flex-col justify-between hover:-translate-y-1 relative overflow-hidden group ${moi ? 'vien-sang' : ''}`}
+                            className={`bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg transition-shadow duration-300 border ${daDat ? 'border-son/30' : 'border-slate-200'} flex flex-col justify-between relative overflow-hidden group ${moi ? 'vien-sang' : ''}`}
                         >
-                            <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${gradient}`}></div>
+                            <div className={`absolute top-0 left-0 right-0 h-1.5 ${gradient}`}></div>
+                            {daDat && <div className="absolute right-4 top-[3.25rem]" title="Em đã đạt 10/10 tất cả các bài của đề này"><DauDat nho chu="10/10" /></div>}
                             <div>
                                 <div className="flex items-center justify-between gap-2 mb-3 pt-1">
-                                    <h3 className="text-lg font-black text-slate-800 group-hover:text-emerald-700 transition-colors">
+                                    <h3 className="text-lg font-black text-slate-800">
                                         Đề số {exam.weekNum}
                                     </h3>
                                     {moi ? (
-                                        <span className="px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-white shadow-sm">MỚI</span>
+                                        <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Mới</span>
                                     ) : null}
                                 </div>
                                 {moi && dang(exam.title) && (
-                                    <p className="text-xs font-bold text-emerald-700 mb-2">{dang(exam.title)}</p>
+                                    <p className={`text-xs font-bold text-luyende mb-2 ${daDat ? 'pr-12' : ''}`}>{dang(exam.title)}</p>
                                 )}
                                 {exam.problems.length > 0 && (
                                     <div className="flex flex-wrap gap-1.5 mb-4">
-                                        {exam.problems.map((prob, pIdx) => (
-                                            <span key={prob} className="px-2 py-0.5 bg-slate-100 text-slate-600 font-mono font-bold text-xs rounded-md border border-slate-200">
+                                        {exam.problems.map((prob, pIdx) => {
+                                            const kq = layKetQua(tienDo, 'DE_THI', exam.week, prob);
+                                            const tt = ttBai[pIdx];
+                                            return (
+                                            <span key={prob} title={kq ? `Tốt nhất ${kq.d}/${kq.t} test` : 'Chưa nộp'} className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 text-slate-600 font-mono font-bold text-xs rounded-md border border-slate-200">
+                                                <span aria-hidden="true" className={`w-2 h-2 rounded-full ${tt === 'dat' ? 'bg-son' : tt === 'dang' ? 'border-2 border-son bg-white' : 'border border-slate-300 bg-white'}`} />
                                                 {pIdx + 1}. {prob}
                                             </span>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 )}
                             </div>
@@ -405,13 +412,13 @@ export default function LuyenDePage() {
                                     <div className="grid grid-cols-2 gap-2">
                                         <button
                                             onClick={() => setSelectedExam(exam)}
-                                            className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all hover:scale-[1.02]"
+                                            className="w-full py-2 px-3 rounded-xl bg-muc-700 hover:bg-muc-600 text-white font-bold text-xs transition-colors"
                                         >
                                             Đọc đề
                                         </button>
                                         <button
                                             onClick={() => goToSubmitCode(exam.week)}
-                                            className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 font-bold text-xs border border-slate-200 hover:border-emerald-200 transition-all"
+                                            className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-muc-50 text-slate-700 hover:text-muc-700 font-bold text-xs border border-slate-200 hover:border-muc-200 transition-colors"
                                         >
                                             Chấm code
                                         </button>

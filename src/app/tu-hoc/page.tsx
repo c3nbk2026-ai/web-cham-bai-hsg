@@ -198,13 +198,11 @@ export default function TuHocPage() {
 
     const progressPercent = totalDocs === 0 ? 0 : Math.round((completedCount / totalDocs) * 100);
 
+    // Bìa tài liệu: các sắc mực tím (cùng bảng màu NBK's VIP)
     const gradients = [
-        "from-indigo-500 to-purple-500",
-        "from-emerald-400 to-teal-500",
-        "from-rose-400 to-orange-500",
-        "from-blue-500 to-cyan-500",
-        "from-fuchsia-500 to-pink-500",
-        "from-amber-400 to-orange-500"
+        "from-muc-600 to-muc-800",
+        "from-muc-700 to-muc-950",
+        "from-muc-500 to-muc-700",
     ];
 
     // RENDER DOCUMENT VIEWER + CHAT
@@ -368,7 +366,7 @@ export default function TuHocPage() {
                     </span>
                 </div>
 
-                <h1 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 leading-tight py-2">
+                <h1 className="text-4xl md:text-5xl font-black text-muc-900 tracking-tight leading-tight py-2">
                     Thư Viện Bài Giảng
                 </h1>
                 
@@ -376,9 +374,9 @@ export default function TuHocPage() {
                     <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
                     <div className="flex justify-between items-end mb-3 relative z-10">
                         <div className="text-left">
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Tiến độ hoàn thành</p>
+                            <p className="text-sm font-bold text-slate-500 mb-1">Tiến độ hoàn thành</p>
                             <div className="flex items-baseline gap-1">
-                                <p className="text-3xl font-black text-slate-700">{progressPercent}<span className="text-xl">%</span></p>
+                                <p className="text-3xl font-black text-slate-700 tabular-nums">{progressPercent}<span className="text-xl">%</span></p>
                             </div>
                         </div>
                         <div className="bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100">
@@ -386,7 +384,7 @@ export default function TuHocPage() {
                         </div>
                     </div>
                     <div className="w-full h-4 bg-slate-100 rounded-full overflow-hidden shadow-inner relative z-10 border border-slate-200/50">
-                        <div className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 rounded-full transition-all duration-1000 ease-out relative" style={{ width: `${progressPercent}%` }}>
+                        <div className="h-full bg-muc-600 rounded-full transition-all duration-1000 ease-out relative" style={{ width: `${progressPercent}%` }}>
                             <div className="absolute inset-0 bg-white/20 w-full h-full animate-[shimmer_2s_infinite]"></div>
                         </div>
                     </div>
@@ -437,7 +435,7 @@ export default function TuHocPage() {
                         return (
                                         <div key={idx} className="group relative bg-white rounded-3xl p-2 shadow-md hover:shadow-2xl transition-all duration-300 border border-slate-100 hover:border-indigo-100 flex flex-col hover:-translate-y-1">
                                             {isCompleted && (
-                                                <div className="absolute -top-3 -right-3 z-20 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/40 animate-in zoom-in border-2 border-white">
+                                                <div className="absolute -top-3 -right-3 z-20 bg-son text-white w-9 h-9 rounded-full flex items-center justify-center shadow-md animate-in zoom-in border-2 border-white">
                                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
                                                 </div>
                                             )}
@@ -449,7 +447,7 @@ export default function TuHocPage() {
                                                     <div className="w-12 h-12 bg-white/20 backdrop-blur-md text-white rounded-2xl flex items-center justify-center shadow-sm border border-white/30 group-hover:bg-white group-hover:text-slate-800 transition-colors duration-300">
                                                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                                                     </div>
-                                                    <div className="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-[10px] font-black border border-white/30 uppercase tracking-widest shadow-sm flex items-center gap-1">
+                                                    <div className="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-bold border border-white/30 shadow-sm flex items-center gap-1">
                                                         <span>{nhomHienTai === 'SOTAY' ? 'Đọc trước' : doc.weekName.replace('TUAN', 'Tuần')}</span>
                                                     </div>
                                                 </div>

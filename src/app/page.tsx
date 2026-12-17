@@ -8,6 +8,7 @@ import { useMode } from "@/components/ModeContext";
 import { fingerprintOutput } from "@/lib/gradingShared";
 import { PyRunner } from "@/lib/pyRunner";
 import { isWeekAllowedInStrictMode, weekNumberOf } from "@/lib/sprintConfig";
+import { ghiTienDo } from "@/lib/tienDo";
 
 export default function Home() {
   const { mode } = useMode();
@@ -126,6 +127,7 @@ export default function Home() {
   }, []);
   
   const [studentName, setStudentName] = useState("");
+  const baiTuUrl = useRef("");
   const [students, setStudents] = useState<string[]>([]);
   const [docsTree, setDocsTree] = useState<any>({});
   const [examsList, setExamsList] = useState<any[]>([]);
@@ -142,6 +144,7 @@ export default function Home() {
         const paramWeek = searchParams.get('week');
         const paramCat = searchParams.get('cat');
         if (paramCat) setCategory(paramCat);
+        baiTuUrl.current = searchParams.get('bai') || "";
 
         const weeks = Object.keys(data)
           .filter(w => w !== 'DE_KTGK')
@@ -179,9 +182,79 @@ export default function Home() {
 
   useEffect(() => {
     if (structure[week] && structure[week][category]) {
-      setProblem(structure[week][category][0] || "");
+      const ds = structure[week][category];
+      // Mở từ ô tìm nhanh: chọn đúng bài trên URL (chỉ một lần)
+      if (baiTuUrl.current && ds.includes(baiTuUrl.current)) {
+        setProblem(baiTuUrl.current);
+        baiTuUrl.current = "";
+        return;
+      }
+      setProblem(ds[0] || "");
     }
   }, [week, category, structure]);
+
+  // ===== Chế độ phòng thi: toàn màn hình, đồng hồ đếm ngược, ẩn tài liệu và lời giải =====
+  // Lưu trên máy: phongThi_<tuần> = { batDau, phut }; code từng bài: phongThi_code_<tuần>_<bài>
+  const [phongThi, setPhongThi] = useState(false);
+  const [phutThi, setPhutThi] = useState(135);
+  const [phienCu, setPhienCu] = useState<{ batDau: number; phut: number } | null>(null);
+  const [batDauThi, setBatDauThi] = useState(0);
+  const [bayGio, setBayGio] = useState(0);
+  const CODE_MAU = "# Viết code tại đây\n";
+  const khoaPhien = `phongThi_${week}`;
+  const khoaCode = (p: string) => `phongThi_code_${week}_${p}`;
+  // Thời lượng gợi ý: đề 3 câu giai đoạn 2 làm 135 phút, Đề 23 (2 câu) 90 phút, đề giai đoạn 1 120 phút
+  useEffect(() => {
+    const n = weekNumberOf(week);
+    setPhutThi(n === 23 ? 90 : n >= 19 ? 135 : 120);
+    try {
+      const cu = JSON.parse(localStorage.getItem(`phongThi_${week}`) || 'null');
+      setPhienCu(cu && cu.batDau + cu.phut * 60000 > Date.now() ? cu : null);
+    } catch (e) { setPhienCu(null); }
+  }, [week]);
+  useEffect(() => {
+    if (!phongThi) return;
+    setBayGio(Date.now());
+    const t = setInterval(() => setBayGio(Date.now()), 1000);
+    document.body.classList.add('phong-thi');
+    return () => { clearInterval(t); document.body.classList.remove('phong-thi'); };
+  }, [phongThi]);
+  // Đổi bài trong phòng thi: nạp lại code đã viết của bài đó
+  const baiTruoc = useRef("");
+  useEffect(() => {
+    if (phongThi && problem && baiTruoc.current && baiTruoc.current !== problem) {
+      setCode(localStorage.getItem(khoaCode(problem)) || CODE_MAU);
+      setResults([]); setSubtaskSummary(null);
+    }
+    baiTruoc.current = problem;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [problem, phongThi]);
+  const conLaiMs = phongThi ? Math.max(0, batDauThi + phutThi * 60000 - bayGio) : 0;
+  const hetGio = phongThi && bayGio > 0 && conLaiMs <= 0;
+  const dongHo = (() => {
+    const g = Math.floor(conLaiMs / 1000), h = Math.floor(g / 3600), m = Math.floor((g % 3600) / 60), x = g % 60;
+    return `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}`;
+  })();
+  const vaoPhongThi = (tiepTuc: boolean) => {
+    let phien = tiepTuc && phienCu ? phienCu : { batDau: Date.now(), phut: phutThi };
+    if (!tiepTuc) {
+      // Làm lại từ đầu: xóa code cũ của các bài trong đề
+      (structure[week]?.[category] || []).forEach((p: string) => localStorage.removeItem(khoaCode(p)));
+      setCode(CODE_MAU);
+    } else {
+      setCode(localStorage.getItem(khoaCode(problem)) || CODE_MAU);
+    }
+    localStorage.setItem(khoaPhien, JSON.stringify(phien));
+    setPhutThi(phien.phut); setBatDauThi(phien.batDau); setPhienCu(phien);
+    setResults([]); setSubtaskSummary(null); setXemLoiGiai(false);
+    baiTruoc.current = problem;
+    setPhongThi(true);
+    try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {}
+  };
+  const thoatPhongThi = () => {
+    setPhongThi(false);
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  };
 
   const getTestUrl = (testName: string, ext: string) => {
     const subfolder = category === "DE_THI" ? "TestCases" : "BO_TEST";
@@ -290,21 +363,22 @@ export default function Home() {
       const testResults: any[] = localRuns.map(run => {
           if (run.tle) {
               return {
-                  name: run.name, status: "QUÁ THỜI GIAN", css: "bg-orange-50 border-orange-200 text-orange-700",
+                  name: run.name, status: "QUÁ THỜI GIAN", css: "bg-orange-50 border-orange-200 text-orange-700", ms: run.skipped ? undefined : limitMs,
                   time: run.skipped ? "bỏ qua" : "> " + (limitMs / 1000) + "s",
                   note: run.skipped ? "Không chạy vì 2 test trước cùng subtask đã quá thời gian." : "Thuật toán chưa đủ nhanh với dữ liệu lớn."
               };
           }
           if (run.err !== undefined) {
-              return { name: run.name, status: "LỖI CHẠY CODE", css: "bg-amber-50 border-amber-200 text-amber-700", err: run.err, time: fmt(run.ms) };
+              return { name: run.name, status: "LỖI CHẠY CODE", css: "bg-amber-50 border-amber-200 text-amber-700", err: run.err, time: fmt(run.ms), ms: run.ms };
           }
           const v = verdictOf.get(run.name);
           if (v && v.status === "DUNG") {
-              return { name: run.name, status: "ĐÚNG", css: "bg-emerald-50 border-emerald-200 text-emerald-700", time: fmt(run.ms) };
+              return { name: run.name, status: "ĐÚNG", css: "bg-emerald-50 border-emerald-200 text-emerald-700", time: fmt(run.ms), ms: run.ms };
           }
-          return { name: run.name, status: "SAI", css: "bg-rose-50 border-rose-200 text-rose-700", expected: v?.expected, actual: run.actual, time: fmt(run.ms) };
+          return { name: run.name, status: "SAI", css: "bg-rose-50 border-rose-200 text-rose-700", expected: v?.expected, actual: run.actual, time: fmt(run.ms), ms: run.ms };
       });
       const passedCount = grade.passed;
+      ghiTienDo(category, week, problem, grade.passed, grade.total);
 
       // Đạt toàn bộ test của đề luyện: xin máy chủ mở lời giải tối ưu, lưu lại để xem lần sau
       if (category === 'DE_THI' && grade.total > 0 && grade.passed === grade.total) {
@@ -373,6 +447,16 @@ export default function Home() {
     }
   };
 
+  const nopRef = useRef<() => void>(() => {});
+  nopRef.current = () => { if (!isLoading && !hetGio) submitCode(); };
+  useEffect(() => {
+    const phim = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); nopRef.current(); }
+    };
+    window.addEventListener('keydown', phim);
+    return () => window.removeEventListener('keydown', phim);
+  }, []);
+
   const exportResults = () => {
       let content = `=======================================\n`;
       content += `PHIẾU CHẤM BÀI - HỆ THỐNG THI HSG\n`;
@@ -416,26 +500,52 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 md:p-10 font-sans text-slate-800 selection:bg-indigo-500/20">
-      
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6">
+    <main className={"min-h-screen p-4 font-sans text-slate-800 selection:bg-indigo-500/20 " + (phongThi ? "bg-[#15102A] md:p-6" : "bg-giay md:p-10")}>
+
+      {/* Thanh phòng thi: đề, các bài, đồng hồ */}
+      {phongThi && (
+        <div className="max-w-[1500px] mx-auto mb-4 flex flex-wrap items-center gap-3 text-white">
+          <div className="mr-2">
+            <p className="text-xs font-semibold text-muc-300">Phòng thi{studentName ? `, thí sinh ${studentName}` : ""}</p>
+            <p className="text-lg font-black">Đề số {weekNumberOf(week)}</p>
+          </div>
+          <div className="flex gap-1.5 flex-wrap" role="tablist" aria-label="Các bài trong đề">
+            {(structure[week]?.[category] || []).map((p: string, i: number) => (
+              <button key={p} role="tab" aria-selected={p === problem} onClick={() => setProblem(p)}
+                className={`px-3 py-1.5 rounded-lg text-sm font-bold font-mono border transition-colors ${p === problem ? 'bg-white text-muc-900 border-white' : 'border-white/20 text-white/80 hover:bg-white/10'}`}>
+                Bài {i + 1}. {p.replace(/^TEST_/, '')}
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto flex items-center gap-3">
+            <div className={`px-4 py-1.5 rounded-xl border tabular-nums font-black text-2xl ${hetGio ? 'border-son bg-son text-white' : conLaiMs < 10 * 60000 ? 'border-son/60 text-[#FF8A8F]' : 'border-white/20 text-white'}`} aria-live="off" title="Thời gian còn lại">
+              {hetGio ? 'Hết giờ' : dongHo}
+            </div>
+            <button onClick={thoatPhongThi} className="px-3 py-2 rounded-xl text-sm font-bold text-white/80 hover:text-white hover:bg-white/10 border border-white/20">Thoát phòng thi</button>
+          </div>
+          {!studentName && <p className="w-full text-sm font-semibold text-amber-300">Em chưa đăng nhập nên chưa nộp được bài. Thoát phòng thi, đăng nhập bằng mã PIN rồi bấm "Tiếp tục".</p>}
+          {hetGio && <p className="w-full text-sm font-semibold text-[#FF8A8F]">Đã hết {phutThi} phút. Khung code đã khóa, kết quả lần nộp cuối là điểm của em. Bấm Thoát phòng thi để về trang Chấm code.</p>}
+        </div>
+      )}
+
+      <div className={"mx-auto flex flex-col lg:flex-row gap-6 " + (phongThi ? "max-w-[1500px]" : "max-w-7xl")}>
         
         {/* Panel trái: Cài đặt */}
-        <div className="w-full lg:w-1/3 flex flex-col gap-6">
-          <div className="bg-white/90 backdrop-blur-xl p-8 rounded-3xl border border-slate-200 shadow-2xl shadow-indigo-100/50">
+        <div className={"w-full lg:w-1/3 flex-col gap-6 " + (phongThi ? "hidden" : "flex")}>
+          <div className="bg-white/90 backdrop-blur-xl p-8 rounded-3xl border border-slate-200 shadow-xl shadow-muc-900/5">
             <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+              <div className="w-12 h-12 rounded-xl bg-muc-700 flex items-center justify-center">
                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
               </div>
               <div>
-                <h1 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-600">Chấm code</h1>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">{mode === 'DAI_TRA' ? 'Cơ bản · Lớp 10' : mode === 'DOI_TUYEN' ? 'Nâng cao · Lớp 11' : 'Luyện đề · Đội tuyển HSG'}</p>
+                <h1 className="text-2xl font-black text-muc-900">Chấm code</h1>
+                <p className="text-xs font-semibold text-slate-500 mt-0.5">{mode === 'DAI_TRA' ? 'Cơ bản · Lớp 10' : mode === 'DOI_TUYEN' ? 'Nâng cao · Lớp 11' : 'Luyện đề · Đội tuyển HSG'}</p>
               </div>
             </div>
             
             <div className="space-y-5">
               <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">HỌC SINH</label>
+                    <label className="block text-sm font-bold text-slate-600 mb-1.5">Học sinh</label>
                     {studentName ? (
                       <div className="flex items-center gap-3 p-3 bg-emerald-50 border border-emerald-200 rounded-xl shadow-sm">
                         <span className="flex-1 text-emerald-900 font-bold">✅ {studentName}</span>
@@ -458,7 +568,7 @@ export default function Home() {
 
                 <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tuần</label>
+                  <label className="block text-sm font-bold text-slate-600 mb-1.5">Tuần</label>
                   <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={week} onChange={(e) => setWeek(e.target.value)}>
                     {(mode === 'DAI_TRA' || category === 'NANG_CAO')
                       ? (mode === 'DAI_TRA' ? [['Giai đoạn 1 – Nền tảng (buổi 1–8)', 1, 8], ['Giai đoạn 2 – Số học, thuật toán (buổi 9–16)', 9, 16], ['Giai đoạn 3 – Chuyên đề, luyện đề Dạng 1 (buổi 17–24)', 17, 24]] : [['Lớp 11 · GĐ1 – Làm bài như thi thật (buổi 1–8)', 1, 8], ['Lớp 11 · GĐ2 – Kỹ thuật Dạng 2 (buổi 9–16)', 9, 16], ['Lớp 11 · GĐ3 – Tiếp cận Dạng 3 (buổi 17–24)', 17, 24]]).map(([nhan, tu, den]: any) => (
@@ -474,7 +584,7 @@ export default function Home() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Loại Bài</label>
+                  <label className="block text-sm font-bold text-slate-600 mb-1.5">Loại Bài</label>
                   <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={category} onChange={(e) => setCategory(e.target.value)}>
                     {mode === 'DAI_TRA' && <option value="CO_BAN">Tự học</option>}
                     {mode === 'DOI_TUYEN' && <option value="NANG_CAO">Tự học</option>}
@@ -490,7 +600,7 @@ export default function Home() {
               )}
 
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Chọn Bài Thi</label>
+                <label className="block text-sm font-bold text-slate-600 mb-1.5">Chọn Bài Thi</label>
                 <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-indigo-700 font-mono font-bold cursor-pointer shadow-sm" value={problem} onChange={(e) => setProblem(e.target.value)}>
                   {structure[week]?.[category]?.map((p: string) => (
                     <option key={p} value={p}>{structure[week]?.[category + '_NHAN']?.[p] || p}</option>
@@ -498,6 +608,28 @@ export default function Home() {
                 </select>
               </div>
             </div>
+
+            {category === 'DE_THI' && (
+              <div className="mt-6 p-5 rounded-2xl bg-muc-900 text-white">
+                <h3 className="text-base font-black">Làm đề như thi thật</h3>
+                <p className="mt-1 text-xs text-muc-200 leading-relaxed">Phòng thi mở toàn màn hình, có đồng hồ đếm ngược và ẩn tài liệu, gợi ý, lời giải. Mỗi bài giữ code riêng. Hết giờ thì khung code khóa lại.</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <label htmlFor="phut-thi" className="text-xs font-semibold text-muc-200">Thời gian</label>
+                  <select id="phut-thi" value={phutThi} onChange={e => setPhutThi(Number(e.target.value))}
+                    className="px-2 py-1.5 rounded-lg bg-white/10 border border-white/20 text-sm font-bold text-white">
+                    {[60, 90, 120, 135, 150, 180].map(m => <option key={m} value={m} className="text-slate-900">{m} phút</option>)}
+                  </select>
+                  <button onClick={() => vaoPhongThi(false)} className="ml-auto px-4 py-2 rounded-xl bg-white text-muc-900 text-sm font-black hover:bg-muc-50">
+                    {phienCu ? 'Làm lại từ đầu' : 'Vào phòng thi'}
+                  </button>
+                </div>
+                {phienCu && (
+                  <button onClick={() => vaoPhongThi(true)} className="mt-2 w-full px-4 py-2 rounded-xl bg-son hover:bg-son-dam text-white text-sm font-black">
+                    Tiếp tục bài đang thi (còn {Math.max(1, Math.round((phienCu.batDau + phienCu.phut * 60000 - Date.now()) / 60000))} phút)
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="mt-8 bg-indigo-50/80 border border-indigo-100 p-5 rounded-2xl relative overflow-hidden group hover:bg-indigo-100/50 transition-all">
               <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>
@@ -511,8 +643,8 @@ export default function Home() {
         </div>
 
         {/* Panel phải: Editor & Kết quả */}
-        <div className="w-full lg:w-2/3 flex flex-col gap-6">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl shadow-indigo-100/40 flex flex-col overflow-hidden">
+        <div className={"w-full flex flex-col gap-6 " + (phongThi ? "" : "lg:w-2/3")}>
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-muc-900/5 flex flex-col overflow-hidden">
             
             {/* Thanh công cụ / Top Bar */}
             <div className="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
@@ -563,8 +695,9 @@ export default function Home() {
                 )}
                 <button 
                     onClick={submitCode} 
-                    disabled={isLoading}
-                    className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white px-6 py-2 rounded-xl text-sm font-bold shadow-lg shadow-indigo-500/30 transition-all transform hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 disabled:shadow-none">
+                    disabled={isLoading || hetGio}
+                    title="Chạy và chấm code (Ctrl+Enter)"
+                    className="flex items-center gap-2 bg-muc-700 hover:bg-muc-600 text-white px-5 py-2 rounded-xl text-sm font-bold shadow-md shadow-muc-900/20 transition-colors disabled:opacity-50 disabled:shadow-none">
                   {isLoading ? (
                     <>
                       <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
@@ -574,6 +707,7 @@ export default function Home() {
                     <>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                       Chạy Code
+                      <kbd className="phim phim-toi hidden md:inline-block ml-1">Ctrl Enter</kbd>
                     </>
                   )}
                 </button>
@@ -581,18 +715,24 @@ export default function Home() {
             </div>
 
             {/* Code Editor (Giữ giao diện tối mờ cho giống VS Code) */}
-            <div className="h-96 w-full relative">
+            <div className={"w-full relative " + (phongThi ? "h-[62vh]" : "h-96")}>
               <Editor
                 height="100%"
                 defaultLanguage="python"
                 theme="vs-dark"
                 value={code}
+                onMount={(editor: any, monaco: any) => {
+                  // Ctrl+Enter trong khung code: chạy và chấm
+                  editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => nopRef.current());
+                }}
                 onChange={(val) => {
                   setCode(val || "");
+                  if (phongThi && problem) localStorage.setItem(khoaCode(problem), val || "");
                   // Bắt đầu tải Python ngầm khi học sinh bắt đầu gõ code, lúc chấm không phải chờ
                   getRunner().warmup().catch(() => {});
                 }}
                 options={{
+                  readOnly: hetGio,
                   minimap: { enabled: false },
                   fontSize: 15,
                   wordWrap: 'on',
@@ -604,10 +744,10 @@ export default function Home() {
           </div>
 
           {/* Bảng kết quả chia 2 cột */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl shadow-indigo-100/40 p-6 flex flex-col max-h-[36rem]">
-            <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2 shrink-0">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-muc-900/5 p-6 flex flex-col max-h-[36rem]">
+            <h3 className="text-base font-black text-slate-800 mb-4 flex items-center gap-2 shrink-0">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-              Báo Cáo Test Cases {results.length > 0 && <span className="ml-1 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full text-xs">(Đạt {results.filter(r => r.status === "ĐÚNG").length}/{results.length})</span>}
+              Báo Cáo Test Cases {results.length > 0 && <span className="ml-1 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full text-xs tabular-nums">(Đạt {results.filter(r => r.status === "ĐÚNG").length}/{results.length})</span>}
             </h3>
             
             {strictMode && (
@@ -647,6 +787,18 @@ export default function Home() {
                       })}
                     </div>
                     <p className="mt-2 text-xs font-semibold text-slate-500">Đúng {soDung}/{results.length} test. Bấm vào một ô để xem chi tiết test đó.</p>
+                    {strictMode && (() => {
+                      // Test chạy lâu nhất: cho biết bài có "sát nút" quá thời gian không
+                      const coTg = results.filter(r => typeof r.ms === 'number' && r.status !== "QUÁ THỜI GIAN");
+                      if (!coTg.length) return null;
+                      const cham = coTg.reduce((a, b) => (b.ms > a.ms ? b : a));
+                      const tile = cham.ms / timeLimitMs;
+                      return (
+                        <p className={"mt-1 text-xs font-semibold tabular-nums " + (tile >= 0.75 ? "text-amber-700" : "text-slate-500")}>
+                          Test chạy lâu nhất: {cham.name}, {(cham.ms / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} giây ({Math.round(tile * 100)}% giới hạn {(timeLimitMs / 1000).toLocaleString('vi-VN')} giây){tile >= 0.75 ? ". Sát giới hạn, máy chấm thi có thể chậm hơn: nên tối ưu thêm." : "."}
+                        </p>
+                      );
+                    })()}
                   </div>
                   <div className="relative w-36 h-24 flex items-center justify-center shrink-0">
                     <svg aria-hidden="true" viewBox="0 0 144 96" className="absolute inset-0 w-full h-full">
@@ -677,7 +829,7 @@ export default function Home() {
               </div>
             )}
 
-            {category === 'DE_THI' && coLoiGiai && (
+            {category === 'DE_THI' && coLoiGiai && !phongThi && (
               <div className="mb-4 shrink-0">
                 {loiGiai ? (
                   <button onClick={() => setXemLoiGiai(v => !v)} className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow">
@@ -723,8 +875,21 @@ export default function Home() {
                               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                             )}
                             {res.name}: {res.status}
-                            {res.time && <span className="ml-auto text-xs font-mono font-semibold opacity-70">{res.time}</span>}
+                            {res.time && <span className="ml-auto text-xs font-mono font-semibold opacity-70 tabular-nums">{res.time}</span>}
                         </div>
+                        {strictMode && typeof res.ms === 'number' && (() => {
+                          // Phiếu kiểu Themis: thời gian chạy so với giới hạn của bài
+                          const tile = Math.min(1, res.ms / timeLimitMs);
+                          const mau = tile >= 1 ? 'bg-orange-500' : tile >= 0.75 ? 'bg-amber-500' : 'bg-emerald-500';
+                          return (
+                            <div className="mt-2 flex items-center gap-2" title={`Chạy ${(res.ms / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} giây, giới hạn ${(timeLimitMs / 1000).toLocaleString('vi-VN')} giây`}>
+                              <div className="flex-1 h-1.5 rounded-full bg-black/10 overflow-hidden">
+                                <div className={"thanh-tg h-full rounded-full " + mau} style={{ width: `${Math.max(3, tile * 100)}%`, animationDelay: `${i * 40}ms` }} />
+                              </div>
+                              <span className="text-[11px] font-semibold opacity-70 tabular-nums w-16 text-right">{Math.round(tile * 100)}% giới hạn</span>
+                            </div>
+                          );
+                        })()}
                         {res.note && <div className="mt-2 text-xs font-semibold opacity-80">{res.note}</div>}
                         {res.expected && (
                             <div className="mt-3 text-xs bg-white/60 p-3 rounded-xl border border-black/5 space-y-2 flex-1 shadow-inner">

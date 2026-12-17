@@ -63,3 +63,26 @@ code, pre, .font-mono, textarea.font-mono, kbd, samp {
 @media (prefers-reduced-motion: reduce) {
   .diem-tay, .ve-vong, .o-test { animation: none; }
 }
+
+/* ===== NBK's VIP: chi tiết dùng chung ===== */
+body { background: #FAF9F7; }
+/* Phím tắt hiển thị trên nút */
+.phim { display: inline-block; min-width: 1.4em; padding: 0 .35em; border: 1px solid #D5CCEA; border-bottom-width: 2px; border-radius: 5px;
+  font: 600 10.5px/1.5 'Be Vietnam Pro', system-ui, sans-serif !important; color: #523E91; background: #fff; text-align: center; }
+.phim-toi { border-color: rgba(255,255,255,.35); color: #fff; background: rgba(255,255,255,.12); }
+/* Hộp tìm nhanh mở ra */
+.mo-hop { animation: mo-hop .16s ease-out; }
+@keyframes mo-hop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+/* Dấu "Đạt" đóng lên thẻ buổi / đề */
+.dau-dat { animation: dong-dau .35s cubic-bezier(.2,1.6,.4,1) backwards; }
+@keyframes dong-dau { from { opacity: 0; transform: scale(1.6) rotate(10deg); } }
+/* Thanh thời gian chạy của từng test */
+.thanh-tg { transform-origin: left; animation: thanh-tg .5s ease-out backwards; }
+@keyframes thanh-tg { from { transform: scaleX(0); } }
+/* Chế độ phòng thi: ẩn thanh điều hướng, nền tối */
+body.phong-thi .thanh-dieu-huong { display: none; }
+body.phong-thi { background: #15102A; }
+:focus-visible { outline: 2px solid #6C57AA; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .mo-hop, .dau-dat, .thanh-tg { animation: none; }
+}
