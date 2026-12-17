@@ -438,18 +438,27 @@ export default function TuHocPage() {
                                                 </div>
                                             )}
                                             
-                                            <div className={`relative h-36 rounded-2xl p-5 overflow-hidden flex-shrink-0 bg-gradient-to-br ${gradient} shadow-inner cursor-pointer`} onClick={() => setSelectedDoc(doc)}>
-                                                <div className="absolute -right-6 -top-6 w-32 h-32 bg-white/20 rounded-full group-hover:scale-150 transition-transform duration-700 blur-2xl pointer-events-none"></div>
-                                                <div className="absolute -left-6 -bottom-6 w-24 h-24 bg-black/10 rounded-full group-hover:scale-150 transition-transform duration-700 blur-xl pointer-events-none"></div>
-                                                <div className="relative z-10 flex justify-between items-start">
-                                                    <div className="w-12 h-12 bg-white/20 backdrop-blur-md text-white rounded-2xl flex items-center justify-center shadow-sm border border-white/30 group-hover:bg-white group-hover:text-slate-800 transition-colors duration-300">
-                                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                            {/* Bìa tài liệu: số buổi/tuần lớn + loại tài liệu, màu theo giai đoạn */}
+                                            {(() => {
+                                                const so = weekNum(doc.weekName);
+                                                const ten = String(doc.name || '').toLowerCase();
+                                                const nhanSo = nhomHienTai === 'SOTAY' ? 'Sổ tay' : mode === 'LUYEN_DE' ? 'Tuần' : 'Buổi';
+                                                const loai = /so-tay/.test(ten) ? 'Đọc trước khi bắt đầu'
+                                                    : /goi-y/.test(ten) ? 'Gợi ý 3 bậc'
+                                                    : /de-kiem-tra/.test(ten) ? 'Đề kiểm tra'
+                                                    : /huong-dan/.test(ten) ? 'Tài liệu học' : 'Tài liệu';
+                                                return (
+                                                    <div className={`relative h-28 rounded-2xl px-5 py-4 overflow-hidden flex-shrink-0 bg-gradient-to-br ${gradient} cursor-pointer text-white flex items-end justify-between`} onClick={() => setSelectedDoc(doc)}>
+                                                        <div className="leading-none">
+                                                            <span className="block text-xs font-semibold text-white/75 mb-1">{nhanSo}</span>
+                                                            {nhomHienTai !== 'SOTAY' && so > 0
+                                                                ? <span className="block text-5xl font-black tabular-nums tracking-tight">{so}</span>
+                                                                : <svg aria-hidden="true" className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zm0 0v13" /></svg>}
+                                                        </div>
+                                                        <span className="text-xs font-bold text-white/90 pb-1">{loai}</span>
                                                     </div>
-                                                    <div className="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-bold border border-white/30 shadow-sm flex items-center gap-1">
-                                                        <span>{nhomHienTai === 'SOTAY' ? 'Đọc trước' : doc.weekName.replace('TUAN', 'Tuần')}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                                );
+                                            })()}
 
                                             <div className="p-4 flex flex-col flex-1">
                                                 <h3 className="font-bold text-slate-800 text-[15px] leading-snug line-clamp-2 mb-2 group-hover:text-indigo-600 transition-colors cursor-pointer" onClick={() => setSelectedDoc(doc)}>
