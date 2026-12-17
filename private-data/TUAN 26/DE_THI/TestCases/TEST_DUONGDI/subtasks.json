@@ -1,0 +1,17 @@
+{
+  "_ghi_chu": "Thi thử Đề 02 - Bài 4 (4,0 điểm - Mô phỏng câu đồ thị phân hóa). Themis: 1.5s; Pyodide web: 5.0s.",
+  "diemToiDa": 4,
+  "gioiHanThoiGianGiay": 5,
+  "subtasks": [
+    {
+      "ten": "Subtask 1 (N ≤ 1.000, M ≤ 5.000)",
+      "tests": "1-8",
+      "diem": 1.6
+    },
+    {
+      "ten": "Subtask 2 (N ≤ 10^5, M ≤ 2×10^5)",
+      "tests": "9-20",
+      "diem": 2.4
+    }
+  ]
+}

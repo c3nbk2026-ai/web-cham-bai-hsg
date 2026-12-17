@@ -1,0 +1,17 @@
+{
+  "_ghi_chu": "Thi thử Đề 01 - Bài 4 (4,0 điểm). Themis: 1.5s; Pyodide web: 5.0s.",
+  "diemToiDa": 4,
+  "gioiHanThoiGianGiay": 5,
+  "subtasks": [
+    {
+      "ten": "Subtask 1 (N ≤ 10 — Nhánh cận KM 6)",
+      "tests": "1-10",
+      "diem": 2.0
+    },
+    {
+      "ten": "Subtask 2 (N ≤ 15 — Bitmask DP)",
+      "tests": "11-20",
+      "diem": 2.0
+    }
+  ]
+}

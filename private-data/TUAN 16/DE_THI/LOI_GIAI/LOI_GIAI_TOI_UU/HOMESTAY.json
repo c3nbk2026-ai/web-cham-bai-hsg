@@ -1,0 +1,12 @@
+{
+  "bai": "HOMESTAY",
+  "kyThuat": "Sắp xếp + Tìm kiếm nhị phân (bisect_right)",
+  "yTuong": "Subtask 1: với mỗi du khách duyệt cả N phòng – O(N·Q) (6,0 điểm). Subtask 2: sắp xếp mảng giá phòng A tăng dần một lần duy nhất O(N log N). Với mỗi ngân sách x, dùng bisect_right(A, x) trả về vị trí chèn sau phần tử lớn nhất ≤ x, chính là số phòng có giá ≤ x trong O(log N).",
+  "doPhucTap": "O((N + Q) log N)",
+  "loiHayGap": [
+    "Dùng bisect_left thay vì bisect_right: đếm thiếu các phòng có giá đúng bằng ngân sách x.",
+    "Quên sắp xếp mảng A trước khi tìm kiếm nhị phân.",
+    "Gọi print() Q lần riêng lẻ: chậm khi Q = 10^5, nên gom vào list rồi ghi một lần bằng \"\\n\".join."
+  ],
+  "code": "# HOMESTAY - Sắp xếp + bisect_right trả lời Q truy vấn. Độ phức tạp O((N + Q) log N)\nfrom bisect import bisect_right\nwith open('HOMESTAY.INP') as f:\n    d = list(map(int, f.read().split()))\nn, q = d[0], d[1]\na = sorted(d[2:2 + n])\nqueries = d[2 + n:2 + n + q]\nout = [str(bisect_right(a, x)) for x in queries]\nwith open('HOMESTAY.OUT', 'w') as f:\n    f.write('\\n'.join(out) + '\\n')\n"
+}

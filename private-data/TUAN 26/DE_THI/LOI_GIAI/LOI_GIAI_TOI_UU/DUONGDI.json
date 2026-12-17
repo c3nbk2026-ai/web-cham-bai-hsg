@@ -1,0 +1,12 @@
+{
+  "bai": "DUONGDI",
+  "kyThuat": "Thuật toán Dijkstra với hàng đợi ưu tiên (heapq)",
+  "yTuong": "Biểu diễn đồ thị vô hướng có trọng số bằng danh sách kề. Dùng Dijkstra với heapq tìm đường đi ngắn nhất từ đỉnh 1 đến đỉnh N. Nhớ kiểm tra dòng \"if du > dist[u]: continue\" để tránh duyệt lại trạng thái cũ. Nếu dist[N] vẫn là vô cực thì ghi -1.",
+  "doPhucTap": "O((N + M) log N)",
+  "loiHayGap": [
+    "Quên thêm cạnh 2 chiều (u -> v và v -> u).",
+    "Đặt INF quá nhỏ (10^9) trong khi tổng chiều dài đường đi có thể lên tới 10^14.",
+    "Quên dòng \"if du > dist[u]: continue\" gây TLE khi đồ thị nhiều cạnh."
+  ],
+  "code": "# DUONGDI - Dijkstra với heapq trên đồ thị vô hướng. Độ phức tạp O((N + M) log N)\nimport heapq\nwith open('DUONGDI.INP') as f:\n    d = list(map(int, f.read().split()))\nn, m = d[0], d[1]\ng = [[] for _ in range(n + 1)]\nfor i in range(m):\n    u, v, w = d[2 + 3 * i], d[3 + 3 * i], d[4 + 3 * i]\n    g[u].append((v, w))\n    g[v].append((u, w))\nINF = 10**18\ndist = [INF] * (n + 1)\ndist[1] = 0\nh = [(0, 1)]\nwhile h:\n    du, u = heapq.heappop(h)\n    if du > dist[u]:\n        continue\n    if u == n:\n        break\n    for v, w in g[u]:\n        nd = du + w\n        if nd < dist[v]:\n            dist[v] = nd\n            heapq.heappush(h, (nd, v))\nwith open('DUONGDI.OUT', 'w') as f:\n    f.write(str(dist[n] if dist[n] < INF else -1) + '\\n')\n"
+}

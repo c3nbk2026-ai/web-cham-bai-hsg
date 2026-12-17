@@ -1,0 +1,12 @@
+{
+  "bai": "THUYEN",
+  "kyThuat": "Sắp xếp + Hai con trỏ đối đầu",
+  "yTuong": "Subtask 1: hai vòng lặp kiểm tra mọi cặp (i, j) – O(N²) (5,0 điểm). Subtask 2: sắp xếp mảng cân nặng w tăng dần. Đặt l = 0, r = N - 1: nếu w[l] + w[r] <= S thì mọi người từ l+1 đến r đều ghép được với l, nên cộng ngay (r - l) cặp và tăng l += 1; ngược lại giảm r -= 1.",
+  "doPhucTap": "O(N log N)",
+  "loiHayGap": [
+    "Nhầm với bài XECHO (tìm số thuyền ít nhất): bài này ĐẾM TẤT CẢ CÁC CẶP hợp lệ.",
+    "Khi w[l] + w[r] <= S chỉ cộng 1 thay vì cộng (r - l).",
+    "Để điều kiện l <= r khiến một người tự ghép với chính mình."
+  ],
+  "code": "# THUYEN - Sắp xếp + hai con trỏ đếm số cặp có tổng <= S. Độ phức tạp O(N log N)\nwith open('THUYEN.INP') as f:\n    d = list(map(int, f.read().split()))\nn, s = d[0], d[1]\nw = sorted(d[2:2 + n])\nl, r = 0, n - 1\nans = 0\nwhile l < r:\n    if w[l] + w[r] <= s:\n        ans += r - l       # w[l] ghép được với mọi phần tử từ l+1 đến r\n        l += 1\n    else:\n        r -= 1\nwith open('THUYEN.OUT', 'w') as f:\n    f.write(str(ans) + '\\n')\n"
+}

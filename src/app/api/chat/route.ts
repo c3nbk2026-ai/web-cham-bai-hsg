@@ -1,9 +1,33 @@
 import { NextResponse } from 'next/server';
+import fs from 'fs';
+import path from 'path';
 
 import { generateWithFallback, geminiKeys } from '@/lib/server/gemini';
+import { isMockExamWeek, isMockExamUnlocked } from '@/lib/sprintConfig';
 
 // Cho phép hàm chạy tối đa 60 giây (đủ để thử nhiều model/key)
 export const maxDuration = 60;
+
+let cachedExamTexts: Record<string, string> | null = null;
+function loadExamText(examWeek: unknown): string {
+    if (typeof examWeek !== 'string' || !/^TUAN \d{1,2}$/.test(examWeek.trim())) return '';
+    const key = examWeek.trim();
+    // Không cấp đề thi thử tổng duyệt cho AI trước ngày mở khóa
+    if (isMockExamWeek(key) && !isMockExamUnlocked(key)) return '';
+    try {
+        if (!cachedExamTexts) {
+            const fp = path.join(process.cwd(), 'private-data', 'exam-texts.json');
+            if (fs.existsSync(fp)) {
+                cachedExamTexts = JSON.parse(fs.readFileSync(fp, 'utf8'));
+            } else {
+                cachedExamTexts = {};
+            }
+        }
+        return String(cachedExamTexts?.[key] || '').slice(0, 12000);
+    } catch {
+        return '';
+    }
+}
 
 // ===== GIỚI HẠN SỬ DỤNG (tránh bị lạm dụng làm hết hạn mức Gemini) =====
 // Cả phòng máy thường dùng chung 1 địa chỉ IP, nên hạn mức theo IP đặt rộng rãi.
@@ -40,6 +64,7 @@ export async function POST(req: Request) {
         }
         const body = await req.json();
         const documentName = String(body.documentName || "Tài liệu học tập").slice(0, 200);
+        const examContext = loadExamText(body.examWeek);
         
         // Hỗ trợ cả 2 định dạng từ /tu-hoc và /luyen-de
         let rawHistory = Array.isArray(body.history) ? body.history : [];
@@ -74,8 +99,9 @@ Học sinh cần tự rèn luyện tư duy thuật toán và tự tay viết cod
 
 4. NGÔN NGỮ & THÁI ĐỘ:
    - CHỈ sử dụng ngôn ngữ Python. TUYỆT ĐỐI KHÔNG dùng C++, Pascal hay ngôn ngữ khác.
+   - Khi nhắc về nhập/xuất dữ liệu cho đề thi HSG: luôn nhắc đọc/ghi tệp đúng tên viết HOA (TENBAI.INP / TENBAI.OUT) chuẩn Themis, KHÔNG dùng input()/print() trực tiếp.
    - Giọng điệu ấm áp, ân cần, khích lệ và chuẩn mực sư phạm. Xưng "thầy/cô" và gọi học sinh là "em".
-   - Luôn kết thúc câu trả lời bằng 1 câu hỏi gợi mở để học sinh tiếp tục động não và tương tác tiếp.`;
+   - Luôn kết thúc câu trả lời bằng 1 câu hỏi gợi mở để học sinh tiếp tục động não và tương tác tiếp.${examContext ? `\n\nNỘI DUNG ĐỀ BÀI HỌC SINH ĐANG XEM (chỉ dùng để bám sát đề, giới hạn, ví dụ và subtask — tuyệt đối KHÔNG đưa code giải trọn vẹn):\n"""\n${examContext}\n"""` : ''}`;
 
         rawHistory = rawHistory.slice(-MAX_HISTORY);
         userMessage = String(userMessage || "");

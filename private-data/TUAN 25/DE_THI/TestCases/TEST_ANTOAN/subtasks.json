@@ -1,0 +1,22 @@
+{
+  "_ghi_chu": "Thi thử Đề 01 - Bài 2 (6,0 điểm). Themis: 2.0s; Pyodide web: 6.0s (N*M ≤ 2*10^6).",
+  "diemToiDa": 6,
+  "gioiHanThoiGianGiay": 6,
+  "subtasks": [
+    {
+      "ten": "Subtask 1 (N, M ≤ 20)",
+      "tests": "1-8",
+      "diem": 2.4
+    },
+    {
+      "ten": "Subtask 2 (N, M ≤ 200)",
+      "tests": "9-14",
+      "diem": 1.8
+    },
+    {
+      "ten": "Subtask 3 (N×M ≤ 2×10^6)",
+      "tests": "15-20",
+      "diem": 1.8
+    }
+  ]
+}

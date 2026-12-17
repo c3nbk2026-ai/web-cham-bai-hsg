@@ -21,6 +21,7 @@ const nextConfig = {
       '/api/grade': DAP_AN,
       '/api/login': ['./private-data/ma-pin.json'],
       '/api/solution': ['./private-data/**/LOI_GIAI_TOI_UU/*.json'],
+      '/api/chat': ['./private-data/exam-texts.json'],
     },
     // Loại hẳn các thứ không bao giờ dùng khi chạy web khỏi MỌI hàm.
     outputFileTracingExcludes: {

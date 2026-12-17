@@ -1,0 +1,12 @@
+{
+  "bai": "SODACBIET",
+  "kyThuat": "Sàng Eratosthenes bytearray + Mảng cộng dồn (KM 1)",
+  "yTuong": "Sàng nguyên tố một lần tới MAX = 10^6 bằng bytearray slicing. Xây dựng mảng cộng dồn pref[x] đếm số nguyên tố đặc biệt trong [1..x] (vừa là số nguyên tố, vừa có tổng chữ số là số nguyên tố). Mỗi truy vấn [L, R] trả lời O(1) bằng pref[R] - pref[L - 1].",
+  "doPhucTap": "O(MAX log log MAX + Q)",
+  "loiHayGap": [
+    "Kiểm tra từng số trong [L, R] cho mỗi truy vấn: O(Q·R√R), chỉ đạt Subtask 1.",
+    "Quên ghi pref[R] - pref[L - 1] mà viết nhầm pref[R] - pref[L].",
+    "In từng dòng bằng print() Q lần: chậm khi Q = 10^5."
+  ],
+  "code": "# SODACBIET - KM 1: Sàng bytearray 10^6 + mảng cộng dồn\nMAX = 10**6\nsang = bytearray([1]) * (MAX + 1)\nsang[0] = sang[1] = 0\nfor i in range(2, int(MAX ** 0.5) + 1):\n    if sang[i]:\n        sang[i * i::i] = bytearray(len(range(i * i, MAX + 1, i)))\npref = [0] * (MAX + 1)\nfor x in range(1, MAX + 1):\n    if sang[x]:\n        s = 0; t = x\n        while t:\n            s += t % 10; t //= 10\n        pref[x] = pref[x - 1] + (1 if sang[s] else 0)\n    else:\n        pref[x] = pref[x - 1]\nwith open('SODACBIET.INP') as f:\n    d = list(map(int, f.read().split()))\nq = d[0]\nout = [str(pref[d[2 + 2 * i]] - pref[d[1 + 2 * i] - 1]) for i in range(q)]\nwith open('SODACBIET.OUT', 'w') as f:\n    f.write('\\n'.join(out) + '\\n')\n"
+}

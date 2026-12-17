@@ -1,0 +1,17 @@
+{
+  "_ghi_chu": "Thi thử Đề 02 - Bài 1 (4,0 điểm). Themis: 1.0s; Pyodide web: 4.0s.",
+  "diemToiDa": 4,
+  "gioiHanThoiGianGiay": 4,
+  "subtasks": [
+    {
+      "ten": "Subtask 1 (Q ≤ 100, R ≤ 10^4)",
+      "tests": "1-10",
+      "diem": 2.0
+    },
+    {
+      "ten": "Subtask 2 (Q ≤ 10^5, R ≤ 10^6)",
+      "tests": "11-20",
+      "diem": 2.0
+    }
+  ]
+}

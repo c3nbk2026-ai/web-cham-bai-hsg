@@ -1,0 +1,12 @@
+{
+  "bai": "KHOASO",
+  "kyThuat": "Lũy thừa nhanh có modulo (KM 3A — pow(a, n, 100))",
+  "yTuong": "Hai chữ số tận cùng của S = a^n + b^m chính là (a^n mod 100 + b^m mod 100) mod 100. Trong Python dùng hàm pow(a, n, 100) chạy O(log n) rất nhanh, tuyệt đối không tính a**n rồi mới lấy dư hay ép str(). Cuối cùng định dạng f\"{ans:02d}\" để giữ chữ số 0 đứng đầu.",
+  "doPhucTap": "O(log n + log m)",
+  "loiHayGap": [
+    "Tính a**n không mod rồi ép str(): Python 3.11+ báo ValueError vượt 4.300 chữ số hoặc TLE.",
+    "Quên in đủ 2 chữ số (ví dụ kết quả 5 nhưng ghi \"5\" thay vì \"05\").",
+    "Quên % 100 sau khi cộng hai số dư."
+  ],
+  "code": "# KHOASO - KM 3A: pow(a, n, 100) + định dạng 2 chữ số f'{ans:02d}'\nwith open('KHOASO.INP') as f:\n    a, n, b, m = map(int, f.read().split())\nans = (pow(a, n, 100) + pow(b, m, 100)) % 100\nwith open('KHOASO.OUT', 'w') as f:\n    f.write(f'{ans:02d}\\n')\n"
+}

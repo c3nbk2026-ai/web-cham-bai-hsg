@@ -1,0 +1,12 @@
+{
+  "bai": "GIAOHANG",
+  "kyThuat": "Subtask 1: Quay lui nhánh cận (KM 6) | Full: QHĐ trạng thái (Bitmask DP)",
+  "yTuong": "Chiến lược phòng thi: ăn nhanh Subtask 1 (N ≤ 10, 2,0 điểm) bằng Quay lui nhánh cận c_min (KM 6). Để đạt trọn 4,0 điểm (N ≤ 15): dùng QHĐ trạng thái dp[mask][u] = chi phí nhỏ nhất xuất phát từ 0, đã thăm tập đỉnh mask và kết thúc tại u. Đáp án là min(dp[(1<<n)-1][u]).",
+  "doPhucTap": "O(N² · 2^N)",
+  "loiHayGap": [
+    "Cộng nhầm cạnh quay về điểm 1 (đề GIAOHANG KHÔNG yêu cầu quay lại kho).",
+    "Dùng permutations thuần cho N = 15 bị TLE nặng.",
+    "Coi ma trận đối xứng (đề cho C[i][j] có thể khác C[j][i])."
+  ],
+  "code": "# GIAOHANG - QHĐ trạng thái (Bitmask DP) đạt trọn N <= 15. Độ phức tạp O(N^2 * 2^N)\nwith open('GIAOHANG.INP') as f:\n    d = list(map(int, f.read().split()))\nn = d[0]\nC = [d[1 + i * n:1 + (i + 1) * n] for i in range(n)]\nINF = 10**18\nfull = (1 << n) - 1\ndp = [[INF] * n for _ in range(1 << n)]\ndp[1][0] = 0\nfor mask in range(1, 1 << n, 2):      # luôn có bit 0 (xuất phát từ đỉnh 1)\n    row = dp[mask]\n    for u in range(n):\n        cur = row[u]\n        if cur == INF:\n            continue\n        cu = C[u]\n        rem = full ^ mask\n        while rem:\n            lsb = rem & -rem\n            v = lsb.bit_length() - 1\n            nv = cur + cu[v]\n            nxt = dp[mask | lsb]\n            if nv < nxt[v]:\n                nxt[v] = nv\n            rem ^= lsb\nwith open('GIAOHANG.OUT', 'w') as f:\n    f.write(str(min(dp[full])) + '\\n')\n"
+}

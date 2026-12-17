@@ -1,0 +1,12 @@
+{
+  "bai": "CANBANG",
+  "kyThuat": "Tổng tiền tố (+1/-1) + Mảng đếm / Counter (Dạng 1)",
+  "yTuong": "Quy đổi \"+\" thành +1, \"-\" thành -1. Đoạn [L..R] cân bằng khi tổng tiền tố P[R] = P[L-1]. Duyệt từ trái sang phải, duy trì tổng tiền tố p và bộ đếm cnt (khởi tạo cnt[0] = 1): tại mỗi vị trí cộng ans += cnt[p] rồi tăng cnt[p] += 1.",
+  "doPhucTap": "O(N)",
+  "loiHayGap": [
+    "Quên khởi tạo cnt[0] = 1 nên thiếu các đoạn bắt đầu từ vị trí 1.",
+    "Hai vòng lặp O(N²) chỉ đạt Subtask 1 (2,0/4,0 điểm).",
+    "Đọc xâu còn lẫn ký tự xuống dòng \\r hoặc \\n nếu không .split() / .strip()."
+  ],
+  "code": "# CANBANG - Tổng tiền tố ('+' = +1, '-' = -1) + đếm tần suất. Độ phức tạp O(N)\nfrom collections import Counter\nwith open('CANBANG.INP') as f:\n    d = f.read().split()\ns = d[1]\ncnt = Counter({0: 1})\np = ans = 0\nfor c in s:\n    p += 1 if c == '+' else -1\n    ans += cnt[p]\n    cnt[p] += 1\nwith open('CANBANG.OUT', 'w') as f:\n    f.write(str(ans) + '\\n')\n"
+}

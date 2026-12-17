@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { isMockExamWeek, isMockExamUnlocked } from '@/lib/sprintConfig';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,10 @@ export async function GET() {
         const folders = fs.readdirSync(dataDir).filter(f => f.startsWith('TUAN') || f.startsWith('DE_'));
         
         for (const folder of folders) {
+            // Không lộ danh sách bài của Đề thi thử tổng duyệt trước ngày mở khóa
+            if (folder.startsWith('TUAN') && isMockExamWeek(folder) && !isMockExamUnlocked(folder)) {
+                continue;
+            }
             tree[folder] = { "TL_TU_HOC": [], "DE_THI": [], "CO_BAN": [], "CO_BAN_NHAN": {}, "NANG_CAO": [], "NANG_CAO_NHAN": {} };
             
             if (folder.startsWith('DE_')) {
@@ -120,6 +125,8 @@ export async function GET() {
                     'TUAN 22': ['TEST_NGOAC', 'TEST_GANNHAT', 'TEST_TONGLT'],
                     'TUAN 23': ['TEST_CAITUI', 'TEST_LUOI'],
                     'TUAN 24': ['TEST_CHIAHET', 'TEST_TUOINUOC', 'TEST_THAMQUAN'],
+                    'TUAN 25': ['TEST_CANBANG', 'TEST_ANTOAN', 'TEST_KHOASO', 'TEST_GIAOHANG'],
+                    'TUAN 26': ['TEST_SODACBIET', 'TEST_DONGGOI', 'TEST_CAODIEM', 'TEST_DUONGDI'],
                 };
                 const expectedOrder = problemOrder[folder] || [];
                 const sortedDeThi = [...deThiDirs].sort((a, b) => {

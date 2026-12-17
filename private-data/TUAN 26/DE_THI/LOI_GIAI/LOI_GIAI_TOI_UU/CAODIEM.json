@@ -1,0 +1,12 @@
+{
+  "bai": "CAODIEM",
+  "kyThuat": "Hai hàng đợi hai đầu (Deque) trượt cửa sổ K (KM 5)",
+  "yTuong": "Subtask 1: duyệt mọi đoạn K tìm max - min – O(N·K) (3,0 điểm). Subtask 2: dùng 2 deque lưu CHỈ SỐ song song — dq_max duy trì giá trị giảm dần, dq_min duy trì giá trị tăng dần. Loại bỏ chỉ số ≤ i - K ở đầu mỗi deque. Khi i >= K - 1, độ dao động cửa sổ là a[dq_max[0]] - a[dq_min[0]].",
+  "doPhucTap": "O(N)",
+  "loiHayGap": [
+    "Dùng list.pop(0) thay vì collections.deque.popleft(): tốn O(N) mỗi lần gây TLE.",
+    "Lưu giá trị thay vì lưu CHỈ SỐ nên không biết phần tử đầu đã trượt ra ngoài đoạn K hay chưa.",
+    "Quên kiểm tra điều kiện i >= k - 1 mới cập nhật đáp án."
+  ],
+  "code": "# CAODIEM - KM 5: hai deque lưu chỉ số max và min trong cửa sổ K. Độ phức tạp O(N)\nfrom collections import deque\nwith open('CAODIEM.INP') as f:\n    d = list(map(int, f.read().split()))\nn, k = d[0], d[1]\na = d[2:2 + n]\ndq_max, dq_min = deque(), deque()\nbest = 10**18\nfor i, x in enumerate(a):\n    while dq_max and a[dq_max[-1]] <= x:\n        dq_max.pop()\n    while dq_min and a[dq_min[-1]] >= x:\n        dq_min.pop()\n    dq_max.append(i); dq_min.append(i)\n    if dq_max[0] <= i - k:\n        dq_max.popleft()\n    if dq_min[0] <= i - k:\n        dq_min.popleft()\n    if i >= k - 1:\n        diff = a[dq_max[0]] - a[dq_min[0]]\n        if diff < best:\n            best = diff\nwith open('CAODIEM.OUT', 'w') as f:\n    f.write(str(best) + '\\n')\n"
+}

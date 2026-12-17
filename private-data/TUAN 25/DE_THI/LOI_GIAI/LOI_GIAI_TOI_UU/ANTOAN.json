@@ -1,0 +1,12 @@
+{
+  "bai": "ANTOAN",
+  "kyThuat": "Ma trận lớn đọc theo dòng (KM 2 — chống MLE/TLE)",
+  "yTuong": "Lượt 1 đọc theo dòng bytes, lưu min/max/sum từng hàng để tìm mn, mx toàn bảng mà không giữ mảng 2D số nguyên tốn RAM. Lượt 2 chỉ mở các hàng có chứa mn hoặc mx để đánh dấu tập cột xấu bad_c. Lượt 3: với mỗi hàng tốt, cộng thêm (m - len(bad_c)) ô và tổng = rsum[i] - tổng các cột xấu.",
+  "doPhucTap": "O(N·M)",
+  "loiHayGap": [
+    "Lưu nguyên mảng 2D lớn hoặc duyệt 2 vòng lặp kiểm tra từng hàng/cột cho mỗi ô gây TLE/MLE.",
+    "Quên trường hợp không còn ô an toàn nào (phải ghi 0 0).",
+    "Chỉ loại 1 ô min và 1 ô max thay vì loại TẤT CẢ các ô có giá trị bằng min hoặc max."
+  ],
+  "code": "# ANTOAN - KM 2: đọc ma trận theo dòng bytes, lưu rmn/rmx/rsum tránh lưu mảng 2D int\nwith open('ANTOAN.INP', 'rb') as f:\n    n, m = map(int, f.readline().split())\n    rows = [f.readline() for _ in range(n)]\nmn, mx = 10**18, -1\nrmn, rmx, rsum = [], [], []\nfor line in rows:\n    r = list(map(int, line.split()))\n    a, b = min(r), max(r)\n    rmn.append(a); rmx.append(b); rsum.append(sum(r))\n    if a < mn: mn = a\n    if b > mx: mx = b\nbad_r = [rmn[i] == mn or rmx[i] == mx for i in range(n)]\nbad_c = set()\nfor i in range(n):\n    if bad_r[i]:\n        for j, v in enumerate(map(int, rows[i].split())):\n            if v == mn or v == mx:\n                bad_c.add(j)\nbc = sorted(bad_c)\ngood = m - len(bc)\ncnt = total = 0\nif good > 0:\n    for i in range(n):\n        if not bad_r[i]:\n            cnt += good\n            if bc:\n                r = list(map(int, rows[i].split()))\n                total += rsum[i] - sum(r[j] for j in bc)\n            else:\n                total += rsum[i]\nwith open('ANTOAN.OUT', 'w') as f:\n    f.write(f'{cnt} {total}\\n')\n"
+}

@@ -1,0 +1,17 @@
+{
+  "_ghi_chu": "Thi thử Đề 02 - Bài 3 (6,0 điểm). Themis: 1.5s; Pyodide web: 4.0s.",
+  "diemToiDa": 6,
+  "gioiHanThoiGianGiay": 4,
+  "subtasks": [
+    {
+      "ten": "Subtask 1 (N ≤ 2.000)",
+      "tests": "1-10",
+      "diem": 3.0
+    },
+    {
+      "ten": "Subtask 2 (N ≤ 2×10^5)",
+      "tests": "11-20",
+      "diem": 3.0
+    }
+  ]
+}

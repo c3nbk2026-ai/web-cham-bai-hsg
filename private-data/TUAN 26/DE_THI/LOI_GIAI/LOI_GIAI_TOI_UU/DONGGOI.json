@@ -1,0 +1,12 @@
+{
+  "bai": "DONGGOI",
+  "kyThuat": "Chặt nhị phân trên đáp án + Counter & sum() (KM 3)",
+  "yTuong": "Trong T giây, tổng số thùng đóng được là Σ(T // t_i), là hàm đồng biến theo T. Chặt nhị phân T trong [1, min(t) * K]. Gom các dây chuyền cùng tốc độ bằng Counter(t) và dùng sum((mid // x) * c for x, c in freq.items()) để đạt tốc độ hàm C trên Python.",
+  "doPhucTap": "O(N log(min(t)·K))",
+  "loiHayGap": [
+    "Đặt cận trên hi quá nhỏ (ví dụ 10^9) trong khi min(t)*K có thể tới 10^18.",
+    "Dùng vòng for Python thuần cộng dồn qua 10^5 phần tử lặp 60 lần: dễ TLE trên Themis 1.5s.",
+    "Nhầm mid = (lo + hi + 1)//2 khi tìm giá trị nhỏ nhất dẫn đến lặp vô hạn."
+  ],
+  "code": "# DONGGOI - KM 3: Counter gom tần suất + chặt nhị phân thời gian nhỏ nhất\nfrom collections import Counter\nwith open('DONGGOI.INP') as f:\n    d = list(map(int, f.read().split()))\nn, k = d[0], d[1]\nfreq = Counter(d[2:2 + n])\nlo, hi = 1, min(freq) * k\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if sum((mid // x) * c for x, c in freq.items()) >= k:\n        hi = mid\n    else:\n        lo = mid + 1\nwith open('DONGGOI.OUT', 'w') as f:\n    f.write(str(lo) + '\\n')\n"
+}

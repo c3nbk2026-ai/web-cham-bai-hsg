@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { MOCK_EXAMS, isMockExamUnlocked } from '@/lib/sprintConfig';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +31,28 @@ export async function GET() {
             if (!docxFile && !pdfFile) continue;
 
             const weekNum = parseInt(week.replace(/[^0-9]/g, '')) || 0;
+            const mockCfg = MOCK_EXAMS[weekNum];
+
+            // Nếu là Đề thi thử tổng duyệt chưa đến ngày mở: trả thông tin lịch mở, KHÔNG lộ tên bài hay URL tệp đề
+            if (mockCfg && !isMockExamUnlocked(weekNum)) {
+                exams.push({
+                    week,
+                    weekNum,
+                    title: mockCfg.shortTitle,
+                    subtitle: mockCfg.subtitle,
+                    isMockExam: true,
+                    mockLabel: mockCfg.label,
+                    unlockDate: mockCfg.unlockDate,
+                    durationMin: mockCfg.durationMin,
+                    lockedByDate: true,
+                    docxFile: null,
+                    pdfFile: null,
+                    docxUrl: null,
+                    pdfUrl: null,
+                    problems: [],
+                });
+                continue;
+            }
 
             // Tìm danh sách bài toán trong TestCases
             let problems: string[] = [];
@@ -60,6 +83,8 @@ export async function GET() {
                     'TUAN 22': ['NGOAC', 'GANNHAT', 'TONGLT'],
                     'TUAN 23': ['CAITUI', 'LUOI'],
                     'TUAN 24': ['CHIAHET', 'TUOINUOC', 'THAMQUAN'],
+                    'TUAN 25': ['CANBANG', 'ANTOAN', 'KHOASO', 'GIAOHANG'],
+                    'TUAN 26': ['SODACBIET', 'DONGGOI', 'CAODIEM', 'DUONGDI'],
                 };
                 const expectedOrder = problemOrderMap[week] || [];
                 problems = fs.readdirSync(testCasesDir)
@@ -83,26 +108,36 @@ export async function GET() {
                     title = `Đề thi HSG Lâm Đồng Dạng 1 & 2 (Đề số ${match[1]})`;
                 }
             }
-            // Đề có từ 3 bài trở lên (giai đoạn 2) là đề Dạng 1 – 2 – 3
-            if (problems.length >= 3) {
-                title = title.replace('Dạng 1 & 2', 'Dạng 1 – 2 – 3');
-            }
-            // Đề 21: cả 3 câu đều Dạng 3 (chia để trị, deque, quay lui)
-            if (weekNum === 21) {
-                title = title.replace('Dạng 1 – 2 – 3', 'Dạng 3 chuyên sâu');
-            }
-            // Đề 22: Dạng 3 (ngăn xếp, chia để trị); Đề 23: Dạng 3 (quy hoạch động, 2 câu)
-            if (weekNum === 22) {
-                title = title.replace('Dạng 1 – 2 – 3', 'Dạng 3 – Ngăn xếp & chia để trị');
-            }
-            if (weekNum === 23) {
-                title = title.replace('Dạng 1 & 2', 'Dạng 3 – Quy hoạch động');
+            if (mockCfg) {
+                title = mockCfg.shortTitle;
+            } else {
+                // Đề có từ 3 bài trở lên (giai đoạn 2) là đề Dạng 1 – 2 – 3
+                if (problems.length >= 3) {
+                    title = title.replace('Dạng 1 & 2', 'Dạng 1 – 2 – 3');
+                }
+                // Đề 21: cả 3 câu đều Dạng 3 (chia để trị, deque, quay lui)
+                if (weekNum === 21) {
+                    title = title.replace('Dạng 1 – 2 – 3', 'Dạng 3 chuyên sâu – Chia để trị, Deque & Nhánh cận');
+                }
+                // Đề 22: Dạng 3 (ngăn xếp, chia để trị); Đề 23: Dạng 3 (quy hoạch động, 2 câu)
+                if (weekNum === 22) {
+                    title = title.replace('Dạng 1 – 2 – 3', 'Dạng 3 chuyên sâu – Ngăn xếp & Chia để trị');
+                }
+                if (weekNum === 23) {
+                    title = title.replace('Dạng 1 & 2', 'Dạng 3 chuyên sâu – Quy hoạch động (2 câu · 90 phút)');
+                }
             }
 
             exams.push({
                 week,
                 weekNum,
                 title,
+                subtitle: mockCfg?.subtitle || null,
+                isMockExam: Boolean(mockCfg),
+                mockLabel: mockCfg?.label || null,
+                unlockDate: mockCfg?.unlockDate || null,
+                durationMin: mockCfg?.durationMin || (weekNum >= 19 && weekNum !== 23 ? 135 : 90),
+                lockedByDate: false,
                 docxFile: docxFile || null,
                 pdfFile: pdfFile || null,
                 docxUrl: docxFile ? `/data/${week}/DE_THI/${docxFile}` : null,

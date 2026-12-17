@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { TEN_CO_BAN, TEN_NANG_CAO } from "@/lib/tenBuoi";
 import { useMode } from "@/components/ModeContext";
 import ReactMarkdown from "react-markdown";
 import remarkMath from 'remark-math';
@@ -415,6 +416,7 @@ export default function TuHocPage() {
                         ))}
                     </div>
                 )}
+                {moTaNhom && <p className="text-center text-sm font-medium text-slate-500 -mt-3 mb-8">{moTaNhom}</p>}
                 <div className="space-y-10 pb-20">
                 {phanGD.map(sec => (
                 <section key={sec.ten || 'tat-ca'}>
@@ -424,66 +426,45 @@ export default function TuHocPage() {
                             <span className="text-sm text-slate-500 font-medium">{sec.moTa}</span>
                         </div>
                     )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                     {sec.ds.map((doc: any, idx: number) => {
                         const gradient = nhomHienTai === 'SOTAY' ? "from-muc-600 to-muc-900" : BIA_GD[giaiDoanCua(weekNum(doc.weekName))];
                         const cleanName = doc.displayName || doc.name.replace(/^hs-hsg[-_ ]?/i, '').replace(/^hs-hs[-_ ]?/i, '').replace('.pdf', '').replace(/[-_]/g, ' ');
                         const isCompleted = completedDocs.includes(doc.url);
 
                         return (
-                                        <div key={idx} className="group relative bg-white rounded-3xl p-2 shadow-md hover:shadow-2xl transition-all duration-300 border border-slate-100 hover:border-indigo-100 flex flex-col hover:-translate-y-1">
-                                            {isCompleted && (
-                                                <div className="absolute -top-3 -right-3 z-20 bg-son text-white w-9 h-9 rounded-full flex items-center justify-center shadow-md animate-in zoom-in border-2 border-white">
-                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
-                                                </div>
-                                            )}
-                                            
-                                            {/* Bìa tài liệu: số buổi/tuần lớn + loại tài liệu, màu theo giai đoạn */}
-                                            {(() => {
-                                                const so = weekNum(doc.weekName);
-                                                const ten = String(doc.name || '').toLowerCase();
-                                                const nhanSo = nhomHienTai === 'SOTAY' ? 'Sổ tay' : mode === 'LUYEN_DE' ? 'Tuần' : 'Buổi';
-                                                const loai = /so-tay/.test(ten) ? 'Đọc trước khi bắt đầu'
-                                                    : /goi-y/.test(ten) ? 'Gợi ý 3 bậc'
-                                                    : /de-kiem-tra/.test(ten) ? 'Đề kiểm tra'
-                                                    : /huong-dan/.test(ten) ? 'Tài liệu học' : 'Tài liệu';
-                                                return (
-                                                    <div className={`relative h-28 rounded-2xl px-5 py-4 overflow-hidden flex-shrink-0 bg-gradient-to-br ${gradient} cursor-pointer text-white flex items-end justify-between`} onClick={() => setSelectedDoc(doc)}>
-                                                        <div className="leading-none">
-                                                            <span className="block text-xs font-semibold text-white/75 mb-1">{nhanSo}</span>
-                                                            {nhomHienTai !== 'SOTAY' && so > 0
-                                                                ? <span className="block text-5xl font-black tabular-nums tracking-tight">{so}</span>
-                                                                : <svg aria-hidden="true" className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zm0 0v13" /></svg>}
-                                                        </div>
-                                                        <span className="text-xs font-bold text-white/90 pb-1">{loai}</span>
-                                                    </div>
-                                                );
-                                            })()}
-
-                                            <div className="p-4 flex flex-col flex-1">
-                                                <h3 className="font-bold text-slate-800 text-[15px] leading-snug line-clamp-2 mb-2 group-hover:text-indigo-600 transition-colors cursor-pointer" onClick={() => setSelectedDoc(doc)}>
-                                                    {cleanName}
-                                                </h3>
-                                                <p className="text-slate-500 text-xs line-clamp-2 mb-5 flex-1 font-medium">
-                                                    {/de-kiem-tra/i.test(doc.name) && !/goi-y/i.test(doc.name) ? 'Đề kiểm tra cuối giai đoạn – làm như thi thật, chấm xong mới mở gợi ý.' : moTaNhom}
-                                                </p>
-                                                <div className="flex items-center gap-2 mt-auto">
-                                                    <button 
-                                                        onClick={() => setSelectedDoc(doc)}
-                                                        className="flex-1 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-all text-center shadow-sm hover:shadow-md"
-                                                    >
-                                                        Vào học ngay
-                                                    </button>
-                                                    <button 
-                                                        onClick={(e) => toggleComplete(doc.url, e)}
-                                                        className={`p-2.5 rounded-xl border transition-all shadow-sm hover:shadow-md ${isCompleted ? 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100 hover:border-emerald-300' : 'bg-white border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-emerald-500 hover:border-emerald-200'}`}
-                                                        title={isCompleted ? "Bỏ đánh dấu" : "Đánh dấu hoàn thành"}
-                                                    >
-                                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                                    </button>
-                                                </div>
-                                            </div>
+                                        // Thẻ gọn: ô số buổi (màu giai đoạn) + tên + loại tài liệu; bấm cả thẻ để mở
+                                        (() => {
+                                            const so = weekNum(doc.weekName);
+                                            const ten = String(doc.name || '').toLowerCase();
+                                            const laDeKT = /de-kiem-tra/.test(ten) && !/goi-y/.test(ten);
+                                            const loai = /so-tay/.test(ten) ? 'Đọc trước khi bắt đầu'
+                                                : /goi-y/.test(ten) ? 'Gợi ý 3 bậc'
+                                                : laDeKT ? 'Đề kiểm tra: làm như thi thật, chấm xong mới mở gợi ý'
+                                                : (mode === 'LUYEN_DE' ? `Tuần ${so}` : 'Tài liệu học');
+                                            return (
+                                        <div key={idx} className={`group relative bg-white rounded-2xl border transition-shadow hover:shadow-md flex items-center gap-3 p-3 min-h-[4.5rem] ${isCompleted ? 'border-son/30' : 'border-slate-200'}`}>
+                                            <button onClick={() => setSelectedDoc(doc)} className="flex items-center gap-3 flex-1 min-w-0 text-left rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-muc-500" title="Mở tài liệu">
+                                                <span className={`w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center font-black text-xl tabular-nums`}>
+                                                    {nhomHienTai !== 'SOTAY' && so > 0 ? so
+                                                        : <svg aria-hidden="true" className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zm0 0v13" /></svg>}
+                                                </span>
+                                                <span className="min-w-0">
+                                                    {/* Tên chỉ là "Buổi n" thì hiện chủ đề buổi (ô số đã ghi số buổi) */}
+                                                    <span className="block font-bold text-slate-800 text-[15px] leading-snug line-clamp-2 group-hover:text-muc-700">{(/^\s*(buổi|tuần)\s*\d+\s*$/i.test(cleanName) && mode !== 'LUYEN_DE' && (mode === 'DOI_TUYEN' ? TEN_NANG_CAO : TEN_CO_BAN)[so]) || cleanName}</span>
+                                                    {laDeKT && <span className="block text-xs font-medium line-clamp-2 text-son">{loai}</span>}
+                                                </span>
+                                            </button>
+                                            <button
+                                                onClick={(e) => toggleComplete(doc.url, e)}
+                                                className={`shrink-0 w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${isCompleted ? 'bg-son border-son text-white' : 'bg-white border-slate-200 text-slate-300 hover:text-son hover:border-son/40'}`}
+                                                title={isCompleted ? "Bỏ đánh dấu" : "Đánh dấu hoàn thành"} aria-pressed={isCompleted}
+                                            >
+                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                            </button>
                                         </div>
+                                            );
+                                        })()
                                     );
                                 })}
                 </div>
