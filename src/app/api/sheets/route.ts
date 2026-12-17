@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { google } from 'googleapis';
+// Chỉ nạp phần Google Sheets (gói googleapis đầy đủ ~200 MB làm phình hàm trên Vercel)
+import { sheets as sheetsApi, auth as googleAuth } from 'googleapis/build/src/apis/sheets';
 import path from 'path';
 import { verifyGrade, sha256Node } from '@/lib/server/gradeToken';
 import { readSession } from '@/lib/server/session';
@@ -207,18 +208,18 @@ export async function POST(req: Request) {
 
         let auth;
         if (process.env.GOOGLE_CREDENTIALS) {
-            auth = new google.auth.GoogleAuth({
+            auth = new googleAuth.GoogleAuth({
                 credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS),
                 scopes: ['https://www.googleapis.com/auth/spreadsheets'],
             });
         } else {
-            auth = new google.auth.GoogleAuth({
+            auth = new googleAuth.GoogleAuth({
                 keyFile: path.join(process.cwd(), 'credentials.json'),
                 scopes: ['https://www.googleapis.com/auth/spreadsheets'],
             });
         }
 
-        const sheets = google.sheets({ version: 'v4', auth });
+        const sheets = sheetsApi({ version: 'v4', auth });
         
         const timestamp = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
         const loaiBai = category === "TL_TU_HOC" ? "Tự học" : category === "CO_BAN" ? "Tự học Cơ bản" : category === "NANG_CAO" ? "Tự học lớp 11" : "Đề thi";
@@ -345,18 +346,18 @@ export async function GET(req: Request) {
 
         let auth;
         if (process.env.GOOGLE_CREDENTIALS) {
-            auth = new google.auth.GoogleAuth({
+            auth = new googleAuth.GoogleAuth({
                 credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS),
                 scopes: ['https://www.googleapis.com/auth/spreadsheets'],
             });
         } else {
-            auth = new google.auth.GoogleAuth({
+            auth = new googleAuth.GoogleAuth({
                 keyFile: path.join(process.cwd(), 'credentials.json'),
                 scopes: ['https://www.googleapis.com/auth/spreadsheets'],
             });
         }
 
-        const sheets = google.sheets({ version: 'v4', auth });
+        const sheets = sheetsApi({ version: 'v4', auth });
 
         let rows: any[] = [];
         try {

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { google } from 'googleapis';
+// Chỉ nạp phần Google Sheets (gói googleapis đầy đủ ~200 MB làm phình hàm trên Vercel)
+import { sheets as sheetsApi, auth as googleAuth } from 'googleapis/build/src/apis/sheets';
 import path from 'path';
 
 import { EXAM_SPREADSHEET_ID } from '@/lib/server/google';
@@ -10,18 +11,18 @@ export async function GET() {
     try {
         let auth;
         if (process.env.GOOGLE_CREDENTIALS) {
-            auth = new google.auth.GoogleAuth({
+            auth = new googleAuth.GoogleAuth({
                 credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS),
                 scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
             });
         } else {
-            auth = new google.auth.GoogleAuth({
+            auth = new googleAuth.GoogleAuth({
                 keyFile: path.join(process.cwd(), 'credentials.json'),
                 scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
             });
         }
 
-        const sheets = google.sheets({ version: 'v4', auth });
+        const sheets = sheetsApi({ version: 'v4', auth });
         const response = await sheets.spreadsheets.values.get({
             spreadsheetId: EXAM_SPREADSHEET_ID,
             range: 'DanhSachHS!C2:D', // C = HoTen, D = Lop

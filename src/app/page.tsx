@@ -604,7 +604,7 @@ export default function Home() {
           </div>
 
           {/* Bảng kết quả chia 2 cột */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl shadow-indigo-100/40 p-6 flex flex-col max-h-[28rem]">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl shadow-indigo-100/40 p-6 flex flex-col max-h-[36rem]">
             <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4 flex items-center gap-2 shrink-0">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
               Báo Cáo Test Cases {results.length > 0 && <span className="ml-1 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full text-xs">(Đạt {results.filter(r => r.status === "ĐÚNG").length}/{results.length})</span>}
@@ -616,12 +616,52 @@ export default function Home() {
               </div>
             )}
 
-            {subtaskSummary && (
-              <div className="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3 shrink-0">
-                <div className="p-3 rounded-2xl bg-indigo-600 text-white flex flex-col justify-center shadow">
-                  <span className="text-xs font-semibold opacity-80">Tổng điểm</span>
-                  <span className="text-2xl font-black">{subtaskSummary.score} / {subtaskSummary.maxScore}</span>
+            {/* Khung chấm: mỗi test một ô, điểm khoanh đỏ như thầy cô phê */}
+            {results.length > 0 && (() => {
+              const soDung = results.filter(r => r.status === "ĐÚNG").length;
+              const diem = subtaskSummary ? subtaskSummary.score : soDung;
+              const toiDa = subtaskSummary ? subtaskSummary.maxScore : results.length;
+              const fmtSo = (x: any) => Number(x).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+              const kieu: Record<string, { k: string; c: string }> = {
+                "ĐÚNG": { k: "✓", c: "bg-emerald-50 border-emerald-600 text-emerald-800" },
+                "SAI": { k: "✗", c: "bg-rose-50 border-rose-600 text-rose-800" },
+                "QUÁ THỜI GIAN": { k: "⏱", c: "bg-orange-50 border-orange-600 text-orange-800" },
+                "LỖI CHẠY CODE": { k: "!", c: "bg-amber-50 border-amber-600 text-amber-900" },
+              };
+              return (
+                <div className="mb-4 flex flex-wrap items-center gap-5 shrink-0">
+                  <div className="flex-1 min-w-[16rem]">
+                    <div className="grid grid-cols-10 gap-1.5 max-w-md">
+                      {results.map((r, i) => {
+                        const kq = kieu[r.status] || kieu["SAI"];
+                        const so = parseInt(String(r.name).replace(/\D/g, ''), 10) || i + 1;
+                        return (
+                          <button key={i} type="button" title={`${r.name}: ${r.status}`} aria-label={`${r.name}: ${r.status}`}
+                            onClick={() => document.getElementById('kq-' + i)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+                            className={"o-test aspect-square rounded border-[1.5px] flex flex-col items-center justify-center leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 " + kq.c}
+                            style={{ animationDelay: `${i * 60}ms` }}>
+                            <span className="text-sm font-black">{kq.k}</span>
+                            <span className="text-[10px] font-semibold mt-0.5">{so}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-2 text-xs font-semibold text-slate-500">Đúng {soDung}/{results.length} test. Bấm vào một ô để xem chi tiết test đó.</p>
+                  </div>
+                  <div className="relative w-36 h-24 flex items-center justify-center shrink-0">
+                    <svg aria-hidden="true" viewBox="0 0 144 96" className="absolute inset-0 w-full h-full">
+                      <ellipse className="ve-vong" cx="72" cy="50" rx="64" ry="40" fill="none" stroke="#D7263D" strokeWidth="3" transform="rotate(-6 72 50)" style={{ animationDelay: `${results.length * 60}ms` }} />
+                    </svg>
+                    <span className="diem-tay text-5xl text-[#D7263D] leading-none" style={{ animationDelay: `${results.length * 60 + 300}ms` }}>
+                      {fmtSo(diem)}<span className="text-xl">/{fmtSo(toiDa)}</span>
+                    </span>
+                  </div>
                 </div>
+              );
+            })()}
+
+            {subtaskSummary && (
+              <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
                 {subtaskSummary.subtasks.map((st: any) => (
                   <div key={st.ten} className={"p-3 rounded-2xl border flex flex-col justify-center " + (st.dung === st.tong ? "bg-emerald-50 border-emerald-200 text-emerald-800" : st.dung === 0 ? "bg-rose-50 border-rose-200 text-rose-800" : "bg-amber-50 border-amber-200 text-amber-800")}>
                     <span className="text-xs font-bold">{st.ten}</span>
@@ -630,7 +670,7 @@ export default function Home() {
                   </div>
                 ))}
                 {subtaskSummary.subtasks.some((st: any) => st.tle > 0) && (
-                  <div className="sm:col-span-3 text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
+                  <div className="sm:col-span-2 text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
                     ⏱️ Code có test chạy quá {(timeLimitMs / 1000).toLocaleString('vi-VN')} giây: kết quả có thể đúng với dữ liệu nhỏ nhưng thuật toán chưa đủ nhanh với dữ liệu lớn. Em thử tìm cách giảm số vòng lặp lồng nhau (ví dụ dùng sort(), dict, set, mảng cộng dồn).
                   </div>
                 )}
@@ -675,7 +715,7 @@ export default function Home() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pr-2 custom-scrollbar pb-4">
                 {results.map((res, i) => (
-                    <div key={i} className={"p-4 rounded-2xl border " + res.css + " transition-all hover:scale-[1.02] flex flex-col shadow-sm"}>
+                    <div key={i} id={'kq-' + i} className={"p-4 rounded-2xl border " + res.css + " flex flex-col shadow-sm scroll-mt-2"}>
                         <div className="font-bold flex items-center gap-2 text-sm">
                             {res.status === "ĐÚNG" ? (
                               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

@@ -1,4 +1,5 @@
-import { google } from 'googleapis';
+// Chỉ nạp phần Google Sheets (gói googleapis đầy đủ ~200 MB làm phình hàm trên Vercel)
+import { sheets as sheetsApi, auth as googleAuth } from 'googleapis/build/src/apis/sheets';
 import path from 'path';
 
 /**
@@ -22,7 +23,7 @@ export function getSheetsClient(readonly = false) {
         ? 'https://www.googleapis.com/auth/spreadsheets.readonly'
         : 'https://www.googleapis.com/auth/spreadsheets'];
     const auth = process.env.GOOGLE_CREDENTIALS
-        ? new google.auth.GoogleAuth({ credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS), scopes })
-        : new google.auth.GoogleAuth({ keyFile: path.join(process.cwd(), 'credentials.json'), scopes });
-    return google.sheets({ version: 'v4', auth });
+        ? new googleAuth.GoogleAuth({ credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS), scopes })
+        : new googleAuth.GoogleAuth({ keyFile: path.join(process.cwd(), 'credentials.json'), scopes });
+    return sheetsApi({ version: 'v4', auth });
 }

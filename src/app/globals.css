@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Patrick+Hand&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -50,4 +50,16 @@ code, pre, .font-mono, textarea.font-mono, kbd, samp {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Khung chấm: điểm viết tay khoanh bút đỏ, ô test hiện lần lượt */
+.diem-tay, .diem-tay * { font-family: 'Patrick Hand', cursive !important; }
+.diem-tay { animation: diem-hien 0.4s ease-out backwards; }
+@keyframes diem-hien { from { opacity: 0; transform: rotate(-8deg) scale(0.8); } }
+.ve-vong { stroke-dasharray: 360; animation: ve-vong 0.7s ease-out backwards; }
+@keyframes ve-vong { from { stroke-dashoffset: 360; } }
+.o-test { animation: o-test 0.25s ease-out backwards; }
+@keyframes o-test { from { opacity: 0; transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .diem-tay, .ve-vong, .o-test { animation: none; }
 }
