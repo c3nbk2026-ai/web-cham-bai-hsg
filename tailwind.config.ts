@@ -29,6 +29,10 @@ const config: Config = {
         nangcao: "#B7791F",
         luyende: "#0E7C66",
         giay: "#FAF9F7",
+        // Mỗi giai đoạn một tông: GĐ1 ngọc lục, GĐ2 lam, GĐ3 tím mận
+        gd1: { DEFAULT: "#1F8A70", nhat: "#E8F5F0", dam: "#176B57" },
+        gd2: { DEFAULT: "#2F5DA8", nhat: "#EAF0FA", dam: "#244A87" },
+        gd3: { DEFAULT: "#8E3B8C", nhat: "#F6ECF6", dam: "#712F70" },
       },
     },
   },

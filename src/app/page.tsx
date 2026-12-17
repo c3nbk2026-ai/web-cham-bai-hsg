@@ -594,7 +594,7 @@ export default function Home() {
                 </div>
               </div>
               {strictMode && (
-                <p className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+                <p className="text-[11px] font-semibold text-muc-800 bg-muc-50 border border-muc-100 rounded-xl px-3 py-2">
                   🎯 Lộ trình nước rút: đang mở 07 tuần trọng tâm (9, 11, 12, 13, 15, 17, 18) và 06 đề giai đoạn 2 (19 – 24).
                 </p>
               )}
@@ -666,7 +666,7 @@ export default function Home() {
                     } else {
                       alert('Chưa có đề thi cho tuần này');
                     }
-                  }} className="flex items-center gap-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm">
+                  }} className="flex items-center gap-2 bg-muc-50 hover:bg-muc-100 text-muc-800 border border-muc-100 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm">
                     📄 Đọc Đề Thi
                   </button>
                 ) : (
@@ -683,7 +683,7 @@ export default function Home() {
                     } else {
                       alert('Chưa có lý thuyết cho tuần này');
                     }
-                  }} className="flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-700 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm">
+                  }} className="flex items-center gap-2 bg-muc-50 hover:bg-muc-100 text-muc-800 border border-muc-100 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm">
                     📖 Lý Thuyết
                   </button>
                 )}

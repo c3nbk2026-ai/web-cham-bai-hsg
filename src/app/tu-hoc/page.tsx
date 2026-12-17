@@ -198,12 +198,10 @@ export default function TuHocPage() {
 
     const progressPercent = totalDocs === 0 ? 0 : Math.round((completedCount / totalDocs) * 100);
 
-    // Bìa tài liệu: các sắc mực tím (cùng bảng màu NBK's VIP)
-    const gradients = [
-        "from-muc-600 to-muc-800",
-        "from-muc-700 to-muc-950",
-        "from-muc-500 to-muc-700",
-    ];
+    // Bìa tài liệu: mỗi giai đoạn một tông (GĐ1 ngọc lục, GĐ2 lam, GĐ3 tím mận); Sổ tay dùng mực tím
+    const BIA_GD = ["from-gd1 to-gd1-dam", "from-gd2 to-gd2-dam", "from-gd3 to-gd3-dam"];
+    const VACH_GD = ["bg-gd1", "bg-gd2", "bg-gd3"];
+    const giaiDoanCua = (n: number) => mode === 'LUYEN_DE' ? (n >= 19 ? 1 : 0) : (n <= 8 ? 0 : n <= 16 ? 1 : 2);
 
     // RENDER DOCUMENT VIEWER + CHAT
     if (selectedDoc) {
@@ -238,14 +236,14 @@ export default function TuHocPage() {
 
                 {/* Right: AI Chat */}
                 {isChatOpen && (
-                    <div className="w-full md:w-1/3 bg-[#1e293b] rounded-3xl shadow-2xl border border-[#334155] overflow-hidden flex flex-col h-[50vh] md:h-[calc(100vh-100px)] animate-in slide-in-from-right-8 duration-300 relative z-20 font-sans">
-                        <div className="bg-[#0f172a] p-4 text-white shrink-0 shadow-md relative z-10 border-b border-[#334155]">
+                    <div className="w-full md:w-1/3 bg-[#211A3D] rounded-3xl shadow-2xl border border-[#3A2F63] overflow-hidden flex flex-col h-[50vh] md:h-[calc(100vh-100px)] animate-in slide-in-from-right-8 duration-300 relative z-20 font-sans">
+                        <div className="bg-[#1A1332] p-4 text-white shrink-0 shadow-md relative z-10 border-b border-[#3A2F63]">
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 bg-[#319b85] rounded-lg flex items-center justify-center shadow-inner">
+                                    <div className="w-8 h-8 bg-[#6C57AA] rounded-lg flex items-center justify-center shadow-inner">
                                         <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                                     </div>
-                                    <h3 className="font-bold text-[#319b85]">Trợ giảng AI</h3>
+                                    <h3 className="font-bold text-[#6C57AA]">Trợ giảng AI</h3>
                                 </div>
                                 <button onClick={() => setIsChatOpen(false)} className="text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 p-1.5 rounded-lg transition-colors">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -254,10 +252,10 @@ export default function TuHocPage() {
                             <p className="text-xs text-slate-400 mt-2 font-medium">Hỏi bất cứ điều gì về tài liệu này</p>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-4 space-y-6 bg-[#1e293b] scrollbar-thin scrollbar-thumb-[#334155] scrollbar-track-transparent">
+                        <div className="flex-1 overflow-y-auto p-4 space-y-6 bg-[#211A3D] scrollbar-thin scrollbar-thumb-[#3A2F63] scrollbar-track-transparent">
                             {chatMessages.length === 0 && (
                                 <div className="text-center text-slate-400 mt-10 space-y-3">
-                                    <div className="w-16 h-16 bg-[#0f172a] rounded-full flex items-center justify-center mx-auto mb-4 text-[#319b85] shadow-inner border border-[#334155]">
+                                    <div className="w-16 h-16 bg-[#1A1332] rounded-full flex items-center justify-center mx-auto mb-4 text-[#6C57AA] shadow-inner border border-[#3A2F63]">
                                         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
                                     </div>
                                     <p className="font-medium text-sm text-slate-400">Chào em! Cô có thể giúp gì cho em trong bài học này?</p>
@@ -266,13 +264,13 @@ export default function TuHocPage() {
                             {chatMessages.map((msg, i) => (
                                 <div key={i} className={`flex gap-3 w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                                     {msg.role === 'model' && (
-                                        <div className="w-8 h-8 rounded-lg bg-[#319b85] text-white font-black flex items-center justify-center shrink-0 mt-1 shadow-sm text-xs tracking-tighter">
+                                        <div className="w-8 h-8 rounded-lg bg-[#6C57AA] text-white font-black flex items-center justify-center shrink-0 mt-1 shadow-sm text-xs tracking-tighter">
                                             AI
                                         </div>
                                     )}
-                                    <div className={`max-w-[85%] ${msg.role === 'user' ? 'rounded-2xl px-4 py-2.5 text-sm shadow-md bg-[#319b85] text-white rounded-tr-sm' : 'text-slate-200 text-sm w-full pt-1'}`}>
+                                    <div className={`max-w-[85%] ${msg.role === 'user' ? 'rounded-2xl px-4 py-2.5 text-sm shadow-md bg-[#6C57AA] text-white rounded-tr-sm' : 'text-slate-200 text-sm w-full pt-1'}`}>
                                         {msg.role === 'model' ? (
-                                            <div className="prose prose-sm prose-invert text-slate-200 max-w-none prose-p:leading-relaxed prose-p:text-slate-200 prose-li:text-slate-200 prose-p:mb-3 prose-pre:bg-[#0f172a] prose-pre:text-slate-200 prose-pre:border prose-pre:border-[#334155] prose-pre:shadow-inner prose-code:text-[#319b85] prose-code:bg-[#0f172a] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-strong:text-[#fbbf24] prose-strong:font-bold prose-a:text-[#319b85] marker:text-[#319b85]">
+                                            <div className="prose prose-sm prose-invert text-slate-200 max-w-none prose-p:leading-relaxed prose-p:text-slate-200 prose-li:text-slate-200 prose-p:mb-3 prose-pre:bg-[#1A1332] prose-pre:text-slate-200 prose-pre:border prose-pre:border-[#3A2F63] prose-pre:shadow-inner prose-code:text-[#6C57AA] prose-code:bg-[#1A1332] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-strong:text-[#fbbf24] prose-strong:font-bold prose-a:text-[#6C57AA] marker:text-[#6C57AA]">
                                                 <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{msg.text}</ReactMarkdown>
                                             </div>
                                         ) : (
@@ -297,12 +295,12 @@ export default function TuHocPage() {
                             ))}
                             {isChatLoading && (
                                 <div className="flex justify-start gap-3 w-full">
-                                    <div className="w-8 h-8 rounded-lg bg-[#319b85] text-white font-black flex items-center justify-center shrink-0 mt-1 shadow-sm text-xs tracking-tighter">AI</div>
+                                    <div className="w-8 h-8 rounded-lg bg-[#6C57AA] text-white font-black flex items-center justify-center shrink-0 mt-1 shadow-sm text-xs tracking-tighter">AI</div>
                                     <div className="px-1 py-3">
                                         <div className="flex gap-1.5">
-                                            <div className="w-2 h-2 bg-[#319b85] rounded-full animate-bounce"></div>
-                                            <div className="w-2 h-2 bg-[#319b85] rounded-full animate-bounce [animation-delay:-.3s]"></div>
-                                            <div className="w-2 h-2 bg-[#319b85] rounded-full animate-bounce [animation-delay:-.5s]"></div>
+                                            <div className="w-2 h-2 bg-[#6C57AA] rounded-full animate-bounce"></div>
+                                            <div className="w-2 h-2 bg-[#6C57AA] rounded-full animate-bounce [animation-delay:-.3s]"></div>
+                                            <div className="w-2 h-2 bg-[#6C57AA] rounded-full animate-bounce [animation-delay:-.5s]"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -310,14 +308,14 @@ export default function TuHocPage() {
                             <div ref={chatEndRef} />
                         </div>
 
-                        <form onSubmit={handleSendMessage} className="p-3 bg-[#0f172a] border-t border-[#334155] shrink-0 shadow-lg relative z-10">
+                        <form onSubmit={handleSendMessage} className="p-3 bg-[#1A1332] border-t border-[#3A2F63] shrink-0 shadow-lg relative z-10">
                             <div className="flex flex-col gap-2">
                                   {attachedFile && (
                                       <div className="relative inline-block self-start ml-12">
                                           {attachedFile.mimeType.startsWith('image/') ? (
-                                              <img src={`data:${attachedFile.mimeType};base64,${attachedFile.data}`} className="h-16 max-w-[100px] object-cover rounded-lg border border-[#334155] shadow-sm" alt="Preview" />
+                                              <img src={`data:${attachedFile.mimeType};base64,${attachedFile.data}`} className="h-16 max-w-[100px] object-cover rounded-lg border border-[#3A2F63] shadow-sm" alt="Preview" />
                                           ) : (
-                                              <div className="h-10 px-3 bg-[#1e293b] text-slate-200 rounded-lg flex items-center justify-center border border-[#334155] text-xs font-bold shadow-sm gap-2">
+                                              <div className="h-10 px-3 bg-[#211A3D] text-slate-200 rounded-lg flex items-center justify-center border border-[#3A2F63] text-xs font-bold shadow-sm gap-2">
                                                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                                   {attachedFile.name}
                                               </div>
@@ -328,7 +326,7 @@ export default function TuHocPage() {
                                       </div>
                                   )}
                                   <div className="relative flex items-center gap-2">
-                                      <label className="cursor-pointer p-2 text-slate-400 hover:text-[#319b85] transition-colors bg-[#1e293b] border border-[#334155] rounded-xl shadow-sm shrink-0">
+                                      <label className="cursor-pointer p-2 text-slate-400 hover:text-[#6C57AA] transition-colors bg-[#211A3D] border border-[#3A2F63] rounded-xl shadow-sm shrink-0">
                                           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
                                           <input type="file" accept="image/*,.docx,.txt" className="hidden" onChange={handleFileAttach} />
                                       </label>
@@ -338,9 +336,9 @@ export default function TuHocPage() {
                                           onChange={e => setChatInput(e.target.value)} 
                                           onPaste={handlePaste}
                                           placeholder="Nhập tin nhắn hoặc dán ảnh..." 
-                                          className="w-full pl-4 pr-12 py-3 bg-[#1e293b] border border-[#334155] rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-[#319b85] focus:border-[#319b85] transition-all shadow-inner text-slate-200 font-medium placeholder:text-slate-500"
+                                          className="w-full pl-4 pr-12 py-3 bg-[#211A3D] border border-[#3A2F63] rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-[#6C57AA] focus:border-[#6C57AA] transition-all shadow-inner text-slate-200 font-medium placeholder:text-slate-500"
                                       />
-                                      <button type="submit" disabled={(!chatInput.trim() && !attachedFile) || isChatLoading} className="absolute right-2 p-2 bg-[#319b85] text-white rounded-lg hover:bg-teal-600 disabled:opacity-50 disabled:hover:bg-[#319b85] transition-colors shadow-sm">
+                                      <button type="submit" disabled={(!chatInput.trim() && !attachedFile) || isChatLoading} className="absolute right-2 p-2 bg-[#6C57AA] text-white rounded-lg hover:bg-muc-600 disabled:opacity-50 disabled:hover:bg-[#6C57AA] transition-colors shadow-sm">
                                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                                       </button>
                                   </div>
@@ -422,13 +420,13 @@ export default function TuHocPage() {
                 <section key={sec.ten || 'tat-ca'}>
                     {sec.ten && (
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
-                            <h2 className="text-xl md:text-2xl font-black text-slate-800">{sec.ten}</h2>
+                            <h2 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2.5"><span aria-hidden="true" className={`w-1.5 h-6 rounded-full ${VACH_GD[Number(sec.ten.replace(/\D/g, '')) - 1] || 'bg-muc-600'}`} />{sec.ten}</h2>
                             <span className="text-sm text-slate-500 font-medium">{sec.moTa}</span>
                         </div>
                     )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                     {sec.ds.map((doc: any, idx: number) => {
-                        const gradient = gradients[idx % gradients.length];
+                        const gradient = nhomHienTai === 'SOTAY' ? "from-muc-600 to-muc-900" : BIA_GD[giaiDoanCua(weekNum(doc.weekName))];
                         const cleanName = doc.displayName || doc.name.replace(/^hs-hsg[-_ ]?/i, '').replace(/^hs-hs[-_ ]?/i, '').replace('.pdf', '').replace(/[-_]/g, ' ');
                         const isCompleted = completedDocs.includes(doc.url);
 

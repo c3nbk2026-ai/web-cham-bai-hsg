@@ -39,8 +39,13 @@ const GIAI_DOAN = {
         { ten: 'Giai đoạn 3', moTa: 'Quy hoạch động, BFS, chia để trị – buổi 21–24 là đề luyện', tu: 17, den: 24 },
     ],
 };
-// Vạch màu đầu thẻ theo giai đoạn: mực nhạt dần đậm
-const MAU = ['bg-muc-300', 'bg-muc-500', 'bg-muc-700'];
+// Mỗi giai đoạn một tông màu (vạch đầu thẻ, tên buổi, nút, nhãn trên bản đồ)
+type Tong = { vach: string; chu: string; nut: string; nen: string };
+const MAU: Tong[] = [
+    { vach: 'bg-gd1', chu: 'text-gd1', nut: 'bg-gd1 hover:bg-gd1-dam', nen: 'bg-gd1-nhat' },
+    { vach: 'bg-gd2', chu: 'text-gd2', nut: 'bg-gd2 hover:bg-gd2-dam', nen: 'bg-gd2-nhat' },
+    { vach: 'bg-gd3', chu: 'text-gd3', nut: 'bg-gd3 hover:bg-gd3-dam', nen: 'bg-gd3-nhat' },
+];
 
 export default function LoTrinhPage() {
     const router = useRouter();
@@ -77,7 +82,7 @@ export default function LoTrinhPage() {
         return tt.some(x => x !== 'chua') ? 'dang' : 'chua';
     };
 
-    const theBuoi = (n: number, mau: string) => {
+    const theBuoi = (n: number, mau: Tong) => {
         const week = `TUAN ${n}`;
         const bai: string[] = baiCua(n);
         const daDat = ttBuoi(n) === 'dat';
@@ -94,7 +99,7 @@ export default function LoTrinhPage() {
         const mo = bai.length > 0;
         return (
             <div key={n} id={`buoi-${n}`} className={`scroll-mt-24 bg-white rounded-3xl p-5 shadow-sm border flex flex-col justify-between relative overflow-hidden transition-shadow duration-300 ${daDat ? 'border-son/30' : 'border-slate-200'} ${mo ? 'hover:shadow-lg' : 'opacity-60'}`}>
-                <div className={`absolute top-0 left-0 right-0 h-1.5 ${mau}`}></div>
+                <div className={`absolute top-0 left-0 right-0 h-1.5 ${mau.vach}`}></div>
                 {daDat && <div className="absolute right-3 top-9" title="Em đã làm đúng hết các bài của buổi này"><DauDat nho /></div>}
                 <div>
                     <div className="flex items-center justify-between gap-2 mb-1 pt-1">
@@ -103,7 +108,7 @@ export default function LoTrinhPage() {
                             : coDeLuyen ? <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Đề luyện</span>
                             : !mo ? <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-500">Sắp mở</span> : null}
                     </div>
-                    <p className={`text-sm font-bold text-muc-700 mb-3 ${daDat ? 'pr-12' : ''}`}>{tenBuoi[n]}</p>
+                    <p className={`text-sm font-bold ${mau.chu} mb-3 ${daDat ? 'pr-12' : ''}`}>{tenBuoi[n]}</p>
                     {mo && (
                         <div className="flex flex-wrap gap-1.5 mb-4">
                             {bai.map((p, i) => {
@@ -125,7 +130,7 @@ export default function LoTrinhPage() {
                         <div className="grid grid-cols-2 gap-2">
                             {huongDan ? (
                                 <a href={encodeURI(huongDan.url)} target="_blank" rel="noopener noreferrer"
-                                    className="w-full py-2 px-3 rounded-xl bg-muc-700 hover:bg-muc-600 text-white font-bold text-xs text-center transition-colors">
+                                    className={`w-full py-2 px-3 rounded-xl ${mau.nut} text-white font-bold text-xs text-center transition-colors`}>
                                     {coDeLuyen ? 'Đọc đề' : 'Đọc tài liệu'}
                                 </a>
                             ) : <span className="w-full py-2 px-3 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs text-center">Chưa có tài liệu</span>}
@@ -186,11 +191,11 @@ export default function LoTrinhPage() {
                             <p className="text-xs text-slate-500">Lưu trên máy này. Bấm một trạm để tới buổi đó.</p>
                         </div>
                         <ol className="grid grid-cols-1 md:grid-cols-3 gap-y-3 gap-x-6">
-                            {GIAI_DOAN[bo].map(g => (
+                            {GIAI_DOAN[bo].map((g, gi) => (
                                 <li key={g.ten}>
-                                    <p className="text-xs font-bold text-slate-500 mb-2">{g.ten}</p>
+                                    <p className={`text-xs font-bold mb-2 ${MAU[gi].chu}`}>{g.ten}</p>
                                     <div className="relative flex justify-between items-center">
-                                        <div aria-hidden="true" className="absolute left-1 right-1 top-1/2 h-0.5 -translate-y-1/2 bg-slate-200" />
+                                        <div aria-hidden="true" className={`absolute left-1 right-1 top-1/2 h-0.5 -translate-y-1/2 opacity-40 ${MAU[gi].vach}`} />
                                         {ds.slice(g.tu - 1, g.den).map(({ n, tt }) => (
                                             <a key={n} href={`#buoi-${n}`} aria-label={`Buổi ${n}: ${tt === 'dat' ? 'đã đạt' : tt === 'dang' ? 'đang làm' : tt === 'khoa' ? 'sắp mở' : 'chưa làm'}`}
                                                 title={`Buổi ${n}: ${tenBuoi[n]}`}
@@ -214,7 +219,7 @@ export default function LoTrinhPage() {
                     {GIAI_DOAN[bo].map((g, gi) => (
                         <section key={g.ten}>
                             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
-                                <h2 className="text-xl md:text-2xl font-black text-slate-800">{g.ten}</h2>
+                                <h2 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2.5"><span aria-hidden="true" className={`w-1.5 h-6 rounded-full ${MAU[gi].vach}`} />{g.ten}</h2>
                                 <span className="text-sm text-slate-500 font-medium">Buổi {g.tu}–{g.den} · {g.moTa}</span>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
