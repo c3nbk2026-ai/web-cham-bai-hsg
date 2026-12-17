@@ -1,7 +1,7 @@
 "use client";
 // Ô tìm nhanh (Ctrl+K): gõ tên bài/đề để mở thẳng trang Chấm code đúng bài đó
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isWeekAllowedInStrictMode, weekNumberOf } from '@/lib/sprintConfig';
+import { isWeekAllowedInStrictMode, isMockExamWeek, isMockExamUnlocked, MOCK_EXAMS, weekNumberOf } from '@/lib/sprintConfig';
 
 type Muc = { ten: string; phu: string; url: string; mode?: string; loai: 'trang' | 'bai' };
 
@@ -47,6 +47,7 @@ export default function TimNhanh() {
       const them = (cat: string, mode: string, phu: (n: number) => string, khoaTuan: boolean) => {
         tuan.forEach(w => {
           const n = weekNumberOf(w);
+          if (isMockExamWeek(n) && !isMockExamUnlocked(n)) return;
           if (khoaTuan && !isWeekAllowedInStrictMode(n)) return;
           const nhan = t[w]?.[cat + '_NHAN'] || {};
           (Array.isArray(t[w]?.[cat]) ? t[w][cat] : []).forEach((p: any) => {
@@ -57,7 +58,7 @@ export default function TimNhanh() {
           });
         });
       };
-      them('DE_THI', 'LUYEN_DE', n => `Luyện đề, Đề số ${n}`, true);
+      them('DE_THI', 'LUYEN_DE', n => MOCK_EXAMS[n] ? `${MOCK_EXAMS[n].label} (4 câu · 180')` : isWeekAllowedInStrictMode(n) ? `Luyện đề, Đề số ${n}` : `Kho đề bổ trợ (Nhóm 1), Đề số ${n}`, false);
       them('NANG_CAO', 'DOI_TUYEN', n => `Nâng cao lớp 11, buổi ${n}`, false);
       them('CO_BAN', 'DAI_TRA', n => `Cơ bản lớp 10, buổi ${n}`, false);
       them('TL_TU_HOC', 'LUYEN_DE', n => `Tự học đội tuyển, tuần ${n}`, true);

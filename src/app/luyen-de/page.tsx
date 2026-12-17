@@ -3,7 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMode } from "@/components/ModeContext";
-import { isWeekAllowedInStrictMode } from "@/lib/sprintConfig";
+import {
+    isWeekAllowedInStrictMode,
+    NHOM1_EXTRA_WEEKS,
+    PROBLEM_TIER_NOTE,
+} from "@/lib/sprintConfig";
+import { soNgayCon, dinhDangNgay } from "@/lib/lichThi";
 import { DauDat } from "@/components/ConDau";
 import { docTienDo, layKetQua, trangThai, KetQua } from "@/lib/tienDo";
 import ReactMarkdown from "react-markdown";
@@ -15,6 +20,12 @@ interface ExamItem {
     week: string;
     weekNum: number;
     title: string;
+    subtitle?: string | null;
+    isMockExam?: boolean;
+    mockLabel?: string | null;
+    unlockDate?: string | null;
+    durationMin?: number;
+    lockedByDate?: boolean;
     docxFile: string | null;
     pdfFile: string | null;
     docxUrl: string | null;
@@ -28,6 +39,7 @@ export default function LuyenDePage() {
     const [exams, setExams] = useState<ExamItem[]>([]);
     const [selectedExam, setSelectedExam] = useState<ExamItem | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [moKhoBoTro, setMoKhoBoTro] = useState(false);
     // Tiến độ cá nhân (lưu trên máy khi chấm code)
     const [tienDo, setTienDo] = useState<Record<string, KetQua>>({});
     useEffect(() => { setTienDo(docTienDo()); }, []);
@@ -98,7 +110,8 @@ export default function LuyenDePage() {
                 signal: controller.signal,
                 body: JSON.stringify({
                     messages: newHistory,
-                    documentName: selectedExam.title + " (Tuần " + selectedExam.weekNum + ")"
+                    documentName: selectedExam.title + " (" + (selectedExam.mockLabel || ("Tuần " + selectedExam.weekNum)) + ")",
+                    examWeek: selectedExam.week
                 })
             });
             const data = await res.json().catch(() => ({}));
@@ -330,11 +343,16 @@ export default function LuyenDePage() {
                     Học sinh có thể đọc toàn bộ đề thi chính thức từng tuần, xem các bài toán, bấm nộp bài để chấm trực tiếp trên hệ thống hoặc tải file Word về máy.
                 </p>
 
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs md:text-sm font-semibold shadow-sm">
-                    <span>🎯</span>
-                    <span>Lộ trình nước rút: làm lần lượt các đề đang mở, <strong>ưu tiên đề mới nhất</strong>; mỗi đề làm như thi thật, <strong>chưa đạt 10/10 thì làm lại</strong> rồi mới sang đề tiếp.</span>
+                <div className="max-w-3xl mx-auto px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs md:text-sm font-medium shadow-sm space-y-1">
+                    <div>
+                        <span className="mr-1.5">🎯</span>
+                        <strong>Lộ trình nước rút:</strong> ưu tiên <strong>Giai đoạn 2</strong> trước rồi khóa chắc <strong>08 đề trọng tâm GĐ1</strong>; mỗi đề làm như thi thật.
+                    </div>
+                    <div className="text-[11px] md:text-xs text-amber-800/90">
+                        <strong>Phân luồng đội tuyển:</strong> <strong>Nhóm 1 (Mũi nhọn)</strong> đạt 10/10 mọi bài + mở <em>Kho đề bổ trợ</em> bên dưới · <strong>Nhóm 2 (Bảo toàn giải)</strong> khóa cứng 10/10 Dạng 1–2 &amp; Dạng 3 cốt lõi, bài có nhãn <span className="px-1.5 py-0.5 rounded bg-amber-200/70 font-bold text-amber-900">N2 ≥50%</span> đạt Subtask 1 là chuyển tiếp.
+                    </div>
                 </div>
-                <div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <a
                         href={encodeURI('/data/TUAN 9/TL_TU_HOC/hs-hsg-so-tay-tu-on-thi.pdf')}
                         target="_blank" rel="noopener noreferrer"
@@ -342,11 +360,18 @@ export default function LuyenDePage() {
                     >
                         📒 Sổ tay tự ôn thi – đọc trước khi luyện đề
                     </a>
-                    <p className="mt-2 text-xs text-slate-500">Mỗi đề có nút <strong>💡 Gợi ý 3 bậc</strong>; đạt 10/10 sẽ mở lời giải tối ưu.</p>
+                    <a
+                        href={encodeURI('/data/TUAN 19/TL_TU_HOC/hs-hsg-huong-dan-tu-hoc-tuan-19.pdf')}
+                        target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold shadow-sm transition-colors"
+                    >
+                        📅 Lịch tự học 16/12 – 14/01
+                    </a>
                 </div>
+                <p className="text-xs text-slate-500">Mỗi đề có nút <strong>💡 Gợi ý 3 bậc</strong> (mở sau 15 phút tự nghĩ); đạt 10/10 sẽ tự mở <strong>Lời giải tối ưu</strong>.</p>
             </div>
 
-            {/* Danh sách đề thi: chia 2 nhóm Giai đoạn 2 (mới) – Giai đoạn 1 */}
+            {/* Danh sách đề thi: Thi thử tổng duyệt (4 câu) – Giai đoạn 2 – Giai đoạn 1 – Kho đề bổ trợ Nhóm 1 */}
             {isLoading ? (
                 <div className="flex justify-center py-20">
                     <div className="w-12 h-12 border-4 border-muc-200 border-t-muc-600 rounded-full animate-spin shadow-lg"></div>
@@ -359,55 +384,108 @@ export default function LuyenDePage() {
                 // Hiệu ứng viền sáng cho đề giai đoạn 2
                 const glowCss = `@keyframes vienSang{0%,100%{box-shadow:0 0 0 2px rgba(251,191,36,.9),0 0 14px 2px rgba(251,191,36,.45)}50%{box-shadow:0 0 0 2px rgba(16,185,129,.9),0 0 26px 6px rgba(16,185,129,.45)}}.vien-sang{animation:vienSang 2.4s ease-in-out infinite}`;
                 const sorted = [...exams].sort((a, b) => a.weekNum - b.weekNum);
-                const gd2 = sorted.filter(e => e.weekNum >= 19);
-                const gd1 = sorted.filter(e => e.weekNum < 19);
+                const thiThu = sorted.filter(e => e.isMockExam);
+                const thuong = sorted.filter(e => !e.isMockExam);
+                const gd2 = thuong.filter(e => e.weekNum >= 19);
+                const gd1 = thuong.filter(e => e.weekNum < 19);
                 const gd1Mo = gd1.filter(e => isWeekAllowedInStrictMode(e.weekNum));
-                const gd1Khoa = gd1.filter(e => !isWeekAllowedInStrictMode(e.weekNum));
-                // Nhãn dạng đề rút gọn: "Dạng 1 – 2 – 3", "Dạng 3 chuyên sâu"
+                const boTro = gd1.filter(e => !isWeekAllowedInStrictMode(e.weekNum));
+                // Nhãn dạng đề rút gọn: "Dạng 1 – 2 – 3", "Dạng 3 chuyên sâu – ..."
                 const dang = (t: string) => (t.match(/Dạng[^()]*/)?.[0] || '').trim();
 
-                const theDe = (exam: ExamItem, idx: number, moi: boolean) => {
-                    const isLocked = !isWeekAllowedInStrictMode(exam.weekNum);
-                    // Mỗi giai đoạn một tông: GĐ2 (đề mới) lam, GĐ1 ngọc lục
-                    const gradient = moi ? "bg-gd2" : "bg-gd1";
-                    const tong = moi ? { chu: "text-gd2", nut: "bg-gd2 hover:bg-gd2-dam" } : { chu: "text-gd1", nut: "bg-gd1 hover:bg-gd1-dam" };
+                const theDe = (exam: ExamItem, idx: number, kieu: 'moi' | 'gd1' | 'botro' | 'thithu') => {
+                    const moi = kieu === 'moi';
+                    const isBoTro = kieu === 'botro';
+                    const isThiThu = kieu === 'thithu';
+                    const khuyenNhom1 = isBoTro && NHOM1_EXTRA_WEEKS.has(exam.weekNum);
+                    // Mỗi giai đoạn một tông: Thi thử đỏ son, GĐ2 lam, GĐ1 ngọc lục, Bổ trợ trung tính
+                    const gradient = isThiThu ? "bg-luyende" : moi ? "bg-gd2" : isBoTro ? "bg-slate-400" : "bg-gd1";
+                    const tong = isThiThu
+                        ? { chu: "text-luyende", nut: "bg-luyende hover:bg-luyende/90" }
+                        : moi
+                            ? { chu: "text-gd2", nut: "bg-gd2 hover:bg-gd2-dam" }
+                            : isBoTro
+                                ? { chu: "text-slate-600", nut: "bg-slate-700 hover:bg-slate-800" }
+                                : { chu: "text-gd1", nut: "bg-gd1 hover:bg-gd1-dam" };
                     const ttBai = exam.problems.map(p => trangThai(layKetQua(tienDo, 'DE_THI', exam.week, p)));
                     const daDat = ttBai.length > 0 && ttBai.every(x => x === 'dat');
+                    const conNgay = exam.unlockDate ? soNgayCon(exam.unlockDate) : 0;
+
                     return (
                         <div
                             key={exam.week}
-                            className={`bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg transition-shadow duration-300 border ${daDat ? 'border-son/30' : 'border-slate-200'} flex flex-col justify-between relative overflow-hidden group ${moi ? 'vien-sang' : ''}`}
+                            className={`bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg transition-shadow duration-300 border ${daDat ? 'border-son/30' : isThiThu ? 'border-luyende/30' : 'border-slate-200'} flex flex-col justify-between relative overflow-hidden group ${moi ? 'vien-sang' : ''}`}
                         >
                             <div className={`absolute top-0 left-0 right-0 h-1.5 ${gradient}`}></div>
                             {daDat && <div className="absolute right-4 top-[3.25rem]" title="Em đã đạt 10/10 tất cả các bài của đề này"><DauDat nho chu="10/10" /></div>}
                             <div>
-                                <div className="flex items-center justify-between gap-2 mb-3 pt-1">
+                                <div className="flex items-center justify-between gap-2 mb-2 pt-1">
                                     <h3 className="text-lg font-black text-slate-800">
-                                        Đề số {exam.weekNum}
+                                        {isThiThu ? (exam.mockLabel || `Thi thử`) : `Đề số ${exam.weekNum}`}
                                     </h3>
-                                    {moi ? (
-                                        <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">Mới</span>
+                                    {isThiThu ? (
+                                        <span className={`px-2 py-0.5 rounded-lg text-xs font-bold border ${exam.lockedByDate ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-rose-50 text-luyende border-rose-200'}`}>
+                                            {exam.lockedByDate ? `🔒 Mở ${dinhDangNgay(exam.unlockDate || '')}` : `4 câu · ${exam.durationMin || 180}'`}
+                                        </span>
+                                    ) : moi ? (
+                                        <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                            {exam.problems.length} câu · {exam.durationMin || 135}&apos;
+                                        </span>
+                                    ) : khuyenNhom1 ? (
+                                        <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                            Khuyên dùng · N1
+                                        </span>
+                                    ) : exam.weekNum === 16 ? (
+                                        <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            Mới mở · bisect
+                                        </span>
                                     ) : null}
                                 </div>
-                                {moi && dang(exam.title) && (
-                                    <p className={`text-xs font-bold ${tong.chu} mb-2 ${daDat ? 'pr-12' : ''}`}>{dang(exam.title)}</p>
+                                {isThiThu && exam.subtitle && (
+                                    <p className="text-xs font-semibold text-slate-600 mb-3 leading-relaxed">{exam.subtitle}</p>
                                 )}
-                                {exam.problems.length > 0 && (
+                                {moi && dang(exam.title) && (
+                                    <p className={`text-xs font-bold ${tong.chu} mb-2.5 ${daDat ? 'pr-12' : ''}`}>{dang(exam.title)}</p>
+                                )}
+                                {exam.lockedByDate ? (
+                                    <div className="mb-3 p-3 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 space-y-1">
+                                        <p className="font-bold text-slate-700">
+                                            ⏳ {conNgay > 0 ? `Còn ${conNgay} ngày nữa tự động mở khóa` : 'Chuẩn bị mở khóa'} ({dinhDangNgay(exam.unlockDate || '')})
+                                        </p>
+                                        <p className="text-[11px] text-slate-500 leading-relaxed">
+                                            Đề thi thử 4 câu / 180 phút (thang 20 điểm chuẩn Tỉnh). Thi trực tiếp trên PyScripter + Themis đúng ngày thi, sau đó mở trên web để chấm lại và vá lỗi.
+                                        </p>
+                                    </div>
+                                ) : exam.problems.length > 0 && (
                                     <div className="flex flex-wrap gap-1.5 mb-4">
                                         {exam.problems.map((prob, pIdx) => {
                                             const kq = layKetQua(tienDo, 'DE_THI', exam.week, prob);
                                             const tt = ttBai[pIdx];
+                                            const tier = PROBLEM_TIER_NOTE[prob];
                                             return (
-                                            <span key={prob} title={kq ? `Tốt nhất ${kq.d}/${kq.t} test` : 'Chưa nộp'} className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 text-slate-600 font-mono font-bold text-xs rounded-md border border-slate-200">
-                                                <span aria-hidden="true" className={`w-2 h-2 rounded-full ${tt === 'dat' ? 'bg-son' : tt === 'dang' ? 'border-2 border-son bg-white' : 'border border-slate-300 bg-white'}`} />
-                                                {pIdx + 1}. {prob}
-                                            </span>
+                                                <span
+                                                    key={prob}
+                                                    title={(kq ? `Tốt nhất ${kq.d}/${kq.t} test` : 'Chưa nộp') + (tier ? ` — ${tier.tip}` : '')}
+                                                    className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 text-slate-600 font-mono font-bold text-xs rounded-md border border-slate-200"
+                                                >
+                                                    <span aria-hidden="true" className={`w-2 h-2 rounded-full ${tt === 'dat' ? 'bg-son' : tt === 'dang' ? 'border-2 border-son bg-white' : 'border border-slate-300 bg-white'}`} />
+                                                    <span>{pIdx + 1}. {prob}</span>
+                                                    {tier && (
+                                                        <span className="font-sans text-[10px] font-bold px-1 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200/80">
+                                                            {tier.badge}
+                                                        </span>
+                                                    )}
+                                                </span>
                                             );
                                         })}
                                     </div>
                                 )}
                             </div>
-                            {isLocked ? null : (
+                            {exam.lockedByDate ? (
+                                <div className="pt-3 border-t border-slate-100 text-center text-[11px] font-semibold text-slate-400">
+                                    Bảo mật đề đến ngày thi {dinhDangNgay(exam.unlockDate || '')}
+                                </div>
+                            ) : (
                                 <div className="pt-3 border-t border-slate-100">
                                     <div className="grid grid-cols-2 gap-2">
                                         <button
@@ -447,31 +525,72 @@ export default function LuyenDePage() {
                 return (
                     <div className="space-y-10 pb-20">
                         <style>{glowCss}</style>
+
+                        {/* KHU VỰC 1: THI THỬ TỔNG DUYỆT 4 CÂU / 180 PHÚT */}
+                        {thiThu.length > 0 && (
+                            <section>
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+                                    <h2 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2.5">
+                                        <span aria-hidden="true" className="w-1.5 h-6 rounded-full bg-luyende" />
+                                        Thi thử tổng duyệt
+                                    </h2>
+                                    <span className="text-sm text-slate-500 font-medium">Đề 4 câu · 180 phút · Thang 20 điểm chuẩn đề Tỉnh Lâm Đồng</span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {thiThu.map((e, i) => theDe(e, i, 'thithu'))}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* KHU VỰC 2: GIAI ĐOẠN 2 (ĐỀ 19 - 24) */}
                         {gd2.length > 0 && (
                             <section>
                                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
                                     <h2 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2.5"><span aria-hidden="true" className="w-1.5 h-6 rounded-full bg-gd2" />Giai đoạn 2</h2>
-                                    <span className="text-sm text-slate-500 font-medium">Đề 3 câu theo khung đề Tỉnh – làm trước</span>
+                                    <span className="text-sm text-slate-500 font-medium">Đề 19, 20, 24: tổng hợp Dạng 1–2–3 (135&apos;) · Đề 21, 22, 23: chuyên sâu Dạng 3 – làm trước</span>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {gd2.map((e, i) => theDe(e, i, true))}
+                                    {gd2.map((e, i) => theDe(e, i, 'moi'))}
                                 </div>
                             </section>
                         )}
+
+                        {/* KHU VỰC 3: GIAI ĐOẠN 1 TRỌNG TÂM (8 ĐỀ) */}
                         <section>
                             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
                                 <h2 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2.5"><span aria-hidden="true" className="w-1.5 h-6 rounded-full bg-gd1" />Giai đoạn 1</h2>
-                                <span className="text-sm text-slate-500 font-medium">Đề 2 câu (Dạng 1 & 2) – {gd1Mo.length} đề trọng tâm nước rút</span>
+                                <span className="text-sm text-slate-500 font-medium">Đề 2 câu (Dạng 1 &amp; 2) – {gd1Mo.length} đề trọng tâm nước rút (đã mở Đề 16: bisect &amp; 2 con trỏ)</span>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                                {gd1Mo.map((e, i) => theDe(e, i, false))}
+                                {gd1Mo.map((e, i) => theDe(e, i, 'gd1'))}
                             </div>
-                            {gd1Khoa.length > 0 && (
-                                <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
-                                    <span className="font-bold text-slate-500">🔒 Tạm khóa ({gd1Khoa.length} đề ngoài lộ trình nước rút):</span>
-                                    {gd1Khoa.map(e => (
-                                        <span key={e.week} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-400 border border-slate-200 font-semibold">Đề {e.weekNum}</span>
-                                    ))}
+
+                            {/* KHU VỰC 4: KHO ĐỀ BỔ TRỢ NHÓM 1 (MỞ ĐƯỢC, THU GỌN MẶC ĐỊNH) */}
+                            {boTro.length > 0 && (
+                                <div className="mt-8 bg-white/80 rounded-3xl border border-slate-200 p-5">
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                        <div>
+                                            <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
+                                                <span>📚</span>
+                                                <span>Kho đề bổ trợ ({boTro.length} đề — dành cho Nhóm 1 luyện thêm &amp; rèn tốc độ)</span>
+                                            </h3>
+                                            <p className="text-xs text-slate-500 mt-0.5">
+                                                Khuyên làm trước cho Nhóm 1 sau khi xong trọng tâm: <strong>Đề 5</strong> (HOANHAO), <strong>Đề 7</strong> (XAUDOIXUNG), <strong>Đề 14</strong> (GHEPCAP). Nhóm 2 không bắt buộc.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setMoKhoBoTro(v => !v)}
+                                            className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition-colors shrink-0"
+                                        >
+                                            {moKhoBoTro ? 'Thu gọn kho bổ trợ ▲' : `Mở ${boTro.length} đề bổ trợ ▼`}
+                                        </button>
+                                    </div>
+                                    {moKhoBoTro && (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mt-5 pt-5 border-t border-slate-100">
+                                            {boTro.map((e, i) => theDe(e, i, 'botro'))}
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </section>

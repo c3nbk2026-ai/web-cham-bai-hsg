@@ -10,6 +10,15 @@ import 'katex/dist/katex.min.css';
 export default function TuHocPage() {
     const { mode } = useMode();
     const [docsTree, setDocsTree] = useState<any>({});
+    // Đội tuyển: tên các bài trong đề từng tuần (thay cho tên "Hướng dẫn tự học tuần n")
+    const [baiTheoTuan, setBaiTheoTuan] = useState<Record<string, string[]>>({});
+    useEffect(() => {
+        fetch('/api/exams', { cache: 'no-store' }).then(r => r.json()).then((ds: any[]) => {
+            const m: Record<string, string[]> = {};
+            (Array.isArray(ds) ? ds : []).forEach(e => { if (e?.week && Array.isArray(e.problems)) m[e.week] = e.problems; });
+            setBaiTheoTuan(m);
+        }).catch(() => {});
+    }, []);
     const [selectedDoc, setSelectedDoc] = useState<any>(null);
     // Nhóm tài liệu đang xem: LYTHUYET (hướng dẫn tự học) | GOIY (gợi ý tự giải đề) | SOTAY
     const [nhom, setNhom] = useState<string>('LYTHUYET');
@@ -195,7 +204,14 @@ export default function TuHocPage() {
             ten: `Giai đoạn ${i + 1}`, moTa: `Buổi ${tu}–${den} · ${MO_TA_GD[i]}`,
             ds: hienThi.filter((d: any) => { const n = weekNum(d.weekName); return n >= tu && n <= den; }),
         })).filter(g => g.ds.length > 0)
-        : [{ ten: null, moTa: '', ds: hienThi }];
+        : (mode === 'LUYEN_DE' && nhomHienTai !== 'SOTAY')
+            // Đội tuyển: chia như trang Luyện đề, Giai đoạn 2 (đề 19–24) lên trước
+            ? [{ ten: 'Giai đoạn 2', moTa: 'Tuần 19–24 · Đề 3 câu theo khung đề Tỉnh – làm trước', tu: 19, den: 99 },
+               { ten: 'Giai đoạn 1', moTa: 'Tuần 1–18 · Đề 2 câu (Dạng 1 & 2)', tu: 1, den: 18 }].map(g => ({
+                ten: g.ten, moTa: g.moTa,
+                ds: hienThi.filter((d: any) => { const n = weekNum(d.weekName); return n >= g.tu && n <= g.den; }),
+            })).filter(g => g.ds.length > 0)
+            : [{ ten: null, moTa: '', ds: hienThi }];
 
     const progressPercent = totalDocs === 0 ? 0 : Math.round((completedCount / totalDocs) * 100);
 
@@ -451,7 +467,9 @@ export default function TuHocPage() {
                                                 </span>
                                                 <span className="min-w-0">
                                                     {/* Tên chỉ là "Buổi n" thì hiện chủ đề buổi (ô số đã ghi số buổi) */}
-                                                    <span className="block font-bold text-slate-800 text-[15px] leading-snug line-clamp-2 group-hover:text-muc-700">{(/^\s*(buổi|tuần)\s*\d+\s*$/i.test(cleanName) && mode !== 'LUYEN_DE' && (mode === 'DOI_TUYEN' ? TEN_NANG_CAO : TEN_CO_BAN)[so]) || cleanName}</span>
+                                                    {mode === 'LUYEN_DE' && nhomHienTai !== 'SOTAY' && baiTheoTuan[doc.weekName]?.length
+                                                        ? <span className="block font-mono font-bold text-slate-800 text-sm leading-snug line-clamp-2 group-hover:text-muc-700">{baiTheoTuan[doc.weekName].join(', ')}</span>
+                                                        : <span className="block font-bold text-slate-800 text-[15px] leading-snug line-clamp-2 group-hover:text-muc-700">{(/^\s*(buổi|tuần)\s*\d+\s*$/i.test(cleanName) && mode !== 'LUYEN_DE' && (mode === 'DOI_TUYEN' ? TEN_NANG_CAO : TEN_CO_BAN)[so]) || cleanName}</span>}
                                                     {laDeKT && <span className="block text-xs font-medium line-clamp-2 text-son">{loai}</span>}
                                                 </span>
                                             </button>

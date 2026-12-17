@@ -7,7 +7,13 @@ const Editor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 import { useMode } from "@/components/ModeContext";
 import { fingerprintOutput } from "@/lib/gradingShared";
 import { PyRunner } from "@/lib/pyRunner";
-import { isWeekAllowedInStrictMode, weekNumberOf } from "@/lib/sprintConfig";
+import {
+  isWeekAllowedInStrictMode,
+  isMockExamWeek,
+  isMockExamUnlocked,
+  weekDisplayLabel,
+  weekNumberOf,
+} from "@/lib/sprintConfig";
 import { ghiTienDo } from "@/lib/tienDo";
 
 export default function Home() {
@@ -88,11 +94,16 @@ export default function Home() {
   // Chấm chuẩn HSG (giới hạn thời gian, TLE, điểm theo subtask) chỉ áp dụng cho Nâng Cao và Luyện Đề
   const strictMode = mode === 'DOI_TUYEN' || mode === 'LUYEN_DE';
 
-  // Bộ bài riêng (CO_BAN lớp 10, NANG_CAO lớp 11): chỉ hiện tuần có bài; NANG_CAO không bị khóa tuần nước rút
+  // Bộ bài riêng (CO_BAN lớp 10, NANG_CAO lớp 11): chỉ hiện tuần có bài;
+  // Riêng mục Đề thi (DE_THI): cho phép chấm cả Kho đề bổ trợ Nhóm 1, nhưng vẫn tôn trọng khóa ngày của Thi thử tổng duyệt.
   const boRieng = category === 'CO_BAN' || category === 'NANG_CAO';
-  const weekOk = (w: string) => w !== 'DE_KTGK'
-    && (!strictMode || boRieng || isWeekAllowedInStrictMode(w))
-    && (!boRieng || (structure[w]?.[category]?.length || 0) > 0);
+  const weekOk = (w: string) => {
+    if (w === 'DE_KTGK') return false;
+    if (isMockExamWeek(w) && !isMockExamUnlocked(w)) return false;
+    if (boRieng) return (structure[w]?.[category]?.length || 0) > 0;
+    if (category === 'DE_THI') return (structure[w]?.DE_THI?.length || 0) > 0;
+    return !strictMode || isWeekAllowedInStrictMode(w);
+  };
   const availableWeeks = Object.keys(structure)
     .filter(weekOk)
     .sort((a, b) => weekNumberOf(a) - weekNumberOf(b));
@@ -568,7 +579,7 @@ export default function Home() {
 
                 <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-bold text-slate-600 mb-1.5">Tuần</label>
+                  <label className="block text-sm font-bold text-slate-600 mb-1.5">Tuần / Đề</label>
                   <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={week} onChange={(e) => setWeek(e.target.value)}>
                     {(mode === 'DAI_TRA' || category === 'NANG_CAO')
                       ? (mode === 'DAI_TRA' ? [['Giai đoạn 1 – Nền tảng (buổi 1–8)', 1, 8], ['Giai đoạn 2 – Số học, thuật toán (buổi 9–16)', 9, 16], ['Giai đoạn 3 – Chuyên đề, luyện đề Dạng 1 (buổi 17–24)', 17, 24]] : [['Lớp 11 · GĐ1 – Làm bài như thi thật (buổi 1–8)', 1, 8], ['Lớp 11 · GĐ2 – Kỹ thuật Dạng 2 (buổi 9–16)', 9, 16], ['Lớp 11 · GĐ3 – Tiếp cận Dạng 3 (buổi 17–24)', 17, 24]]).map(([nhan, tu, den]: any) => (
@@ -578,9 +589,40 @@ export default function Home() {
                             ))}
                           </optgroup>
                         ))
-                      : availableWeeks.map((w) => (
-                          <option key={w} value={w}>{w}</option>
-                        ))}
+                      : category === 'DE_THI'
+                        ? (() => {
+                            const nhomThiThu = availableWeeks.filter(w => isMockExamWeek(w));
+                            const nhomGD2 = availableWeeks.filter(w => !isMockExamWeek(w) && weekNumberOf(w) >= 19);
+                            const nhomGD1 = availableWeeks.filter(w => !isMockExamWeek(w) && weekNumberOf(w) < 19 && isWeekAllowedInStrictMode(w));
+                            const nhomBoTro = availableWeeks.filter(w => !isMockExamWeek(w) && !isWeekAllowedInStrictMode(w));
+                            return (
+                              <>
+                                {nhomThiThu.length > 0 && (
+                                  <optgroup label="Thi thử tổng duyệt (4 câu · 180 phút)">
+                                    {nhomThiThu.map((w) => <option key={w} value={w}>{weekDisplayLabel(w)}</option>)}
+                                  </optgroup>
+                                )}
+                                {nhomGD2.length > 0 && (
+                                  <optgroup label="Giai đoạn 2 – Đề nước rút (Tuần 19–24)">
+                                    {nhomGD2.map((w) => <option key={w} value={w}>{w}</option>)}
+                                  </optgroup>
+                                )}
+                                {nhomGD1.length > 0 && (
+                                  <optgroup label="Giai đoạn 1 – 08 đề trọng tâm">
+                                    {nhomGD1.map((w) => <option key={w} value={w}>{w}</option>)}
+                                  </optgroup>
+                                )}
+                                {nhomBoTro.length > 0 && (
+                                  <optgroup label="Kho đề bổ trợ (Nhóm 1 luyện thêm)">
+                                    {nhomBoTro.map((w) => <option key={w} value={w}>{w} (Bổ trợ)</option>)}
+                                  </optgroup>
+                                )}
+                              </>
+                            );
+                          })()
+                        : availableWeeks.map((w) => (
+                            <option key={w} value={w}>{weekDisplayLabel(w)}</option>
+                          ))}
                   </select>
                 </div>
                 <div>
@@ -595,7 +637,7 @@ export default function Home() {
               </div>
               {strictMode && (
                 <p className="text-[11px] font-semibold text-muc-800 bg-muc-50 border border-muc-100 rounded-xl px-3 py-2">
-                  🎯 Lộ trình nước rút: đang mở 07 tuần trọng tâm (9, 11, 12, 13, 15, 17, 18) và 06 đề giai đoạn 2 (19 – 24).
+                  🎯 Lộ trình nước rút: 08 đề trọng tâm GĐ1 (9, 11–13, 15–18), 06 đề GĐ2 (19–24) + Kho đề bổ trợ Nhóm 1.
                 </p>
               )}
 
