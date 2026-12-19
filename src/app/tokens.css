@@ -1,0 +1,70 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 32px; --gap-columns: 24px; --section-gap-s: 48px; --section-gap: 64px; --section-gap-l: 96px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* NBK's VIP Brand Palette (OKLCH — Giấy ấm, Mực tím, Dấu son) */
+  --color-paper: oklch(98.2% 0.004 75);
+  --color-paper-2: oklch(99.5% 0.002 75);
+  --color-paper-3: oklch(95.4% 0.012 288);
+  --color-ink: oklch(23% 0.055 288);
+  --color-ink-2: oklch(39% 0.032 288);
+  --color-muted: oklch(50% 0.024 288);
+  --color-rule: oklch(88% 0.016 288);
+  --color-rule-2: oklch(78% 0.026 288);
+
+  --color-accent: oklch(43% 0.145 288);
+  --color-accent-hover: oklch(37% 0.145 288);
+  --color-accent-soft: oklch(94.5% 0.025 288);
+  --color-accent-ink: oklch(98.8% 0.004 75);
+  --color-focus: oklch(50% 0.14 288);
+
+  --color-error: oklch(49% 0.19 25);
+  --color-error-soft: oklch(95.5% 0.025 22);
+  --color-error-dark: oklch(40% 0.17 25);
+  --color-success: oklch(46% 0.115 162);
+  --color-success-soft: oklch(95% 0.025 162);
+  --color-warn: oklch(48% 0.12 72);
+  --color-warn-soft: oklch(96% 0.03 82);
+
+  /* Track & Phase semantic tokens */
+  --color-coban: oklch(47% 0.13 258);
+  --color-coban-soft: oklch(95% 0.02 258);
+  --color-nangcao: oklch(48% 0.12 72);
+  --color-nangcao-soft: oklch(95.5% 0.025 80);
+  --color-luyende: oklch(46% 0.115 162);
+  --color-luyende-soft: oklch(95% 0.025 162);
+  --color-gd3: oklch(47% 0.14 328);
+  --color-gd3-soft: oklch(95.5% 0.022 328);
+
+  /* Exam Room & Dark Panel tokens */
+  --color-exam-bg: oklch(18% 0.045 288);
+  --color-exam-surface: oklch(23% 0.05 288);
+  --color-exam-surface-2: oklch(28% 0.055 288);
+  --color-exam-rule: oklch(36% 0.05 288);
+  --color-exam-ink: oklch(96% 0.008 288);
+  --color-exam-muted: oklch(76% 0.025 288);
+  --color-exam-danger: oklch(72% 0.17 20);
+  --color-exam-key-bg: oklch(98% 0.004 288 / 0.12);
+  --color-exam-key-rule: oklch(98% 0.004 288 / 0.35);
+
+  /* Typography */
+  --font-display: "Be Vietnam Pro", var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Be Vietnam Pro", var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Patrick Hand", cursive;
+  --font-mono: "Consolas", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --display-weight: 800;
+  --tracking-display: -0.02em;
+
+  /* Shape & Elevation */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(23% 0.055 288 / 0.06);
+  --shadow-modal: 0 16px 40px oklch(18% 0.045 288 / 0.24);
+}

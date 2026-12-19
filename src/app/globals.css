@@ -1,40 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Patrick+Hand&display=swap');
+/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(98.2% 0.004 75) · accent: oklch(43% 0.145 288) · display: Be Vietnam Pro · body: Be Vietnam Pro
+ * nav: top bar (brand, track tabs, mode switch, quick search) · signature: Serverless Pyodide Judge & handwritten red-ink score stamp · states: default, hover, focus-visible, active, disabled, loading, empty, error
+ * axes: light/grotesk-sans/chromatic-purple · posture: quiet · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E5 S5 R5 V4 · weakest: V, 4 app screens share the same editorial notebook shell; differentiated each screen's primary workspace (split judge IDE, phase ledger, split reader+AI tutor, exam table, focused exam gate) */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800&family=Patrick+Hand&display=swap');
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html, body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: 'Be Vietnam Pro', var(--font-be-vietnam-pro), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Áp dụng font tiếng Việt Be Vietnam Pro cho văn bản, tiêu đề, nút bấm thông thường */
-h1, h2, h3, h4, h5, h6, p, span, a, button, label {
-  font-family: 'Be Vietnam Pro', var(--font-be-vietnam-pro), system-ui, -apple-system, sans-serif;
-}
-
-input:not(.font-mono), textarea:not(.font-mono), select {
-  font-family: 'Be Vietnam Pro', var(--font-be-vietnam-pro), system-ui, -apple-system, sans-serif;
-}
-
-/* KHÔI PHỤC VÀ BẢO VỆ FONT LẬP TRÌNH CHO MONACO EDITOR VÀ VÙNG CODE */
+/* Bảo vệ font lập trình cho Monaco Editor và vùng code */
 .monaco-editor,
 .monaco-editor *,
 .monaco-editor span,
@@ -43,46 +25,101 @@ input:not(.font-mono), textarea:not(.font-mono), select {
 .monaco-editor .view-lines,
 .monaco-editor .lines-content,
 code, pre, .font-mono, textarea.font-mono, kbd, samp {
-  font-family: 'Consolas', 'Courier New', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace !important;
+  font-family: var(--font-mono) !important;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+/* Phản hồi bấm cho toàn bộ phần tử tương tác (Reflex 26b) */
+button:not(:disabled):active,
+a:active {
+  transform: translateY(1px);
 }
 
 /* Khung chấm: điểm viết tay khoanh bút đỏ, ô test hiện lần lượt */
-.diem-tay, .diem-tay * { font-family: 'Patrick Hand', cursive !important; }
-.diem-tay { animation: diem-hien 0.4s ease-out backwards; }
-@keyframes diem-hien { from { opacity: 0; transform: rotate(-8deg) scale(0.8); } }
-.ve-vong { stroke-dasharray: 360; animation: ve-vong 0.7s ease-out backwards; }
-@keyframes ve-vong { from { stroke-dashoffset: 360; } }
-.o-test { animation: o-test 0.25s ease-out backwards; }
-@keyframes o-test { from { opacity: 0; transform: scale(0.6); } }
-@media (prefers-reduced-motion: reduce) {
-  .diem-tay, .ve-vong, .o-test { animation: none; }
+.diem-tay, .diem-tay * {
+  font-family: var(--font-outlier) !important;
+}
+.diem-tay {
+  animation: diem-hien var(--dur-long) var(--ease-out) backwards;
+}
+@keyframes diem-hien {
+  from { opacity: 0; transform: rotate(-6deg) scale(0.88); }
+}
+.ve-vong {
+  stroke-dasharray: 360;
+  animation: ve-vong 0.65s var(--ease-out) backwards;
+}
+@keyframes ve-vong {
+  from { stroke-dashoffset: 360; }
+}
+.o-test {
+  animation: o-test var(--dur-short) var(--ease-out) backwards;
+}
+@keyframes o-test {
+  from { opacity: 0; transform: scale(0.85); }
 }
 
-/* ===== NBK's VIP: chi tiết dùng chung ===== */
-body { background: #FAF9F7; }
 /* Phím tắt hiển thị trên nút */
-.phim { display: inline-block; min-width: 1.4em; padding: 0 .35em; border: 1px solid #D5CCEA; border-bottom-width: 2px; border-radius: 5px;
-  font: 600 10.5px/1.5 'Be Vietnam Pro', system-ui, sans-serif !important; color: #523E91; background: #fff; text-align: center; }
-.phim-toi { border-color: rgba(255,255,255,.35); color: #fff; background: rgba(255,255,255,.12); }
+.phim {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 var(--space-2xs);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font-family: var(--font-body) !important;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-accent);
+  background: var(--color-paper-2);
+  text-align: center;
+}
+.phim-toi {
+  border-color: var(--color-exam-key-rule);
+  color: var(--color-accent-ink);
+  background: var(--color-exam-key-bg);
+}
+
 /* Hộp tìm nhanh mở ra */
-.mo-hop { animation: mo-hop .16s ease-out; }
-@keyframes mo-hop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.mo-hop {
+  animation: mo-hop var(--dur-micro) var(--ease-out);
+}
+@keyframes mo-hop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.99); }
+}
+
 /* Dấu "Đạt" đóng lên thẻ buổi / đề */
-.dau-dat { animation: dong-dau .35s cubic-bezier(.2,1.6,.4,1) backwards; }
-@keyframes dong-dau { from { opacity: 0; transform: scale(1.6) rotate(10deg); } }
+.dau-dat {
+  animation: dong-dau var(--dur-short) var(--ease-out) backwards;
+}
+@keyframes dong-dau {
+  from { opacity: 0; transform: scale(1.25) rotate(8deg); }
+}
+
 /* Thanh thời gian chạy của từng test */
-.thanh-tg { transform-origin: left; animation: thanh-tg .5s ease-out backwards; }
-@keyframes thanh-tg { from { transform: scaleX(0); } }
+.thanh-tg {
+  transform-origin: left;
+  animation: thanh-tg var(--dur-long) var(--ease-out) backwards;
+}
+@keyframes thanh-tg {
+  from { transform: scaleX(0); }
+}
+
 /* Chế độ phòng thi: ẩn thanh điều hướng, nền tối */
-body.phong-thi .thanh-dieu-huong { display: none; }
-body.phong-thi { background: #15102A; }
-:focus-visible { outline: 2px solid #6C57AA; outline-offset: 2px; }
+body.phong-thi .thanh-dieu-huong {
+  display: none;
+}
+body.phong-thi {
+  background: var(--color-exam-bg);
+  color: var(--color-exam-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mo-hop, .dau-dat, .thanh-tg { animation: none; }
+  .diem-tay, .ve-vong, .o-test, .mo-hop, .dau-dat, .thanh-tg {
+    animation: none;
+  }
+  button:not(:disabled):active,
+  a:active {
+    transform: none;
+  }
 }

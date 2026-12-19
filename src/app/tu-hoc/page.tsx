@@ -6,6 +6,16 @@ import ReactMarkdown from "react-markdown";
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
+import {
+  IconArrowLeft,
+  IconBolt,
+  IconBook,
+  IconCheck,
+  IconClose,
+  IconDocument,
+  IconSpark,
+  IconSpinner,
+} from "@/components/Icons";
 
 export default function TuHocPage() {
     const { mode } = useMode();
@@ -215,153 +225,187 @@ export default function TuHocPage() {
 
     const progressPercent = totalDocs === 0 ? 0 : Math.round((completedCount / totalDocs) * 100);
 
-    // Bìa tài liệu: mỗi giai đoạn một tông (GĐ1 ngọc lục, GĐ2 lam, GĐ3 tím mận); Sổ tay dùng mực tím
-    const BIA_GD = ["from-gd1 to-gd1-dam", "from-gd2 to-gd2-dam", "from-gd3 to-gd3-dam"];
+    // Bìa tài liệu: mỗi giai đoạn một tông màu rắn sắc nét
+    const BIA_GD = ["bg-gd1", "bg-gd2", "bg-gd3"];
     const VACH_GD = ["bg-gd1", "bg-gd2", "bg-gd3"];
     const giaiDoanCua = (n: number) => mode === 'LUYEN_DE' ? (n >= 19 ? 1 : 0) : (n <= 8 ? 0 : n <= 16 ? 1 : 2);
 
     // RENDER DOCUMENT VIEWER + CHAT
     if (selectedDoc) {
         return (
-            <div className="w-full max-w-[1800px] mx-auto p-4 h-[calc(100vh-64px)] flex flex-col md:flex-row gap-4">
+            <div className="w-full max-w-[1440px] mx-auto p-4 h-[calc(100vh-64px)] flex flex-col md:flex-row gap-4">
                 {/* Left: Document Viewer */}
-                <div className={`flex-1 bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col transition-all duration-300 ${isChatOpen ? 'md:w-2/3' : 'w-full'}`}>
-                    <div className="bg-slate-50 border-b border-slate-200 p-3 flex justify-between items-center shrink-0">
-                        <div className="flex items-center gap-3">
-                            <button onClick={() => { setSelectedDoc(null); setIsChatOpen(false); setChatMessages([]); }} className="p-2 hover:bg-slate-200 rounded-xl transition text-slate-600">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <div className={`flex-1 bg-paper-2 rounded-card shadow-card border border-rule overflow-hidden flex flex-col ${isChatOpen ? 'md:w-2/3' : 'w-full'}`}>
+                    <div className="bg-paper border-b border-rule px-4 py-2.5 flex justify-between items-center gap-3 shrink-0">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <button
+                                onClick={() => { setSelectedDoc(null); setIsChatOpen(false); setChatMessages([]); }}
+                                aria-label="Quay lại thư viện"
+                                className="p-2 hover:bg-paper-3 rounded-control transition-colors text-ink-2 hover:text-ink shrink-0"
+                            >
+                                <IconArrowLeft className="w-5 h-5" />
                             </button>
-                            <h3 className="font-bold text-slate-800 text-sm truncate max-w-[200px] sm:max-w-md">
+                            <h3 className="font-bold text-ink text-sm truncate">
                                 {selectedDoc.displayName || selectedDoc.name.replace(/^hs-hsg[-_ ]?/i, '').replace(/^hs-hs[-_ ]?/i, '').replace('.pdf', '').replace(/[-_]/g, ' ')}
                             </h3>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <button onClick={() => toggleComplete(selectedDoc.url)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm ${completedDocs.includes(selectedDoc.url) ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                onClick={() => toggleComplete(selectedDoc.url)}
+                                className={`h-9 flex items-center gap-1.5 px-3 rounded-control text-xs font-bold transition-colors border whitespace-nowrap ${
+                                    completedDocs.includes(selectedDoc.url)
+                                        ? 'bg-ok-soft text-ok border-ok/30'
+                                        : 'bg-paper-2 text-ink-2 border-rule hover:border-rule-2 hover:text-ink'
+                                }`}
+                            >
+                                <IconCheck className="w-4 h-4" />
                                 <span className="hidden sm:inline">{completedDocs.includes(selectedDoc.url) ? 'Đã hoàn thành' : 'Đánh dấu xong'}</span>
                             </button>
-                            <button onClick={() => setIsChatOpen(!isChatOpen)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm ${isChatOpen ? 'bg-indigo-600 text-white shadow-indigo-200 hover:bg-indigo-700' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}`}>
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                            <button
+                                onClick={() => setIsChatOpen(!isChatOpen)}
+                                className={`h-9 flex items-center gap-1.5 px-3 rounded-control text-xs font-bold transition-colors whitespace-nowrap ${
+                                    isChatOpen
+                                        ? 'bg-accent text-accent-ink hover:bg-accent-hover'
+                                        : 'bg-accent-soft text-accent hover:bg-rule'
+                                }`}
+                            >
+                                <IconSpark className="w-4 h-4" />
                                 <span className="hidden sm:inline">Trợ giảng AI</span>
                             </button>
                         </div>
                     </div>
-                    <div className="flex-1 w-full h-full relative bg-slate-100">
+                    <div className="flex-1 w-full h-full relative bg-paper-3">
                         <iframe src={`${selectedDoc.url}#toolbar=1&navpanes=0&scrollbar=1`} className="absolute inset-0 w-full h-full border-0" title="PDF Viewer" />
                     </div>
                 </div>
 
                 {/* Right: AI Chat */}
                 {isChatOpen && (
-                    <div className="w-full md:w-1/3 bg-[#211A3D] rounded-3xl shadow-2xl border border-[#3A2F63] overflow-hidden flex flex-col h-[50vh] md:h-[calc(100vh-100px)] animate-in slide-in-from-right-8 duration-300 relative z-20 font-sans">
-                        <div className="bg-[#1A1332] p-4 text-white shrink-0 shadow-md relative z-10 border-b border-[#3A2F63]">
+                    <aside className="w-full md:w-1/3 bg-exam-surface rounded-card border border-exam-rule overflow-hidden flex flex-col h-[50vh] md:h-[calc(100vh-96px)] relative z-20 font-sans">
+                        <div className="bg-exam-bg px-4 py-3.5 text-exam-ink shrink-0 border-b border-exam-rule">
                             <div className="flex justify-between items-center">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 bg-[#6C57AA] rounded-lg flex items-center justify-center shadow-inner">
-                                        <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                <div className="flex items-center gap-2.5">
+                                    <div className="w-8 h-8 bg-accent text-accent-ink rounded-control flex items-center justify-center">
+                                        <IconBolt className="w-4 h-4" />
                                     </div>
-                                    <h3 className="font-bold text-[#6C57AA]">Trợ giảng AI</h3>
+                                    <div>
+                                        <h3 className="font-bold text-sm text-exam-ink leading-tight">Trợ giảng AI</h3>
+                                        <p className="text-xs text-exam-muted">Hỏi bất cứ điều gì về tài liệu này</p>
+                                    </div>
                                 </div>
-                                <button onClick={() => setIsChatOpen(false)} className="text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 p-1.5 rounded-lg transition-colors">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <button
+                                    onClick={() => setIsChatOpen(false)}
+                                    aria-label="Đóng trợ giảng AI"
+                                    className="text-exam-muted hover:text-exam-ink bg-exam-surface hover:bg-exam-surface2 p-1.5 rounded-control transition-colors"
+                                >
+                                    <IconClose className="w-4 h-4" />
                                 </button>
                             </div>
-                            <p className="text-xs text-slate-400 mt-2 font-medium">Hỏi bất cứ điều gì về tài liệu này</p>
                         </div>
 
-                        <div className="flex-1 overflow-y-auto p-4 space-y-6 bg-[#211A3D] scrollbar-thin scrollbar-thumb-[#3A2F63] scrollbar-track-transparent">
+                        <div className="flex-1 overflow-y-auto p-4 space-y-5 bg-exam-surface">
                             {chatMessages.length === 0 && (
-                                <div className="text-center text-slate-400 mt-10 space-y-3">
-                                    <div className="w-16 h-16 bg-[#1A1332] rounded-full flex items-center justify-center mx-auto mb-4 text-[#6C57AA] shadow-inner border border-[#3A2F63]">
-                                        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                                <div className="text-center text-exam-muted mt-10 space-y-3 px-4">
+                                    <div className="w-12 h-12 bg-exam-bg rounded-control flex items-center justify-center mx-auto text-exam-ink border border-exam-rule">
+                                        <IconSpark className="w-6 h-6" />
                                     </div>
-                                    <p className="font-medium text-sm text-slate-400">Chào em! Cô có thể giúp gì cho em trong bài học này?</p>
+                                    <p className="font-medium text-sm text-exam-muted">Chào em! Cô có thể giúp gì cho em trong bài học này?</p>
                                 </div>
                             )}
                             {chatMessages.map((msg, i) => (
-                                <div key={i} className={`flex gap-3 w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                <div key={i} className={`flex gap-2.5 w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                                     {msg.role === 'model' && (
-                                        <div className="w-8 h-8 rounded-lg bg-[#6C57AA] text-white font-black flex items-center justify-center shrink-0 mt-1 shadow-sm text-xs tracking-tighter">
+                                        <div className="w-7 h-7 rounded-control bg-accent text-accent-ink font-extrabold flex items-center justify-center shrink-0 mt-0.5 text-xs">
                                             AI
                                         </div>
                                     )}
-                                    <div className={`max-w-[85%] ${msg.role === 'user' ? 'rounded-2xl px-4 py-2.5 text-sm shadow-md bg-[#6C57AA] text-white rounded-tr-sm' : 'text-slate-200 text-sm w-full pt-1'}`}>
+                                    <div className={`max-w-[85%] ${msg.role === 'user' ? 'rounded-control px-3.5 py-2.5 text-sm bg-accent text-accent-ink' : 'text-exam-ink text-sm w-full pt-0.5'}`}>
                                         {msg.role === 'model' ? (
-                                            <div className="prose prose-sm prose-invert text-slate-200 max-w-none prose-p:leading-relaxed prose-p:text-slate-200 prose-li:text-slate-200 prose-p:mb-3 prose-pre:bg-[#1A1332] prose-pre:text-slate-200 prose-pre:border prose-pre:border-[#3A2F63] prose-pre:shadow-inner prose-code:text-[#6C57AA] prose-code:bg-[#1A1332] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-strong:text-[#fbbf24] prose-strong:font-bold prose-a:text-[#6C57AA] marker:text-[#6C57AA]">
+                                            <div className="prose prose-sm prose-invert text-exam-ink max-w-none prose-p:leading-relaxed prose-p:mb-3 prose-pre:bg-exam-bg prose-pre:border prose-pre:border-exam-rule prose-code:bg-exam-bg prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded">
                                                 <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{msg.text}</ReactMarkdown>
                                             </div>
                                         ) : (
                                             <div>
-                                                  {msg.attachment && (
-                                                      <div className="mb-2">
-                                                          {msg.attachment.mimeType.startsWith('image/') ? (
-                                                              <img src={`data:${msg.attachment.mimeType};base64,${msg.attachment.data}`} className="max-w-[200px] rounded-lg border border-white/20 shadow-sm" alt="attachment" />
-                                                          ) : (
-                                                              <div className="bg-white/20 text-white p-2 rounded-lg text-xs font-bold inline-flex items-center gap-2 border border-white/30 shadow-sm">
-                                                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                                                  {msg.attachment.name}
-                                                              </div>
-                                                          )}
-                                                      </div>
-                                                  )}
-                                                  <p className="whitespace-pre-wrap font-medium leading-relaxed">{msg.text}</p>
-                                              </div>
+                                                {msg.attachment && (
+                                                    <div className="mb-2">
+                                                        {msg.attachment.mimeType.startsWith('image/') ? (
+                                                            <img src={`data:${msg.attachment.mimeType};base64,${msg.attachment.data}`} className="max-w-[200px] rounded-control border border-exam-rule" alt="Tệp đính kèm" />
+                                                        ) : (
+                                                            <div className="bg-exam-surface2 text-exam-ink px-2.5 py-1.5 rounded-control text-xs font-bold inline-flex items-center gap-2 border border-exam-rule">
+                                                                <IconDocument className="w-4 h-4" />
+                                                                <span>{msg.attachment.name}</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+                                                <p className="whitespace-pre-wrap font-medium leading-relaxed">{msg.text}</p>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
                             ))}
                             {isChatLoading && (
-                                <div className="flex justify-start gap-3 w-full">
-                                    <div className="w-8 h-8 rounded-lg bg-[#6C57AA] text-white font-black flex items-center justify-center shrink-0 mt-1 shadow-sm text-xs tracking-tighter">AI</div>
-                                    <div className="px-1 py-3">
-                                        <div className="flex gap-1.5">
-                                            <div className="w-2 h-2 bg-[#6C57AA] rounded-full animate-bounce"></div>
-                                            <div className="w-2 h-2 bg-[#6C57AA] rounded-full animate-bounce [animation-delay:-.3s]"></div>
-                                            <div className="w-2 h-2 bg-[#6C57AA] rounded-full animate-bounce [animation-delay:-.5s]"></div>
-                                        </div>
+                                <div className="flex justify-start gap-2.5 w-full items-center">
+                                    <div className="w-7 h-7 rounded-control bg-accent text-accent-ink font-extrabold flex items-center justify-center shrink-0 text-xs">AI</div>
+                                    <div className="flex items-center gap-2 text-xs text-exam-muted">
+                                        <IconSpinner className="w-4 h-4 animate-spin motion-reduce:animate-none" />
+                                        <span>Đang soạn câu trả lời…</span>
                                     </div>
                                 </div>
                             )}
                             <div ref={chatEndRef} />
                         </div>
 
-                        <form onSubmit={handleSendMessage} className="p-3 bg-[#1A1332] border-t border-[#3A2F63] shrink-0 shadow-lg relative z-10">
+                        <form onSubmit={handleSendMessage} className="p-3 bg-exam-bg border-t border-exam-rule shrink-0">
                             <div className="flex flex-col gap-2">
-                                  {attachedFile && (
-                                      <div className="relative inline-block self-start ml-12">
-                                          {attachedFile.mimeType.startsWith('image/') ? (
-                                              <img src={`data:${attachedFile.mimeType};base64,${attachedFile.data}`} className="h-16 max-w-[100px] object-cover rounded-lg border border-[#3A2F63] shadow-sm" alt="Preview" />
-                                          ) : (
-                                              <div className="h-10 px-3 bg-[#211A3D] text-slate-200 rounded-lg flex items-center justify-center border border-[#3A2F63] text-xs font-bold shadow-sm gap-2">
-                                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                                  {attachedFile.name}
-                                              </div>
-                                          )}
-                                          <button type="button" onClick={() => setAttachedFile(null)} className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow-md hover:bg-rose-600 z-10">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                          </button>
-                                      </div>
-                                  )}
-                                  <div className="relative flex items-center gap-2">
-                                      <label className="cursor-pointer p-2 text-slate-400 hover:text-[#6C57AA] transition-colors bg-[#211A3D] border border-[#3A2F63] rounded-xl shadow-sm shrink-0">
-                                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                          <input type="file" accept="image/*,.docx,.txt" className="hidden" onChange={handleFileAttach} />
-                                      </label>
-                                      <input 
-                                          type="text" 
-                                          value={chatInput} 
-                                          onChange={e => setChatInput(e.target.value)} 
-                                          onPaste={handlePaste}
-                                          placeholder="Nhập tin nhắn hoặc dán ảnh..." 
-                                          className="w-full pl-4 pr-12 py-3 bg-[#211A3D] border border-[#3A2F63] rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-[#6C57AA] focus:border-[#6C57AA] transition-all shadow-inner text-slate-200 font-medium placeholder:text-slate-500"
-                                      />
-                                      <button type="submit" disabled={(!chatInput.trim() && !attachedFile) || isChatLoading} className="absolute right-2 p-2 bg-[#6C57AA] text-white rounded-lg hover:bg-muc-600 disabled:opacity-50 disabled:hover:bg-[#6C57AA] transition-colors shadow-sm">
-                                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
-                                      </button>
-                                  </div>
-                              </div>
+                                {attachedFile && (
+                                    <div className="relative inline-block self-start">
+                                        {attachedFile.mimeType.startsWith('image/') ? (
+                                            <img src={`data:${attachedFile.mimeType};base64,${attachedFile.data}`} className="h-14 max-w-[100px] object-cover rounded-control border border-exam-rule" alt="Xem trước tệp" />
+                                        ) : (
+                                            <div className="h-9 px-3 bg-exam-surface text-exam-ink rounded-control flex items-center border border-exam-rule text-xs font-bold gap-2">
+                                                <IconDocument className="w-4 h-4" />
+                                                <span>{attachedFile.name}</span>
+                                            </div>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => setAttachedFile(null)}
+                                            aria-label="Xóa tệp đính kèm"
+                                            className="absolute -top-2 -right-2 bg-danger text-accent-ink rounded-full w-5 h-5 flex items-center justify-center hover:bg-danger-dark transition-colors"
+                                        >
+                                            <IconClose className="w-3 h-3" />
+                                        </button>
+                                    </div>
+                                )}
+                                <div className="relative flex items-center gap-2">
+                                    <label
+                                        title="Đính kèm ảnh hoặc tài liệu"
+                                        className="cursor-pointer h-10 w-10 flex items-center justify-center text-exam-muted hover:text-exam-ink transition-colors bg-exam-surface border border-exam-rule rounded-control shrink-0"
+                                    >
+                                        <IconDocument className="w-4 h-4" />
+                                        <input type="file" accept="image/*,.docx,.txt" className="hidden" onChange={handleFileAttach} />
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={chatInput}
+                                        onChange={e => setChatInput(e.target.value)}
+                                        onPaste={handlePaste}
+                                        placeholder="Nhập câu hỏi hoặc dán ảnh…"
+                                        className="w-full h-10 pl-3.5 pr-11 bg-exam-surface border border-exam-rule rounded-control text-sm text-exam-ink font-medium placeholder:text-exam-muted transition-colors"
+                                    />
+                                    <button
+                                        type="submit"
+                                        disabled={(!chatInput.trim() && !attachedFile) || isChatLoading}
+                                        aria-label="Gửi tin nhắn"
+                                        className="absolute right-1.5 h-7 px-2.5 bg-accent text-accent-ink rounded-[6px] hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-xs font-bold"
+                                    >
+                                        Gửi
+                                    </button>
+                                </div>
+                            </div>
                         </form>
-                    </div>
+                    </aside>
                 )}
             </div>
         );
@@ -369,135 +413,147 @@ export default function TuHocPage() {
 
     // RENDER MAIN DASHBOARD
     return (
-        <div className="w-full max-w-[1800px] mx-auto p-4 md:p-8 min-h-[calc(100vh-64px)] relative z-10">
-            {/* Header & Progress */}
-            <div className="mb-10 text-center space-y-6">
-                <div className="inline-flex items-center justify-center p-1.5 bg-white/60 backdrop-blur-md rounded-full shadow-sm border border-white">
-                    <span className="px-4 py-1.5 bg-white rounded-full text-indigo-600 font-bold text-sm shadow-sm">
-                        {mode === 'DAI_TRA' ? 'Cơ bản · Lớp 10' : mode === 'DOI_TUYEN' ? 'Nâng cao · Lớp 11' : 'Luyện đề · Đội tuyển HSG'}
-                    </span>
-                    <span className="px-4 py-1.5 text-slate-500 font-medium text-sm">
-                        Hành trình học tập
-                    </span>
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[calc(100vh-64px)]">
+            {/* Đầu trang căn trái + khối tiến độ gọn bên phải */}
+            <header className="mb-8 pb-6 border-b border-rule flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                    <p className="text-sm font-bold text-accent">
+                        {mode === 'DAI_TRA' ? 'Cơ bản, Lớp 10: Hành trình tự học' : mode === 'DOI_TUYEN' ? 'Nâng cao, Lớp 11: Hành trình tự học' : 'Luyện đề, Đội tuyển HSG: Thư viện tài liệu'}
+                    </p>
+                    <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight max-w-none">
+                        Thư viện bài giảng
+                    </h1>
                 </div>
 
-                <h1 className="text-4xl md:text-5xl font-black text-muc-900 tracking-tight leading-tight py-2">
-                    Thư Viện Bài Giảng
-                </h1>
-                
-                <div className="max-w-xl mx-auto bg-white/80 backdrop-blur-md rounded-3xl p-6 shadow-lg border border-white/50 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
-                    <div className="flex justify-between items-end mb-3 relative z-10">
-                        <div className="text-left">
-                            <p className="text-sm font-bold text-slate-500 mb-1">Tiến độ hoàn thành</p>
-                            <div className="flex items-baseline gap-1">
-                                <p className="text-3xl font-black text-slate-700 tabular-nums">{progressPercent}<span className="text-xl">%</span></p>
-                            </div>
-                        </div>
-                        <div className="bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100">
-                            <p className="text-sm font-bold text-indigo-600">{completedCount} / {totalDocs} bài</p>
-                        </div>
+                <div className="w-full lg:w-80 bg-paper-2 rounded-card p-4 border border-rule shadow-card shrink-0">
+                    <div className="flex items-baseline justify-between gap-2 mb-2">
+                        <span className="text-xs font-bold text-ink-2">Tiến độ hoàn thành</span>
+                        <span className="text-xs font-bold text-accent tabular-nums">
+                            {progressPercent}% ({completedCount}/{totalDocs} bài)
+                        </span>
                     </div>
-                    <div className="w-full h-4 bg-slate-100 rounded-full overflow-hidden shadow-inner relative z-10 border border-slate-200/50">
-                        <div className="h-full bg-muc-600 rounded-full transition-all duration-1000 ease-out relative" style={{ width: `${progressPercent}%` }}>
-                            <div className="absolute inset-0 bg-white/20 w-full h-full animate-[shimmer_2s_infinite]"></div>
-                        </div>
+                    <div className="w-full h-2.5 bg-paper-3 rounded-full overflow-hidden">
+                        <div className="h-full bg-accent rounded-full transition-transform duration-300 origin-left" style={{ transform: `scaleX(${progressPercent / 100})` }} />
                     </div>
                 </div>
-            </div>
+            </header>
 
             {isLoading ? (
-                <div className="flex justify-center py-20">
-                    <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin shadow-lg"></div>
+                <div className="flex items-center justify-center gap-2.5 py-20 text-sm font-medium text-ink-muted">
+                    <IconSpinner className="w-5 h-5 text-accent animate-spin motion-reduce:animate-none" />
+                    <span>Đang tải thư viện bài giảng…</span>
                 </div>
             ) : totalDocs === 0 ? (
-                <div className="p-12 text-center border-2 border-dashed border-slate-300 bg-white/50 backdrop-blur-sm rounded-3xl shadow-sm">
-                    <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300">
-                        <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                    </div>
-                    <p className="text-slate-500 font-bold text-lg">Chưa có tài liệu nào cho chế độ này!</p>
+                <div className="p-12 text-center border border-dashed border-rule-2 bg-paper-2 rounded-card">
+                    <IconBook className="w-10 h-10 text-rule-2 mx-auto mb-3" />
+                    <p className="text-ink-2 font-bold text-base">Chưa có tài liệu nào cho chế độ này.</p>
                 </div>
             ) : (
                 <div>
-                {nhomCoTaiLieu.length > 1 && (
-                    <div className="flex flex-wrap justify-center gap-2 mb-8">
-                        {nhomCoTaiLieu.map(g => (
-                            <button
-                                key={g.key}
-                                onClick={() => setNhom(g.key)}
-                                className={`px-4 py-2 rounded-full text-sm font-bold border transition-all ${nhomHienTai === g.key ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'}`}
-                            >
-                                {g.ten} <span className={nhomHienTai === g.key ? 'text-indigo-200' : 'text-slate-400'}>({docTheoNhom[g.key].length})</span>
-                            </button>
-                        ))}
-                    </div>
-                )}
-                {moTaNhom && <p className="text-center text-sm font-medium text-slate-500 -mt-3 mb-8">{moTaNhom}</p>}
-                <div className="space-y-10 pb-20">
-                {phanGD.map(sec => (
-                <section key={sec.ten || 'tat-ca'}>
-                    {sec.ten && (
-                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
-                            <h2 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2.5"><span aria-hidden="true" className={`w-1.5 h-6 rounded-full ${VACH_GD[Number(sec.ten.replace(/\D/g, '')) - 1] || 'bg-muc-600'}`} />{sec.ten}</h2>
-                            <span className="text-sm text-slate-500 font-medium">{sec.moTa}</span>
+                    {nhomCoTaiLieu.length > 1 && (
+                        <div role="tablist" aria-label="Phân loại tài liệu" className="flex flex-wrap gap-2 mb-6">
+                            {nhomCoTaiLieu.map(g => (
+                                <button
+                                    key={g.key}
+                                    role="tab"
+                                    aria-selected={nhomHienTai === g.key}
+                                    onClick={() => setNhom(g.key)}
+                                    className={`h-9 px-4 rounded-control text-sm font-bold border transition-colors whitespace-nowrap ${
+                                        nhomHienTai === g.key
+                                            ? 'bg-accent text-accent-ink border-accent'
+                                            : 'bg-paper-2 text-ink-2 border-rule hover:border-rule-2 hover:text-ink'
+                                    }`}
+                                >
+                                    {g.ten}{" "}
+                                    <span className={nhomHienTai === g.key ? 'opacity-80 tabular-nums' : 'text-ink-muted tabular-nums'}>
+                                        ({docTheoNhom[g.key].length})
+                                    </span>
+                                </button>
+                            ))}
                         </div>
                     )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                    {sec.ds.map((doc: any, idx: number) => {
-                        const gradient = nhomHienTai === 'SOTAY' ? "from-muc-600 to-muc-900" : BIA_GD[giaiDoanCua(weekNum(doc.weekName))];
-                        const cleanName = doc.displayName || doc.name.replace(/^hs-hsg[-_ ]?/i, '').replace(/^hs-hs[-_ ]?/i, '').replace('.pdf', '').replace(/[-_]/g, ' ');
-                        const isCompleted = completedDocs.includes(doc.url);
+                    {moTaNhom && <p className="text-sm font-medium text-ink-muted -mt-2 mb-6">{moTaNhom}</p>}
+                    <div className="space-y-10 pb-12">
+                        {phanGD.map(sec => (
+                            <section key={sec.ten || 'tat-ca'}>
+                                {sec.ten && (
+                                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+                                        <h2 className="text-lg sm:text-xl font-extrabold text-ink flex items-center gap-2.5 max-w-none">
+                                            <span aria-hidden="true" className={`w-1.5 h-5 rounded-full ${VACH_GD[Number(sec.ten.replace(/\D/g, '')) - 1] || 'bg-accent'}`} />
+                                            {sec.ten}
+                                        </h2>
+                                        <span className="text-sm text-ink-muted font-medium">{sec.moTa}</span>
+                                    </div>
+                                )}
+                                {/* Lưới 3 cột giúp 9 bài xếp tròn 3x3 không bị thẻ cô đơn (F20) và tên tiếng Việt thoáng hơn */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                                    {sec.ds.map((doc: any, idx: number) => {
+                                        const bia = nhomHienTai === 'SOTAY' ? 'bg-accent' : BIA_GD[giaiDoanCua(weekNum(doc.weekName))];
+                                        const cleanName = doc.displayName || doc.name.replace(/^hs-hsg[-_ ]?/i, '').replace(/^hs-hs[-_ ]?/i, '').replace('.pdf', '').replace(/[-_]/g, ' ');
+                                        const isCompleted = completedDocs.includes(doc.url);
+                                        const so = weekNum(doc.weekName);
+                                        const ten = String(doc.name || '').toLowerCase();
+                                        const laDeKT = /de-kiem-tra/.test(ten) && !/goi-y/.test(ten);
+                                        const loai = /so-tay/.test(ten)
+                                            ? 'Đọc trước khi bắt đầu'
+                                            : /goi-y/.test(ten)
+                                            ? 'Gợi ý 3 bậc'
+                                            : laDeKT
+                                            ? 'Đề kiểm tra: làm như thi thật, chấm xong mới mở gợi ý'
+                                            : mode === 'LUYEN_DE'
+                                            ? `Tuần ${so}`
+                                            : 'Tài liệu học';
 
-                        return (
-                                        // Thẻ gọn: ô số buổi (màu giai đoạn) + tên + loại tài liệu; bấm cả thẻ để mở
-                                        (() => {
-                                            const so = weekNum(doc.weekName);
-                                            const ten = String(doc.name || '').toLowerCase();
-                                            const laDeKT = /de-kiem-tra/.test(ten) && !/goi-y/.test(ten);
-                                            const loai = /so-tay/.test(ten) ? 'Đọc trước khi bắt đầu'
-                                                : /goi-y/.test(ten) ? 'Gợi ý 3 bậc'
-                                                : laDeKT ? 'Đề kiểm tra: làm như thi thật, chấm xong mới mở gợi ý'
-                                                : (mode === 'LUYEN_DE' ? `Tuần ${so}` : 'Tài liệu học');
-                                            return (
-                                        <div key={idx} className={`group relative bg-white rounded-2xl border transition-shadow hover:shadow-md flex items-center gap-3 p-3 min-h-[4.5rem] ${isCompleted ? 'border-son/30' : 'border-slate-200'}`}>
-                                            <button onClick={() => setSelectedDoc(doc)} className="flex items-center gap-3 flex-1 min-w-0 text-left rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-muc-500" title="Mở tài liệu">
-                                                <span className={`w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br ${gradient} text-white flex items-center justify-center font-black text-xl tabular-nums`}>
-                                                    {nhomHienTai !== 'SOTAY' && so > 0 ? so
-                                                        : <svg aria-hidden="true" className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zm0 0v13" /></svg>}
-                                                </span>
-                                                <span className="min-w-0">
-                                                    {/* Tên chỉ là "Buổi n" thì hiện chủ đề buổi (ô số đã ghi số buổi) */}
-                                                    {mode === 'LUYEN_DE' && nhomHienTai !== 'SOTAY' && baiTheoTuan[doc.weekName]?.length
-                                                        ? <span className="block font-mono font-bold text-slate-800 text-sm leading-snug line-clamp-2 group-hover:text-muc-700">{baiTheoTuan[doc.weekName].join(', ')}</span>
-                                                        : <span className="block font-bold text-slate-800 text-[15px] leading-snug line-clamp-2 group-hover:text-muc-700">{(/^\s*(buổi|tuần)\s*\d+\s*$/i.test(cleanName) && mode !== 'LUYEN_DE' && (mode === 'DOI_TUYEN' ? TEN_NANG_CAO : TEN_CO_BAN)[so]) || cleanName}</span>}
-                                                    {laDeKT && <span className="block text-xs font-medium line-clamp-2 text-son">{loai}</span>}
-                                                </span>
-                                            </button>
-                                            <button
-                                                onClick={(e) => toggleComplete(doc.url, e)}
-                                                className={`shrink-0 w-9 h-9 rounded-lg border flex items-center justify-center transition-colors ${isCompleted ? 'bg-son border-son text-white' : 'bg-white border-slate-200 text-slate-300 hover:text-son hover:border-son/40'}`}
-                                                title={isCompleted ? "Bỏ đánh dấu" : "Đánh dấu hoàn thành"} aria-pressed={isCompleted}
+                                        return (
+                                            <div
+                                                key={idx}
+                                                className={`group relative bg-paper-2 rounded-card border transition-colors hover:border-rule-2 flex items-center gap-3 p-3.5 min-h-[4.75rem] shadow-card ${
+                                                    isCompleted ? 'border-danger/40' : 'border-rule'
+                                                }`}
                                             >
-                                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"></path></svg>
-                                            </button>
-                                        </div>
-                                            );
-                                        })()
-                                    );
-                                })}
-                </div>
-                </section>
-                ))}
-                </div>
+                                                <button
+                                                    onClick={() => setSelectedDoc(doc)}
+                                                    className="flex items-center gap-3 flex-1 min-w-0 text-left rounded-control"
+                                                    title="Mở tài liệu"
+                                                >
+                                                    <span className={`w-11 h-11 shrink-0 rounded-control ${bia} text-accent-ink flex items-center justify-center font-extrabold text-lg tabular-nums`}>
+                                                        {nhomHienTai !== 'SOTAY' && so > 0 ? so : <IconBook className="w-5 h-5" />}
+                                                    </span>
+                                                    <span className="min-w-0">
+                                                        {mode === 'LUYEN_DE' && nhomHienTai !== 'SOTAY' && baiTheoTuan[doc.weekName]?.length ? (
+                                                            <span className="block font-mono font-bold text-ink text-sm leading-snug line-clamp-2 group-hover:text-accent transition-colors">
+                                                                {baiTheoTuan[doc.weekName].join(', ')}
+                                                            </span>
+                                                        ) : (
+                                                            <span className="block font-bold text-ink text-sm leading-snug line-clamp-2 group-hover:text-accent transition-colors">
+                                                                {(/^\s*(buổi|tuần)\s*\d+\s*$/i.test(cleanName) && mode !== 'LUYEN_DE' && (mode === 'DOI_TUYEN' ? TEN_NANG_CAO : TEN_CO_BAN)[so]) || cleanName}
+                                                            </span>
+                                                        )}
+                                                        {laDeKT && <span className="block text-xs font-semibold line-clamp-2 text-danger mt-0.5">{loai}</span>}
+                                                    </span>
+                                                </button>
+                                                <button
+                                                    onClick={(e) => toggleComplete(doc.url, e)}
+                                                    className={`shrink-0 w-9 h-9 rounded-control border flex items-center justify-center transition-colors ${
+                                                        isCompleted
+                                                            ? 'bg-danger border-danger text-accent-ink'
+                                                            : 'bg-paper border-rule-2 text-ink-muted hover:text-danger hover:border-danger'
+                                                    }`}
+                                                    title={isCompleted ? 'Bỏ đánh dấu' : 'Đánh dấu hoàn thành'}
+                                                    aria-label={isCompleted ? 'Bỏ đánh dấu hoàn thành' : 'Đánh dấu hoàn thành'}
+                                                    aria-pressed={isCompleted}
+                                                >
+                                                    <IconCheck className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+                        ))}
+                    </div>
                 </div>
             )}
-            
-            <style dangerouslySetInnerHTML={{__html: `
-                @keyframes shimmer {
-                    0% { transform: translateX(-100%); }
-                    100% { transform: translateX(100%); }
-                }
-            `}} />
         </div>
     );
 }

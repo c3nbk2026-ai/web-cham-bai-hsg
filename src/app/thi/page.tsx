@@ -4,8 +4,21 @@ import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 const Editor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 
+import Link from "next/link";
 import Script from "next/script";
 import { fingerprintOutput } from "@/lib/gradingShared";
+import { LogoNBK } from "@/components/ConDau";
+import {
+  IconAlert,
+  IconArrowLeft,
+  IconCheck,
+  IconClock,
+  IconDocument,
+  IconLock,
+  IconPlay,
+  IconSpark,
+  IconTerminal,
+} from "@/components/Icons";
 
 // Kiểu dữ liệu đề thi từ API
 interface ExamItem {
@@ -408,61 +421,61 @@ export default function ExamRoom() {
   const renderTeacherUnlockModal = () => {
     if (!showTeacherUnlockModal) return null;
     return (
-      <div className="fixed inset-0 z-[99999999] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-md w-full shadow-2xl relative animate-in fade-in zoom-in-95 duration-150">
+      <div className="fixed inset-0 z-[99999999] bg-exam-bg/85 flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-label="Xác thực giáo viên" className="bg-exam-surface border border-exam-rule rounded-card p-6 max-w-md w-full shadow-modal relative">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            <div className="w-10 h-10 rounded-control bg-accent text-accent-ink flex items-center justify-center shrink-0">
+              <IconLock className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white">Xác thực Giáo viên / Giám thị</h3>
-              <p className="text-xs text-slate-400">Mật khẩu quy định tại ô B6 tab CauHinh</p>
+              <h3 className="text-base font-extrabold text-exam-ink">Xác thực Giáo viên / Giám thị</h3>
+              <p className="text-xs text-exam-muted">Mật khẩu quy định tại ô B6 tab CauHinh</p>
             </div>
           </div>
 
-          <p className="text-xs text-slate-300 mb-4 bg-slate-800/80 p-3 rounded-xl border border-slate-700/50">
-            Nhập Mật khẩu Giáo viên để mở khóa máy tính cho học sinh thi lại hoặc chuyển máy cho thí sinh ca sau.
+          <p className="text-xs text-exam-muted mb-4 bg-exam-bg p-3 rounded-control border border-exam-rule leading-relaxed">
+            Nhập mật khẩu Giáo viên để mở khóa máy tính cho học sinh thi lại hoặc chuyển máy cho thí sinh ca sau.
           </p>
 
           <div className="space-y-3 mb-5">
-            <input 
-              type="password" 
+            <input
+              type="password"
               autoFocus
-              placeholder="Nhập mật khẩu Giáo viên..." 
+              placeholder="Nhập mật khẩu Giáo viên…"
               value={teacherPassInput}
               onChange={e => {
                 setTeacherPassInput(e.target.value);
                 setTeacherUnlockError("");
               }}
               onKeyDown={e => e.key === 'Enter' && handleTeacherUnlock()}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white text-base focus:outline-none focus:border-indigo-500 shadow-inner"
+              className="w-full h-11 bg-exam-bg border border-exam-rule rounded-control px-3.5 text-exam-ink text-sm placeholder:text-exam-muted"
             />
             {teacherUnlockError && (
-              <div className="text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-lg">
+              <div className="text-xs font-bold text-exam-danger bg-danger/15 border border-danger/30 p-2.5 rounded-control">
                 {teacherUnlockError}
               </div>
             )}
           </div>
 
-          <div className="flex justify-end gap-3">
-            <button 
+          <div className="flex justify-end gap-2.5">
+            <button
               type="button"
               onClick={() => {
                 setShowTeacherUnlockModal(false);
                 setTeacherPassInput("");
                 setTeacherUnlockError("");
               }}
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-colors cursor-pointer"
+              className="h-10 px-4 rounded-control bg-exam-surface2 hover:bg-exam-rule text-exam-ink font-bold text-sm transition-colors cursor-pointer"
             >
               Hủy bỏ
             </button>
-            <button 
+            <button
               type="button"
               onClick={handleTeacherUnlock}
               disabled={isVerifyingTeacherPass}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-transform active:scale-95 cursor-pointer flex items-center gap-2"
+              className="h-10 px-5 rounded-control bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-ink font-bold text-sm transition-colors cursor-pointer flex items-center gap-2"
             >
-              {isVerifyingTeacherPass ? "Đang xác thực..." : "Xác nhận mở khóa"}
+              {isVerifyingTeacherPass ? "Đang xác thực…" : "Xác nhận mở khóa"}
             </button>
           </div>
         </div>
@@ -1391,76 +1404,76 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
   // MÀN HÌNH KHÓA CỨNG GIAO DIỆN SAU KHI NỘP BÀI THÀNH CÔNG
   if (submissionSuccessData) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white font-sans flex items-center justify-center p-4 relative z-[999999] select-none">
-        <div className="max-w-xl w-full bg-slate-900 border border-slate-700/80 rounded-3xl p-8 shadow-2xl relative overflow-hidden text-center animate-fade-in">
-          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500"></div>
-          
-          <div className="w-24 h-24 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-6 border-2 border-emerald-500/40 shadow-lg shadow-emerald-500/20">
-            <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7"></path></svg>
+      <div className="min-h-screen bg-exam-bg text-exam-ink font-sans flex items-center justify-center p-4 relative z-[999999] select-none">
+        <div className="max-w-xl w-full bg-exam-surface border border-exam-rule rounded-card p-8 relative overflow-hidden text-center">
+          <div aria-hidden="true" className="absolute top-0 left-0 w-full h-1.5 bg-ok" />
+
+          <div className="w-16 h-16 bg-ok/20 text-ok rounded-full flex items-center justify-center mx-auto mb-5 border border-ok/40">
+            <IconCheck className="w-8 h-8" />
           </div>
 
-          <h2 className="text-3xl font-black text-white mb-2 tracking-tight">ĐÃ NỘP BÀI THÀNH CÔNG!</h2>
-          <div className="text-emerald-400 font-bold mb-6 flex items-center justify-center gap-2 bg-emerald-500/10 py-2 px-4 rounded-xl border border-emerald-500/20 max-w-fit mx-auto">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-            GIAO DIỆN PHÒNG THI ĐÃ ĐƯỢC KHÓA CỨNG
+          <h1 className="text-2xl font-extrabold text-exam-ink mb-2 tracking-tight max-w-none">Đã nộp bài thành công</h1>
+          <div className="text-exam-muted text-xs font-semibold mb-6 inline-flex items-center justify-center gap-1.5 bg-exam-bg py-1.5 px-3 rounded-control border border-exam-rule">
+            <IconLock className="w-3.5 h-3.5 text-ok" />
+            <span>Giao diện phòng thi đã được khóa cứng</span>
           </div>
 
-          <div className="bg-slate-800/80 rounded-2xl p-5 border border-slate-700/60 mb-6 text-left space-y-3">
-            <div className="flex justify-between items-center border-b border-slate-700/60 pb-2">
-              <span className="text-slate-400 text-sm">Học sinh:</span>
-              <span className="font-bold text-white text-base">{submissionSuccessData.studentName || studentName}</span>
+          <div className="bg-exam-bg rounded-control p-5 border border-exam-rule mb-5 text-left space-y-3">
+            <div className="flex justify-between items-center border-b border-exam-rule pb-2">
+              <span className="text-exam-muted text-sm">Học sinh</span>
+              <span className="font-bold text-exam-ink text-base">{submissionSuccessData.studentName || studentName}</span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-700/60 pb-2">
-              <span className="text-slate-400 text-sm">Lớp:</span>
-              <span className="font-bold text-indigo-400">{submissionSuccessData.className || className}</span>
+            <div className="flex justify-between items-center border-b border-exam-rule pb-2">
+              <span className="text-exam-muted text-sm">Lớp</span>
+              <span className="font-bold text-exam-ink">{submissionSuccessData.className || className}</span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-700/60 pb-2">
-              <span className="text-slate-400 text-sm">Điểm Thực Hành:</span>
-              <span className="font-bold text-emerald-400 text-lg">
+            <div className="flex justify-between items-center border-b border-exam-rule pb-2">
+              <span className="text-exam-muted text-sm">Điểm thực hành</span>
+              <span className="font-extrabold text-ok text-lg tabular-nums">
                 {submissionSuccessData.score} / 3.0 điểm
               </span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-700/60 pb-2">
-              <span className="text-slate-400 text-sm">Kết quả làm bài:</span>
-              <span className="font-bold text-indigo-400">
-                {submissionSuccessData.totalTests > 0 
-                  ? `${submissionSuccessData.passed}/${submissionSuccessData.totalTests} Test đúng` 
-                  : (submissionSuccessData.passed || 'Đã nộp bài')}
+            <div className="flex justify-between items-center border-b border-exam-rule pb-2">
+              <span className="text-exam-muted text-sm">Kết quả làm bài</span>
+              <span className="font-bold text-exam-ink tabular-nums">
+                {submissionSuccessData.totalTests > 0
+                  ? `${submissionSuccessData.passed}/${submissionSuccessData.totalTests} test đúng`
+                  : (submissionSuccessData.passed || "Đã nộp bài")}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-slate-400 text-sm">Thời gian nộp:</span>
-              <span className="font-mono text-slate-300 text-sm">{submissionSuccessData.submittedAt}</span>
+              <span className="text-exam-muted text-sm">Thời gian nộp</span>
+              <span className="font-mono text-exam-muted text-sm tabular-nums">{submissionSuccessData.submittedAt}</span>
             </div>
           </div>
 
-          <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-300 text-sm leading-relaxed text-left">
-            <div className="font-bold mb-1 flex items-center gap-1.5 text-emerald-400">
-              <svg className="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-              HOÀN THÀNH BÀI THI:
+          <div className="p-4 bg-exam-bg border border-exam-rule rounded-control text-exam-muted text-sm leading-relaxed text-left">
+            <div className="font-bold mb-1 flex items-center gap-1.5 text-exam-ink">
+              <IconCheck className="w-4 h-4 text-ok" />
+              <span>Hoàn thành bài thi</span>
             </div>
-            Bài làm và kết quả của em đã được đồng bộ an toàn về máy chủ Google Sheets. Nếu em đã xem xong kết quả hoặc là <b>thí sinh của ca thi tiếp theo</b>, hãy bấm nút xanh bên dưới để bàn giao máy và vào thi.
+            Bài làm và kết quả của em đã được đồng bộ an toàn về máy chủ Google Sheets. Nếu là <strong className="text-exam-ink">thí sinh ca thi tiếp theo</strong>, hãy bấm nút bên dưới để bàn giao máy.
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-800 flex flex-col items-center justify-center gap-3">
-            <button 
+          <div className="mt-6 pt-5 border-t border-exam-rule flex flex-col items-center gap-3">
+            <button
               onClick={handleLogoutForNextStudent}
-              className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 hover:from-emerald-500 hover:to-indigo-500 text-white font-black text-base shadow-xl shadow-emerald-600/30 transition-all transform active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer border border-emerald-400/40"
+              className="w-full h-12 px-5 rounded-control bg-ok hover:opacity-90 text-accent-ink font-bold text-sm transition-opacity flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
             >
-              <svg className="w-6 h-6 text-emerald-200 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-              BÀN GIAO MÁY CHO BẠN TIẾP THEO / VÀO THI CA MỚI
+              <IconArrowLeft className="w-4 h-4 rotate-180" />
+              <span>Bàn giao máy cho thí sinh tiếp theo</span>
             </button>
 
-            <button 
+            <button
               onClick={() => {
                 setTeacherPassInput("");
                 setTeacherUnlockError("");
                 setShowTeacherUnlockModal(true);
               }}
-              className="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs text-indigo-400 hover:text-indigo-300 font-semibold border border-slate-700 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm mt-1"
+              className="h-9 px-4 rounded-control bg-exam-surface2 hover:bg-exam-rule text-xs text-exam-muted hover:text-exam-ink font-semibold border border-exam-rule transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
-              <svg className="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-              Giám thị: Mở khóa quyền thi / Chuyển máy cho HS khác
+              <IconLock className="w-3.5 h-3.5" />
+              <span>Giám thị: Mở khóa quyền thi</span>
             </button>
           </div>
         </div>
@@ -1471,33 +1484,47 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-slate-900 text-slate-100 font-sans flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-slate-800 rounded-3xl p-8 border border-slate-700 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-rose-500 via-indigo-500 to-emerald-500"></div>
-          <div className="w-20 h-20 bg-indigo-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-indigo-500/30">
-            <svg className="w-10 h-10 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+      <div className="min-h-screen bg-exam-bg text-exam-ink font-sans flex flex-col items-center justify-center p-4">
+        <div className="max-w-md w-full mb-4 flex items-center justify-between">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-exam-muted hover:text-exam-ink transition-colors">
+            <IconArrowLeft className="w-4 h-4" />
+            <span>Quay lại NBK&apos;s VIP</span>
+          </Link>
+          <LogoNBK size={28} />
+        </div>
+        <div className="max-w-md w-full bg-exam-surface rounded-card p-8 border border-exam-rule relative overflow-hidden">
+          <div aria-hidden="true" className="absolute top-0 left-0 w-full h-1 bg-danger" />
+          <div className="w-14 h-14 bg-exam-bg rounded-control flex items-center justify-center mx-auto mb-5 border border-exam-rule text-exam-ink">
+            <IconLock className="w-7 h-7" />
           </div>
-          <h2 className="text-3xl font-black text-center mb-2 tracking-tight text-white">LỚP BẢO MẬT</h2>
-          <p className="text-slate-400 text-center mb-8">Vui lòng nhập Mã Phòng Thi do giáo viên cung cấp để truy cập.</p>
-          
+          <h1 className="text-2xl font-extrabold text-center mb-2 tracking-tight text-exam-ink max-w-none">Phòng thi bảo mật</h1>
+          <p className="text-exam-muted text-sm text-center mb-6 leading-relaxed">
+            Nhập mã phòng thi do giáo viên cung cấp để truy cập hệ thống thi khép kín.
+          </p>
+
           <div className="space-y-4">
-            <input 
-              type="text" 
-              placeholder="Nhập mã phòng thi..." 
+            <input
+              type="text"
+              placeholder="Nhập mã phòng thi…"
+              aria-label="Mã phòng thi"
               value={roomCodeInput}
               onChange={e => setRoomCodeInput(e.target.value.toUpperCase())}
-              onKeyDown={e => e.key === 'Enter' && handleAuth()}
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-4 text-center text-2xl font-black tracking-widest text-indigo-400 focus:outline-none focus:border-indigo-500 uppercase shadow-inner"
+              onKeyDown={e => e.key === "Enter" && handleAuth()}
+              className="w-full h-14 bg-exam-bg border border-exam-rule rounded-control px-4 text-center text-xl font-extrabold text-exam-ink placeholder:text-exam-muted placeholder:font-normal"
             />
-            
-            {authError && <div className="text-rose-400 text-sm font-bold text-center bg-rose-500/10 py-2 rounded-lg border border-rose-500/20">{authError}</div>}
-            
-            <button 
+
+            {authError && (
+              <div className="text-exam-danger text-sm font-bold text-center bg-danger/15 py-2 px-3 rounded-control border border-danger/30">
+                {authError}
+              </div>
+            )}
+
+            <button
               onClick={handleAuth}
               disabled={isCheckingCode}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/20 transition-transform active:scale-95"
+              className="w-full h-12 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-ink font-bold rounded-control transition-colors"
             >
-              {isCheckingCode ? "ĐANG KIỂM TRA..." : "XÁC NHẬN VÀO PHÒNG"}
+              {isCheckingCode ? "Đang kiểm tra…" : "Xác nhận vào phòng"}
             </button>
           </div>
         </div>
@@ -1506,77 +1533,93 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
   }
 
   if (!isExamStarted) return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 relative z-[99999]">
+    <div className="min-h-screen bg-exam-bg flex items-center justify-center p-4 relative z-[99999]">
       <Script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js" />
-      <div className="bg-white p-10 rounded-3xl max-w-md w-full shadow-2xl flex flex-col items-center">
-        <div className="w-20 h-20 bg-rose-100 rounded-full flex items-center justify-center mb-6 text-rose-600">
-          <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+      <div className="bg-paper-2 p-8 rounded-card max-w-md w-full border border-rule flex flex-col items-center">
+        <div className="w-14 h-14 bg-danger-soft rounded-control flex items-center justify-center mb-5 text-danger border border-danger/25">
+          <IconLock className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-black text-slate-800 mb-2">Phòng Thi Khép Kín</h1>
-        <p className="text-slate-500 text-center text-sm font-medium mb-8">Mọi hành vi thoát toàn màn hình hoặc chuyển ứng dụng đều bị ghi lại và trừ điểm.</p>
+        <h1 className="text-2xl font-extrabold text-ink mb-2 max-w-none">Phòng thi khép kín</h1>
+        <p className="text-ink-2 text-center text-sm mb-6 leading-relaxed">
+          Mọi hành vi thoát toàn màn hình hoặc chuyển ứng dụng đều được ghi lại và trừ điểm.
+        </p>
         <div className="w-full space-y-4">
-          <div className="flex gap-4 w-full">
+          <div className="flex gap-3 w-full">
             <div className="w-1/3">
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">CHỌN LỚP</label>
+              <label className="block text-xs font-bold text-ink-2 mb-1.5">Chọn lớp</label>
               {isStudentLocked ? (
-                <div className="w-full p-3 bg-indigo-50 border border-indigo-200 rounded-xl font-bold text-indigo-700 flex items-center justify-between opacity-70">
+                <div className="w-full h-10 px-3 bg-accent-soft border border-accent/25 rounded-control font-bold text-accent text-sm flex items-center justify-between">
                   <span>{className}</span>
                 </div>
               ) : (
-                <select className="w-full p-3 bg-white border-2 border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 font-bold cursor-pointer shadow-sm" value={className} onChange={(e) => {
-                  const newClass = e.target.value;
-                  setClassName(newClass);
-                  setHasDrawn(false);
-                  if (studentsData[newClass] && studentsData[newClass].length > 0) {
-                    setStudentName(studentsData[newClass][0]);
-                  } else {
-                    setStudentName("");
-                  }
-                }}>
+                <select
+                  className="w-full h-10 px-3 bg-paper border border-rule rounded-control text-ink text-sm font-bold cursor-pointer"
+                  value={className}
+                  onChange={(e) => {
+                    const newClass = e.target.value;
+                    setClassName(newClass);
+                    setHasDrawn(false);
+                    if (studentsData[newClass] && studentsData[newClass].length > 0) {
+                      setStudentName(studentsData[newClass][0]);
+                    } else {
+                      setStudentName("");
+                    }
+                  }}
+                >
                   {Object.keys(studentsData).sort().map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               )}
             </div>
             <div className="w-2/3">
-              <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">HỌC SINH</label>
+              <label className="block text-xs font-bold text-ink-2 mb-1.5">Học sinh</label>
               {isStudentLocked ? (
-                <div className="w-full p-3 bg-indigo-50 border border-indigo-200 rounded-xl font-bold text-indigo-700 flex items-center justify-between">
-                  <span>{studentName}</span>
-                  <svg className="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                <div className="w-full h-10 px-3 bg-accent-soft border border-accent/25 rounded-control font-bold text-accent text-sm flex items-center justify-between">
+                  <span className="truncate">{studentName}</span>
+                  <IconLock className="w-4 h-4 shrink-0" />
                 </div>
               ) : (
                 <>
                   {className && studentsData[className] && studentsData[className].length > 0 ? (
-                    <select className="w-full p-3 bg-white border-2 border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 font-bold cursor-pointer shadow-sm" value={studentName} onChange={e => setStudentName(e.target.value)}>
+                    <select
+                      className="w-full h-10 px-3 bg-paper border border-rule rounded-control text-ink text-sm font-bold cursor-pointer"
+                      value={studentName}
+                      onChange={e => setStudentName(e.target.value)}
+                    >
                       {studentsData[className].map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                   ) : (
-                    <input type="text" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 text-indigo-900 font-semibold shadow-sm" value={studentName} onChange={e => setStudentName(e.target.value)} placeholder="Nhập tên..." />
+                    <input
+                      type="text"
+                      className="w-full h-10 px-3 bg-paper border border-rule rounded-control text-ink text-sm font-semibold"
+                      value={studentName}
+                      onChange={e => setStudentName(e.target.value)}
+                      placeholder="Nhập tên…"
+                    />
                   )}
                 </>
               )}
             </div>
           </div>
           {!hasDrawn ? (
-            <button 
-              onClick={drawExam} 
+            <button
+              onClick={drawExam}
               disabled={isCheckingStudent}
-              className="w-full mt-4 bg-amber-500 hover:bg-amber-600 disabled:bg-amber-400 text-white font-bold py-4 rounded-xl shadow-lg shadow-amber-500/30 transition-transform active:scale-95 text-lg flex justify-center items-center gap-2"
+              className="w-full h-12 mt-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-ink font-bold rounded-control transition-colors text-base flex justify-center items-center gap-2"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-              {isCheckingStudent ? "ĐANG KIỂM TRA BÀI THI..." : "BỐC THĂM ĐỀ THI"}
+              <IconSpark className="w-5 h-5" />
+              <span>{isCheckingStudent ? "Đang kiểm tra bài thi…" : "Bốc thăm đề thi"}</span>
             </button>
           ) : (
-            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl mt-4 text-center">
-              <div className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">Đề thi của bạn:</div>
-              <div className="text-2xl font-black text-emerald-700">{examItem?.problemName}</div>
-              <div className="text-xs text-emerald-500 mt-1">{examItem?.file}</div>
-              <button 
-                onClick={startExam} 
+            <div className="p-4 bg-ok-soft border border-ok/30 rounded-control mt-4 text-center">
+              <div className="text-xs font-bold text-ok mb-1">Đề thi của bạn</div>
+              <div className="text-2xl font-extrabold text-ink font-mono">{examItem?.problemName}</div>
+              <div className="text-xs text-ink-2 mt-1">{examItem?.file}</div>
+              <button
+                onClick={startExam}
                 disabled={isCheckingStudent}
-                className="w-full mt-4 bg-rose-600 hover:bg-rose-700 disabled:bg-rose-400 text-white font-bold py-4 rounded-xl shadow-lg shadow-rose-600/30 transition-transform active:scale-95 text-lg"
+                className="w-full h-12 mt-4 bg-danger hover:bg-danger-dark disabled:opacity-50 text-accent-ink font-bold rounded-control transition-colors text-base"
               >
-                {isCheckingStudent ? "ĐANG KIỂM TRA BÀI THI..." : "VÀO PHÒNG THI"}
+                {isCheckingStudent ? "Đang kiểm tra bài thi…" : "Vào phòng thi"}
               </button>
             </div>
           )}
@@ -1587,7 +1630,7 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
 
   let viewerUrl = "";
   if (examItem) {
-    if (examItem.file.toLowerCase().endsWith('.docx')) {
+    if (examItem.file.toLowerCase().endsWith(".docx")) {
       viewerUrl = "https://view.officeapps.live.com/op/embed.aspx?src=" + encodeURIComponent(window.location.origin + "/data/" + testFolder + "/" + examItem.file) + "&wdZoom=100";
     } else {
       viewerUrl = "/data/" + testFolder + "/" + examItem.file + "#toolbar=0&navpanes=0&zoom=110";
@@ -1595,47 +1638,63 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 p-4 font-sans text-white select-none relative z-[99999]">
-      <div className="max-w-[1600px] mx-auto flex flex-col gap-4 h-[calc(100vh-2rem)]">
-        <div className="bg-slate-800 rounded-2xl p-4 flex justify-between items-center border border-slate-700 shadow-xl shrink-0">
+    <div className="min-h-screen bg-exam-bg p-4 font-sans text-exam-ink select-none relative z-[99999]">
+      <div className="max-w-[1440px] mx-auto flex flex-col gap-4 h-[calc(100vh-2rem)]">
+        <div className="bg-exam-surface rounded-card px-4 py-3 flex flex-wrap justify-between items-center gap-3 border border-exam-rule shrink-0">
           {autoSubmitNotice && (
-              <div className="px-4 py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl font-bold text-sm animate-pulse flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                {autoSubmitNotice}
-              </div>
-            )}
-            <div className="flex items-center gap-4">
-            <div className="px-4 py-2 bg-indigo-500/20 text-indigo-300 font-bold rounded-xl border border-indigo-500/30">{studentName} - {className}</div>
-            <div className="px-4 py-2 bg-slate-700/50 text-slate-300 font-bold font-mono rounded-xl border border-slate-600">Bài: {examItem?.problemName}</div>
+            <div className="px-3.5 py-2 bg-warn-soft text-warn border border-warn/30 rounded-control font-bold text-sm flex items-center gap-2">
+              <IconClock className="w-4 h-4 shrink-0" />
+              <span>{autoSubmitNotice}</span>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="px-3.5 py-1.5 bg-exam-bg text-exam-ink font-bold text-sm rounded-control border border-exam-rule">
+              {studentName}, {className}
+            </div>
+            <div className="px-3.5 py-1.5 bg-exam-surface2 text-exam-ink font-bold text-sm rounded-control border border-exam-rule">
+              Bài: <span className="font-mono">{examItem?.problemName}</span>
+            </div>
             {violationCount > 0 && (
-              <div className="px-4 py-2 bg-rose-500/20 text-rose-400 font-bold rounded-xl border border-rose-500/30 flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                Vi pham: {violationCount} lan
+              <div className="px-3.5 py-1.5 bg-danger/20 text-exam-danger font-bold text-sm rounded-control border border-danger/40 flex items-center gap-1.5">
+                <IconAlert className="w-4 h-4" />
+                <span>Vi phạm: {violationCount} lần</span>
               </div>
             )}
           </div>
-          <div className="flex items-center gap-4">
-            <div className="flex flex-col items-end mr-4">
-              <div className={"text-3xl font-mono font-black " + (timeLeft < 300 ? 'text-rose-500 animate-pulse' : 'text-emerald-400')}>{formatTime(timeLeft)}</div>
-              <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Quy định: {examConfig?.["ThoiGianThi"] || 15} phút</div>
+          <div className="flex items-center gap-3">
+            <div className="flex flex-col items-end mr-2">
+              <div className={"text-2xl font-mono font-extrabold tabular-nums " + (timeLeft < 300 ? "text-exam-danger" : "text-ok")}>
+                {formatTime(timeLeft)}
+              </div>
+              <div className="text-xs text-exam-muted font-medium">Quy định: {examConfig?.["ThoiGianThi"] || 15} phút</div>
             </div>
-            <button onClick={runCode} disabled={isLoading || isFinished} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-blue-900 transition-all disabled:opacity-50">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-              {isLoading ? 'Đang chạy...' : 'CHẠY CODE'}
+            <button
+              onClick={runCode}
+              disabled={isLoading || isFinished}
+              className="h-10 flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-accent-ink px-4 rounded-control text-sm font-bold transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <IconPlay className="w-4 h-4" />
+              <span>{isLoading ? "Đang chạy…" : "Chạy code"}</span>
             </button>
-            <button onClick={() => submitCode(false)} disabled={isSubmitting || isFinished} className="flex items-center gap-2 bg-rose-600 hover:bg-rose-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-rose-900 transition-all disabled:opacity-50">
-              {isSubmitting ? 'Đang chấm...' : (isFinished ? 'Đã nộp bài' : 'NỘP BÀI')}
+            <button
+              onClick={() => submitCode(false)}
+              disabled={isSubmitting || isFinished}
+              className="h-10 flex items-center gap-1.5 bg-danger hover:bg-danger-dark text-accent-ink px-5 rounded-control text-sm font-bold transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <span>{isSubmitting ? "Đang chấm…" : isFinished ? "Đã nộp bài" : "Nộp bài"}</span>
             </button>
           </div>
         </div>
+
         <div className="flex-1 flex flex-col gap-4 min-h-0">
-          {/* 1. KHUNG CODE PYTHON: Chiều cao cố định 285px hiển thị ĐỦ 9 DÒNG code, không bị che khuất dòng cuối */}
-          <div className="h-[285px] shrink-0 bg-slate-800 rounded-2xl border border-slate-700 flex flex-col overflow-hidden shadow-xl">
-            <div className="bg-slate-900 px-4 py-2 border-b border-slate-700 text-xs font-bold text-slate-400 shrink-0 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-300 font-bold">Trình soạn thảo Python (Pyodide)</span>
-                <span className="text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-0.5 rounded-full font-bold">
-                  👉 Điền điều kiện LẶP vào dấu ...
+          {/* 1. KHUNG CODE PYTHON */}
+          <div className="h-[285px] shrink-0 bg-exam-surface rounded-card border border-exam-rule flex flex-col overflow-hidden">
+            <div className="bg-exam-bg px-4 py-2 border-b border-exam-rule text-xs font-bold text-exam-muted shrink-0 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <IconTerminal className="w-4 h-4 text-exam-ink" />
+                <span className="text-exam-ink font-bold">Trình soạn thảo Python (Pyodide)</span>
+                <span className="text-xs bg-exam-surface2 text-exam-ink border border-exam-rule px-2.5 py-0.5 rounded-control font-medium">
+                  Điền điều kiện lặp vào chỗ trống (…)
                 </span>
               </div>
               {examItem?.templateCode && (
@@ -1643,63 +1702,60 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
                   type="button"
                   onClick={() => setShowResetCodeModal(true)}
                   disabled={isFinished}
-                  className="text-amber-400 hover:text-amber-300 text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 font-medium px-2.5 py-1 rounded-lg bg-amber-950/40 border border-amber-600/40 hover:bg-amber-900/50 cursor-pointer"
+                  className="text-exam-ink hover:text-accent-ink text-xs flex items-center gap-1.5 transition-colors disabled:opacity-50 font-semibold px-2.5 py-1 rounded-control bg-exam-surface2 border border-exam-rule hover:bg-accent cursor-pointer whitespace-nowrap"
                   title="Khôi phục lại code mẫu điền khuyết của đề thi"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                  Khôi phục code mẫu
+                  <span>Khôi phục code mẫu</span>
                 </button>
               )}
             </div>
             <Editor
-                height="100%"
-                defaultLanguage="python"
-                theme="vs-dark"
-                value={code}
-                onChange={(val) => {
-                  const newCode = val || "";
-                  setCode(newCode);
-                  if (className && studentName) {
-                    try { localStorage.setItem("draft_code_" + className + "_" + studentName, newCode); } catch(e) {}
-                  }
-                }}
-                options={{
-                  fontFamily: "'Consolas', 'Courier New', monospace",
-                  fontLigatures: false,
-                  minimap: { enabled: false },
-                  fontSize: 15,
-                  lineHeight: 24,
-                  wordWrap: 'on',
-                  readOnly: isFinished,
-                  scrollBeyondLastLine: false,
-                  padding: { top: 8, bottom: 8 }
-                }}
-              />
+              height="100%"
+              defaultLanguage="python"
+              theme="vs-dark"
+              value={code}
+              onChange={(val) => {
+                const newCode = val || "";
+                setCode(newCode);
+                if (className && studentName) {
+                  try { localStorage.setItem("draft_code_" + className + "_" + studentName, newCode); } catch (e) {}
+                }
+              }}
+              options={{
+                fontLigatures: false,
+                minimap: { enabled: false },
+                fontSize: 15,
+                lineHeight: 24,
+                wordWrap: "on",
+                readOnly: isFinished,
+                scrollBeyondLastLine: false,
+                padding: { top: 8, bottom: 8 },
+              }}
+            />
           </div>
 
-          {/* 2. HÀNG DƯỚI: Chiếm toàn bộ không gian còn lại (flex-1), Đề thi to rõ, STDIN và Console rộng rãi */}
+          {/* 2. HÀNG DƯỚI: Đề thi, STDIN và Console */}
           <div className="flex-1 flex gap-4 min-h-0">
-            {/* Khung đề thi chữ to rõ ràng (~38% chiều ngang), có nút tăng giảm cỡ chữ A- / A+ */}
-            <div className="w-[38%] shrink-0 bg-slate-800 rounded-2xl border border-slate-700 flex flex-col overflow-hidden shadow-xl min-h-0">
-              <div className="bg-slate-900 px-4 py-2 border-b border-slate-700 text-xs font-bold text-slate-400 flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                  <span className="text-white font-bold">Nội dung Đề Thi — {examItem?.problemName}</span>
+            <div className="w-[38%] shrink-0 bg-exam-surface rounded-card border border-exam-rule flex flex-col overflow-hidden min-h-0">
+              <div className="bg-exam-bg px-4 py-2 border-b border-exam-rule text-xs font-bold text-exam-muted flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <IconDocument className="w-4 h-4 text-exam-ink shrink-0" />
+                  <span className="text-exam-ink font-bold truncate">Nội dung đề thi: {examItem?.problemName}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-slate-400 font-normal">Cỡ chữ:</span>
-                  <button 
-                    type="button" 
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-xs text-exam-muted font-normal">Cỡ chữ:</span>
+                  <button
+                    type="button"
                     onClick={() => setExamFontSize(s => Math.max(14, s - 1))}
-                    className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600 transition-colors"
+                    className="px-2 py-0.5 rounded bg-exam-surface2 hover:bg-exam-rule text-exam-ink text-xs font-bold border border-exam-rule transition-colors"
                     title="Thu nhỏ cỡ chữ đề thi"
                   >
                     A-
                   </button>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => setExamFontSize(s => Math.min(24, s + 1))}
-                    className="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold border border-indigo-400 transition-colors"
+                    className="px-2 py-0.5 rounded bg-accent hover:bg-accent-hover text-accent-ink text-xs font-bold transition-colors"
                     title="Phóng to cỡ chữ đề thi"
                   >
                     A+
@@ -1707,45 +1763,39 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
                 </div>
               </div>
 
-              {/* Nội dung đề thi render trực tiếp văn bản to rõ nét (không bị co nhỏ như nhúng iframe) */}
-              <div className="w-full flex-1 p-4 overflow-y-auto bg-slate-900/60 text-slate-100 flex flex-col gap-3 select-text">
+              <div className="w-full flex-1 p-4 overflow-y-auto bg-exam-bg text-exam-ink flex flex-col gap-3 select-text">
                 {examItem && EXAM_PREVIEW_DATA[examItem.problemName] ? (
                   <>
-                    <div className="p-3 bg-indigo-950/50 border border-indigo-500/50 rounded-xl">
-                      <h2 className="font-black text-indigo-300 tracking-tight flex items-center gap-2" style={{ fontSize: `${examFontSize + 2}px` }}>
-                        <span>📌</span> {EXAM_PREVIEW_DATA[examItem.problemName].title}
+                    <div className="p-3 bg-exam-surface border border-exam-rule rounded-control">
+                      <h2 className="font-extrabold text-exam-ink tracking-tight flex items-center gap-2 max-w-none" style={{ fontSize: `${examFontSize + 2}px` }}>
+                        <IconDocument className="w-4 h-4 text-exam-muted shrink-0" />
+                        <span>{EXAM_PREVIEW_DATA[examItem.problemName].title}</span>
                       </h2>
                     </div>
 
-                    <div className="p-4 bg-slate-800/95 border border-slate-700 rounded-xl shadow-inner">
-                      <div className="text-amber-400 font-bold mb-2 flex items-center gap-2" style={{ fontSize: `${examFontSize}px` }}>
-                        <svg className="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Yêu cầu đề bài:
-                      </div>
-                      <p className="text-slate-100 font-medium leading-relaxed text-justify tracking-normal" style={{ fontSize: `${examFontSize}px`, lineHeight: `${Math.round(examFontSize * 1.6)}px` }}>
+                    <div className="p-4 bg-exam-surface border border-exam-rule rounded-control">
+                      <div className="text-exam-muted font-bold mb-2 text-sm">Yêu cầu đề bài:</div>
+                      <p className="text-exam-ink font-medium leading-relaxed text-left" style={{ fontSize: `${examFontSize}px`, lineHeight: `${Math.round(examFontSize * 1.6)}px` }}>
                         {EXAM_PREVIEW_DATA[examItem.problemName].desc}
                       </p>
                     </div>
 
-                    <div className="p-3.5 bg-emerald-950/40 border border-emerald-500/50 rounded-xl">
-                      <div className="text-emerald-400 font-bold mb-2 flex items-center gap-2" style={{ fontSize: `${examFontSize}px` }}>
-                        <svg className="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                        Ví dụ Test Case mẫu:
-                      </div>
-                      <div className="space-y-2" style={{ fontSize: `${examFontSize}px` }}>
+                    <div className="p-3.5 bg-exam-surface border border-exam-rule rounded-control">
+                      <div className="text-ok font-bold mb-2 text-sm">Ví dụ Test Case mẫu:</div>
+                      <div className="space-y-2.5" style={{ fontSize: `${examFontSize}px` }}>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-slate-300 font-medium">👉 <b>Đầu vào (Input):</b></span>
-                          <span className="bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-700 text-amber-300 font-mono font-bold tracking-wide">
+                          <span className="text-exam-muted font-semibold">Đầu vào (Input):</span>
+                          <span className="bg-exam-bg px-2.5 py-1 rounded-control border border-exam-rule text-exam-ink font-mono font-bold">
                             {EXAM_PREVIEW_DATA[examItem.problemName].sampleIn}
                           </span>
                         </div>
-                        <div className="text-slate-300 font-medium">
-                          <div className="mb-1">👉 <b>Kết quả in ra màn hình (Output gồm 2 dòng):</b></div>
-                          <div className="bg-slate-950/90 p-2.5 rounded-lg border border-emerald-500/40 text-emerald-300 font-mono text-sm leading-relaxed space-y-0.5">
+                        <div className="text-exam-muted font-semibold">
+                          <div className="mb-1">Kết quả in ra màn hình (Output gồm 2 dòng):</div>
+                          <div className="bg-exam-bg p-2.5 rounded-control border border-exam-rule text-exam-ink font-mono text-sm leading-relaxed space-y-0.5">
                             <div>{EXAM_PREVIEW_DATA[examItem.problemName].outLine1}</div>
-                            <div className="text-amber-300 font-bold flex items-center gap-2">
+                            <div className="font-bold flex items-center gap-2">
                               <span>{EXAM_PREVIEW_DATA[examItem.problemName].outLine2}</span>
-                              <span className="text-[11px] text-slate-400 font-sans font-normal">(giá trị biến hợp lệ được in ra)</span>
+                              <span className="text-xs text-exam-muted font-sans font-normal">(giá trị biến hợp lệ)</span>
                             </div>
                           </div>
                         </div>
@@ -1753,86 +1803,95 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
                     </div>
                   </>
                 ) : (
-                  <iframe src={viewerUrl} className="w-full h-full border-0 bg-white rounded-lg" title="Noi dung de thi" />
+                  <iframe src={viewerUrl} className="w-full h-full border-0 bg-paper-2 rounded-control" title="Nội dung đề thi" />
                 )}
               </div>
             </div>
 
-            {/* Dữ liệu đầu vào STDIN (~26% chiều ngang, xếp NGANG cạnh Đề thi) */}
-            <div className="w-[26%] shrink-0 bg-slate-800 rounded-2xl border border-slate-700 flex flex-col overflow-hidden shadow-xl min-h-0">
-              <div className="bg-slate-900 px-3 py-2 border-b border-slate-700 text-xs font-bold text-slate-400 shrink-0 flex items-center justify-between">
+            <div className="w-[26%] shrink-0 bg-exam-surface rounded-card border border-exam-rule flex flex-col overflow-hidden min-h-0">
+              <div className="bg-exam-bg px-3 py-2 border-b border-exam-rule text-xs font-bold text-exam-muted shrink-0 flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <span>Dữ liệu đầu vào</span>
-                  <span className="text-[10px] bg-emerald-950/80 text-emerald-400 border border-emerald-600/40 px-1.5 py-0.5 rounded font-normal">Test 01</span>
+                  <span className="text-exam-ink">Dữ liệu đầu vào</span>
+                  <span className="text-[11px] bg-exam-surface2 text-exam-muted border border-exam-rule px-1.5 py-0.5 rounded font-normal">Test 01</span>
                 </div>
                 {examItem && (
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => loadSampleInput()}
                     disabled={isFinished}
-                    className="text-[11px] text-cyan-400 hover:text-cyan-300 font-semibold cursor-pointer underline flex items-center gap-1 disabled:opacity-50"
+                    className="text-xs text-exam-ink hover:underline font-semibold cursor-pointer disabled:opacity-50"
                     title="Nạp lại bộ dữ liệu mẫu có sẵn của Test 01"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     Nạp lại
                   </button>
                 )}
               </div>
-              <textarea className="w-full flex-1 p-3 bg-slate-900/50 text-slate-300 font-mono text-sm focus:outline-none resize-none" spellCheck={false} placeholder="Dữ liệu mẫu Test 01 tự nạp..." value={stdin} onChange={e => setStdin(e.target.value)} disabled={isFinished} />
+              <textarea
+                className="w-full flex-1 p-3 bg-exam-bg text-exam-ink font-mono text-sm outline-none resize-none placeholder:text-exam-muted"
+                spellCheck={false}
+                placeholder="Dữ liệu mẫu Test 01 tự nạp…"
+                value={stdin}
+                onChange={e => setStdin(e.target.value)}
+                disabled={isFinished}
+              />
             </div>
 
-            {/* Màn hình kết quả Console STDOUT (~39% chiều ngang, xếp NGANG bên phải cùng) */}
-            <div className="flex-1 min-w-0 bg-slate-800 rounded-2xl border border-slate-700 flex flex-col overflow-hidden shadow-xl min-h-0">
-              <div className="bg-slate-900 px-3 py-2 border-b border-slate-700 text-xs font-bold text-slate-400 shrink-0 flex items-center justify-between">
-                <span>Màn hình chạy (Console)</span>
-                <span className="text-[10px] text-slate-500 font-normal">IDLE / Thonny</span>
+            <div className="flex-1 min-w-0 bg-exam-surface rounded-card border border-exam-rule flex flex-col overflow-hidden min-h-0">
+              <div className="bg-exam-bg px-3 py-2 border-b border-exam-rule text-xs font-bold text-exam-muted shrink-0 flex items-center justify-between">
+                <span className="text-exam-ink">Màn hình chạy (Console)</span>
+                <span className="text-xs text-exam-muted font-normal">IDLE / Thonny</span>
               </div>
-              <textarea className={"w-full flex-1 p-3 font-mono text-xs focus:outline-none resize-none " + (isOutputError ? 'bg-rose-900/20 text-rose-400' : 'bg-slate-900/50 text-emerald-400')} spellCheck={false} readOnly placeholder="Bấm 'CHẠY CODE' để xem máy tính nạp dữ liệu và xuất kết quả..." value={stdout} />
+              <textarea
+                className={"w-full flex-1 p-3 font-mono text-xs outline-none resize-none bg-exam-bg " + (isOutputError ? "text-exam-danger" : "text-exam-ink")}
+                spellCheck={false}
+                readOnly
+                placeholder="Bấm “Chạy code” để xem kết quả…"
+                value={stdout}
+              />
             </div>
           </div>
         </div>
       </div>
-      {/* MODAL 1: Mở khóa Giáo viên */}
+
       {renderTeacherUnlockModal()}
 
-      {/* MODAL 2: Xác nhận Khôi phục Code Mẫu (In-app, nằm trọn vẹn trong Fullscreen) */}
       {showResetCodeModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-amber-500/40 rounded-3xl p-6 max-w-md w-full shadow-2xl relative animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-exam-bg/80 flex items-center justify-center p-4">
+          <div role="dialog" aria-modal="true" aria-label="Khôi phục code mẫu" className="bg-exam-surface border border-exam-rule rounded-card p-6 max-w-md w-full shadow-modal relative">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+              <div className="w-10 h-10 rounded-control bg-warn-soft text-warn flex items-center justify-center shrink-0">
+                <IconAlert className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Khôi phục code mẫu ban đầu?</h3>
-                <p className="text-xs text-amber-400 font-medium">Đề thi: {examItem?.problemName}</p>
+                <h3 className="text-base font-extrabold text-exam-ink">Khôi phục code mẫu ban đầu?</h3>
+                <p className="text-xs text-exam-muted">Đề thi: {examItem?.problemName}</p>
               </div>
             </div>
 
-            <p className="text-sm text-slate-300 mb-6 bg-slate-800/80 p-3.5 rounded-xl border border-slate-700/50 leading-relaxed">
+            <p className="text-sm text-exam-muted mb-6 bg-exam-bg p-3.5 rounded-control border border-exam-rule leading-relaxed">
               Toàn bộ code bạn đang viết sẽ được làm mới lại theo khung code mẫu điền khuyết ban đầu của đề thi. Bạn có muốn tiếp tục?
             </p>
 
-            <div className="flex justify-end gap-3">
-              <button 
+            <div className="flex justify-end gap-2.5">
+              <button
                 type="button"
                 onClick={() => setShowResetCodeModal(false)}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition-colors cursor-pointer"
+                className="h-10 px-4 rounded-control bg-exam-surface2 hover:bg-exam-rule text-exam-ink font-bold text-sm transition-colors cursor-pointer"
               >
                 Hủy bỏ
               </button>
-              <button 
+              <button
                 type="button"
                 onClick={() => {
                   if (examItem?.templateCode) {
                     setCode(examItem.templateCode);
                     try {
                       localStorage.removeItem("draft_code_" + className + "_" + studentName);
-                    } catch(e) {}
+                    } catch (e) {}
                   }
                   setShowResetCodeModal(false);
                 }}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/30 transition-transform active:scale-95 cursor-pointer"
+                className="h-10 px-5 rounded-control bg-danger hover:bg-danger-dark text-accent-ink font-bold text-sm transition-colors cursor-pointer"
               >
                 Đồng ý khôi phục
               </button>
@@ -1840,6 +1899,6 @@ py_run_result = json.dumps({"is_err": is_err, "output": formatted_res})
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

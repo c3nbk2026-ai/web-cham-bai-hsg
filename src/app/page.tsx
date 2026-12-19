@@ -15,9 +15,24 @@ import {
   weekNumberOf,
 } from "@/lib/sprintConfig";
 import { ghiTienDo } from "@/lib/tienDo";
+import {
+  IconBolt,
+  IconBook,
+  IconCheck,
+  IconClock,
+  IconClose,
+  IconCode,
+  IconDocument,
+  IconDownload,
+  IconLock,
+  IconPlay,
+  IconSpinner,
+  IconTarget,
+  IconTerminal,
+} from "@/components/Icons";
 
 export default function Home() {
-  const { mode } = useMode();
+  const { mode, logout } = useMode();
   const [structure, setStructure] = useState<any>({});
   const [week, setWeek] = useState("");
   const [category, setCategory] = useState("TL_TU_HOC");
@@ -70,7 +85,7 @@ export default function Home() {
   };
 
   const handleLogout = async () => {
-    try { await fetch("/api/login", { method: "DELETE" }); } catch (e) {}
+    await logout();
     setStudentName("");
     setResults([]);
     setSubtaskSummary(null);
@@ -511,85 +526,154 @@ export default function Home() {
   };
 
   return (
-    <main className={"min-h-screen p-4 font-sans text-slate-800 selection:bg-indigo-500/20 " + (phongThi ? "bg-[#15102A] md:p-6" : "bg-giay md:p-10")}>
+    <div className={"min-h-screen p-4 font-sans " + (phongThi ? "bg-exam-bg text-exam-ink md:p-6" : "bg-paper text-ink md:p-8")}>
 
       {/* Thanh phòng thi: đề, các bài, đồng hồ */}
       {phongThi && (
-        <div className="max-w-[1500px] mx-auto mb-4 flex flex-wrap items-center gap-3 text-white">
+        <div className="max-w-[1440px] mx-auto mb-5 flex flex-wrap items-center gap-3 text-exam-ink border-b border-exam-rule pb-4">
           <div className="mr-2">
-            <p className="text-xs font-semibold text-muc-300">Phòng thi{studentName ? `, thí sinh ${studentName}` : ""}</p>
-            <p className="text-lg font-black">Đề số {weekNumberOf(week)}</p>
+            <p className="text-xs font-semibold text-exam-muted">Phòng thi{studentName ? `, thí sinh ${studentName}` : ""}</p>
+            <p className="text-lg font-extrabold">Đề số {weekNumberOf(week)}</p>
           </div>
           <div className="flex gap-1.5 flex-wrap" role="tablist" aria-label="Các bài trong đề">
             {(structure[week]?.[category] || []).map((p: string, i: number) => (
-              <button key={p} role="tab" aria-selected={p === problem} onClick={() => setProblem(p)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-bold font-mono border transition-colors ${p === problem ? 'bg-white text-muc-900 border-white' : 'border-white/20 text-white/80 hover:bg-white/10'}`}>
-                Bài {i + 1}. {p.replace(/^TEST_/, '')}
+              <button
+                key={p}
+                role="tab"
+                aria-selected={p === problem}
+                onClick={() => setProblem(p)}
+                className={`px-3 py-1.5 rounded-control text-sm font-bold border transition-colors whitespace-nowrap ${
+                  p === problem ? "bg-paper-2 text-ink border-paper-2" : "border-exam-rule text-exam-muted hover:text-exam-ink hover:bg-exam-surface"
+                }`}
+              >
+                Bài {i + 1}. <span className="font-mono">{p.replace(/^TEST_/, "")}</span>
               </button>
             ))}
           </div>
           <div className="ml-auto flex items-center gap-3">
-            <div className={`px-4 py-1.5 rounded-xl border tabular-nums font-black text-2xl ${hetGio ? 'border-son bg-son text-white' : conLaiMs < 10 * 60000 ? 'border-son/60 text-[#FF8A8F]' : 'border-white/20 text-white'}`} aria-live="off" title="Thời gian còn lại">
-              {hetGio ? 'Hết giờ' : dongHo}
+            <div
+              className={`px-4 py-1.5 rounded-control border tabular-nums font-extrabold text-2xl ${
+                hetGio ? "border-danger bg-danger text-accent-ink" : conLaiMs < 10 * 60000 ? "border-exam-danger text-exam-danger" : "border-exam-rule text-exam-ink"
+              }`}
+              aria-live="off"
+              title="Thời gian còn lại"
+            >
+              {hetGio ? "Hết giờ" : dongHo}
             </div>
-            <button onClick={thoatPhongThi} className="px-3 py-2 rounded-xl text-sm font-bold text-white/80 hover:text-white hover:bg-white/10 border border-white/20">Thoát phòng thi</button>
+            <button
+              onClick={thoatPhongThi}
+              className="px-3 py-2 rounded-control text-sm font-semibold text-exam-muted hover:text-exam-ink hover:bg-exam-surface border border-exam-rule transition-colors whitespace-nowrap"
+            >
+              Thoát phòng thi
+            </button>
           </div>
-          {!studentName && <p className="w-full text-sm font-semibold text-amber-300">Em chưa đăng nhập nên chưa nộp được bài. Thoát phòng thi, đăng nhập bằng mã PIN rồi bấm "Tiếp tục".</p>}
-          {hetGio && <p className="w-full text-sm font-semibold text-[#FF8A8F]">Đã hết {phutThi} phút. Khung code đã khóa, kết quả lần nộp cuối là điểm của em. Bấm Thoát phòng thi để về trang Chấm code.</p>}
+          {!studentName && (
+            <p className="w-full text-sm font-semibold text-exam-danger">
+              Em chưa đăng nhập nên chưa nộp được bài. Thoát phòng thi, đăng nhập bằng mã PIN rồi bấm “Tiếp tục”.
+            </p>
+          )}
+          {hetGio && (
+            <p className="w-full text-sm font-semibold text-exam-danger">
+              Đã hết {phutThi} phút. Khung code đã khóa, kết quả lần nộp cuối là điểm của em. Bấm Thoát phòng thi để về trang Chấm code.
+            </p>
+          )}
         </div>
       )}
 
-      <div className={"mx-auto flex flex-col lg:flex-row gap-6 " + (phongThi ? "max-w-[1500px]" : "max-w-7xl")}>
-        
-        {/* Panel trái: Cài đặt */}
-        <div className={"w-full lg:w-1/3 flex-col gap-6 " + (phongThi ? "hidden" : "flex")}>
-          <div className="bg-white/90 backdrop-blur-xl p-8 rounded-3xl border border-slate-200 shadow-xl shadow-muc-900/5">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 rounded-xl bg-muc-700 flex items-center justify-center">
-                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        {/* Cột trái: Thiết lập bài & đăng nhập */}
+        <aside className={"lg:col-span-4 flex-col gap-5 " + (phongThi ? "hidden" : "flex")}>
+          <section className="bg-paper-2 p-6 rounded-card border border-rule shadow-card">
+            <div className="flex items-center gap-3 pb-5 mb-5 border-b border-rule">
+              <div className="w-10 h-10 rounded-control bg-accent text-accent-ink flex items-center justify-center shrink-0">
+                <IconCode className="w-5 h-5" />
               </div>
-              <div>
-                <h1 className="text-2xl font-black text-muc-900">Chấm code</h1>
-                <p className="text-xs font-semibold text-slate-500 mt-0.5">{mode === 'DAI_TRA' ? 'Cơ bản · Lớp 10' : mode === 'DOI_TUYEN' ? 'Nâng cao · Lớp 11' : 'Luyện đề · Đội tuyển HSG'}</p>
+              <div className="min-w-0">
+                <h1 className="text-xl font-extrabold text-ink leading-tight">Chấm code</h1>
+                <p className="text-xs font-medium text-ink-muted mt-0.5">
+                  {mode === "DAI_TRA" ? "Cơ bản, Lớp 10" : mode === "DOI_TUYEN" ? "Nâng cao, Lớp 11" : "Luyện đề, Đội tuyển HSG"}
+                </p>
               </div>
             </div>
-            
-            <div className="space-y-5">
-              <div>
-                    <label className="block text-sm font-bold text-slate-600 mb-1.5">Học sinh</label>
-                    {studentName ? (
-                      <div className="flex items-center gap-3 p-3 bg-emerald-50 border border-emerald-200 rounded-xl shadow-sm">
-                        <span className="flex-1 text-emerald-900 font-bold">✅ {studentName}</span>
-                        <button onClick={handleLogout} className="text-xs font-bold text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-white">Đăng xuất</button>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-indigo-900 font-bold cursor-pointer shadow-sm" value={loginName} onChange={e => setLoginName(e.target.value)}>
-                          {students.map(s => <option key={s} value={s}>{s}</option>)}
-                        </select>
-                        <div className="flex gap-2">
-                          <input type="password" inputMode="numeric" maxLength={6} autoComplete="off" className="flex-1 min-w-0 p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 text-indigo-900 font-bold tracking-[0.4em] shadow-sm" value={pinInput} onChange={e => setPinInput(e.target.value.replace(/\D/g, ''))} onKeyDown={e => { if (e.key === 'Enter') handleLogin(); }} placeholder="Mã PIN" />
-                          <button onClick={handleLogin} disabled={isLoggingIn} className="px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow disabled:opacity-50">{isLoggingIn ? "..." : "Đăng nhập"}</button>
-                        </div>
-                        {loginError && <p className="text-xs font-semibold text-rose-600">{loginError}</p>}
-                        <p className="text-[11px] text-slate-400">Mã PIN 6 số do giáo viên phát. Đăng nhập một lần, máy nhớ 30 ngày.</p>
-                      </div>
-                    )}
-                  </div>
 
-                <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-bold text-ink-2 mb-1.5">Học sinh</label>
+                {studentName ? (
+                  <div className="flex items-center gap-2.5 px-3 py-2.5 bg-ok-soft border border-ok/30 rounded-control">
+                    <IconCheck className="w-4 h-4 text-ok shrink-0" />
+                    <span className="flex-1 text-sm text-ink font-bold truncate">{studentName}</span>
+                    <button
+                      onClick={handleLogout}
+                      className="text-xs font-semibold text-ink-2 hover:text-danger px-2 py-1 rounded-control hover:bg-paper-2 transition-colors whitespace-nowrap"
+                    >
+                      Đăng xuất
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <select
+                      className="w-full h-10 px-3 bg-paper border border-rule hover:border-rule-2 rounded-control text-sm text-ink font-semibold cursor-pointer transition-colors"
+                      value={loginName}
+                      onChange={e => setLoginName(e.target.value)}
+                    >
+                      {students.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                    <div className="flex gap-2">
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={6}
+                        autoComplete="off"
+                        className="flex-1 min-w-0 h-10 px-3 bg-paper border border-rule hover:border-rule-2 rounded-control text-sm text-ink font-bold placeholder:font-normal placeholder:text-ink-muted transition-colors"
+                        value={pinInput}
+                        onChange={e => setPinInput(e.target.value.replace(/\D/g, ""))}
+                        onKeyDown={e => { if (e.key === "Enter") handleLogin(); }}
+                        placeholder="Mã PIN 6 số"
+                      />
+                      <button
+                        onClick={handleLogin}
+                        disabled={isLoggingIn}
+                        className="h-10 px-4 rounded-control bg-accent hover:bg-accent-hover text-accent-ink text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                      >
+                        {isLoggingIn ? "Đang gửi…" : "Đăng nhập"}
+                      </button>
+                    </div>
+                    {loginError && <p className="text-xs font-semibold text-danger">{loginError}</p>}
+                    <p className="text-xs text-ink-muted">Mã PIN 6 số do giáo viên phát. Đăng nhập một lần, máy nhớ 30 ngày.</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-bold text-slate-600 mb-1.5">Tuần / Đề</label>
-                  <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={week} onChange={(e) => setWeek(e.target.value)}>
-                    {(mode === 'DAI_TRA' || category === 'NANG_CAO')
-                      ? (mode === 'DAI_TRA' ? [['Giai đoạn 1 – Nền tảng (buổi 1–8)', 1, 8], ['Giai đoạn 2 – Số học, thuật toán (buổi 9–16)', 9, 16], ['Giai đoạn 3 – Chuyên đề, luyện đề Dạng 1 (buổi 17–24)', 17, 24]] : [['Lớp 11 · GĐ1 – Làm bài như thi thật (buổi 1–8)', 1, 8], ['Lớp 11 · GĐ2 – Kỹ thuật Dạng 2 (buổi 9–16)', 9, 16], ['Lớp 11 · GĐ3 – Tiếp cận Dạng 3 (buổi 17–24)', 17, 24]]).map(([nhan, tu, den]: any) => (
-                          <optgroup key={nhan} label={nhan}>
-                            {availableWeeks.filter(w => weekNumberOf(w) >= tu && weekNumberOf(w) <= den).map((w) => (
-                              <option key={w} value={w}>{w}</option>
-                            ))}
-                          </optgroup>
-                        ))
-                      : category === 'DE_THI'
+                  <label className="block text-sm font-bold text-ink-2 mb-1.5">Tuần / Đề</label>
+                  <select
+                    className="w-full h-10 px-3 bg-paper border border-rule hover:border-rule-2 rounded-control text-sm text-ink font-semibold cursor-pointer transition-colors"
+                    value={week}
+                    onChange={(e) => setWeek(e.target.value)}
+                  >
+                    {(mode === "DAI_TRA" || category === "NANG_CAO")
+                      ? (mode === "DAI_TRA"
+                        ? [
+                            ["Giai đoạn 1: Nền tảng (buổi 1 đến 8)", 1, 8],
+                            ["Giai đoạn 2: Số học, thuật toán (buổi 9 đến 16)", 9, 16],
+                            ["Giai đoạn 3: Chuyên đề, luyện đề Dạng 1 (buổi 17 đến 24)", 17, 24],
+                          ]
+                        : [
+                            ["Lớp 11, GĐ1: Làm bài như thi thật (buổi 1 đến 8)", 1, 8],
+                            ["Lớp 11, GĐ2: Kỹ thuật Dạng 2 (buổi 9 đến 16)", 9, 16],
+                            ["Lớp 11, GĐ3: Tiếp cận Dạng 3 (buổi 17 đến 24)", 17, 24],
+                          ]
+                      ).map(([nhan, tu, den]: any) => (
+                        <optgroup key={nhan} label={nhan}>
+                          {availableWeeks.filter(w => weekNumberOf(w) >= tu && weekNumberOf(w) <= den).map((w) => (
+                            <option key={w} value={w}>{w}</option>
+                          ))}
+                        </optgroup>
+                      ))
+                      : category === "DE_THI"
                         ? (() => {
                             const nhomThiThu = availableWeeks.filter(w => isMockExamWeek(w));
                             const nhomGD2 = availableWeeks.filter(w => !isMockExamWeek(w) && weekNumberOf(w) >= 19);
@@ -598,17 +682,17 @@ export default function Home() {
                             return (
                               <>
                                 {nhomThiThu.length > 0 && (
-                                  <optgroup label="Thi thử tổng duyệt (4 câu · 180 phút)">
+                                  <optgroup label="Thi thử tổng duyệt (4 câu, 180 phút)">
                                     {nhomThiThu.map((w) => <option key={w} value={w}>{weekDisplayLabel(w)}</option>)}
                                   </optgroup>
                                 )}
                                 {nhomGD2.length > 0 && (
-                                  <optgroup label="Giai đoạn 2 – Đề nước rút (Tuần 19–24)">
+                                  <optgroup label="Giai đoạn 2: Đề nước rút (Tuần 19 đến 24)">
                                     {nhomGD2.map((w) => <option key={w} value={w}>{w}</option>)}
                                   </optgroup>
                                 )}
                                 {nhomGD1.length > 0 && (
-                                  <optgroup label="Giai đoạn 1 – 08 đề trọng tâm">
+                                  <optgroup label="Giai đoạn 1: 08 đề trọng tâm">
                                     {nhomGD1.map((w) => <option key={w} value={w}>{w}</option>)}
                                   </optgroup>
                                 )}
@@ -626,129 +710,170 @@ export default function Home() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-slate-600 mb-1.5">Loại Bài</label>
-                  <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-slate-700 font-semibold cursor-pointer shadow-sm" value={category} onChange={(e) => setCategory(e.target.value)}>
-                    {mode === 'DAI_TRA' && <option value="CO_BAN">Tự học</option>}
-                    {mode === 'DOI_TUYEN' && <option value="NANG_CAO">Tự học</option>}
-                    {mode === 'LUYEN_DE' && <option value="TL_TU_HOC">Tự học</option>}
-                    {mode === 'LUYEN_DE' && <option value="DE_THI">Đề thi</option>}
+                  <label className="block text-sm font-bold text-ink-2 mb-1.5">Loại bài</label>
+                  <select
+                    className="w-full h-10 px-3 bg-paper border border-rule hover:border-rule-2 rounded-control text-sm text-ink font-semibold cursor-pointer transition-colors"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    {mode === "DAI_TRA" && <option value="CO_BAN">Tự học</option>}
+                    {mode === "DOI_TUYEN" && <option value="NANG_CAO">Tự học</option>}
+                    {mode === "LUYEN_DE" && <option value="TL_TU_HOC">Tự học</option>}
+                    {mode === "LUYEN_DE" && <option value="DE_THI">Đề thi</option>}
                   </select>
                 </div>
               </div>
+
               {strictMode && (
-                <p className="text-[11px] font-semibold text-muc-800 bg-muc-50 border border-muc-100 rounded-xl px-3 py-2">
-                  🎯 Lộ trình nước rút: 08 đề trọng tâm GĐ1 (9, 11–13, 15–18), 06 đề GĐ2 (19–24) + Kho đề bổ trợ Nhóm 1.
+                <p className="flex items-start gap-2 text-xs font-medium text-ink-2 bg-accent-soft px-3 py-2.5 rounded-control">
+                  <IconTarget className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                  <span>Lộ trình nước rút: 08 đề trọng tâm GĐ1 (9, 11 đến 13, 15 đến 18), 06 đề GĐ2 (19 đến 24) và kho đề bổ trợ Nhóm 1.</span>
                 </p>
               )}
 
               <div>
-                <label className="block text-sm font-bold text-slate-600 mb-1.5">Chọn Bài Thi</label>
-                <select className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 appearance-none text-indigo-700 font-mono font-bold cursor-pointer shadow-sm" value={problem} onChange={(e) => setProblem(e.target.value)}>
+                <label className="block text-sm font-bold text-ink-2 mb-1.5">Chọn bài thi</label>
+                <select
+                  className="w-full h-10 px-3 bg-paper border border-rule hover:border-rule-2 rounded-control text-sm text-accent font-mono font-bold cursor-pointer transition-colors"
+                  value={problem}
+                  onChange={(e) => setProblem(e.target.value)}
+                >
                   {structure[week]?.[category]?.map((p: string) => (
-                    <option key={p} value={p}>{structure[week]?.[category + '_NHAN']?.[p] || p}</option>
+                    <option key={p} value={p}>{structure[week]?.[category + "_NHAN"]?.[p] || p}</option>
                   ))}
                 </select>
               </div>
             </div>
 
-            {category === 'DE_THI' && (
-              <div className="mt-6 p-5 rounded-2xl bg-muc-900 text-white">
-                <h3 className="text-base font-black">Làm đề như thi thật</h3>
-                <p className="mt-1 text-xs text-muc-200 leading-relaxed">Phòng thi mở toàn màn hình, có đồng hồ đếm ngược và ẩn tài liệu, gợi ý, lời giải. Mỗi bài giữ code riêng. Hết giờ thì khung code khóa lại.</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <label htmlFor="phut-thi" className="text-xs font-semibold text-muc-200">Thời gian</label>
-                  <select id="phut-thi" value={phutThi} onChange={e => setPhutThi(Number(e.target.value))}
-                    className="px-2 py-1.5 rounded-lg bg-white/10 border border-white/20 text-sm font-bold text-white">
-                    {[60, 90, 120, 135, 150, 180].map(m => <option key={m} value={m} className="text-slate-900">{m} phút</option>)}
+            {category === "DE_THI" && (
+              <div className="mt-6 pt-5 border-t border-rule space-y-3">
+                <div>
+                  <h2 className="text-sm font-extrabold text-ink">Làm đề như thi thật</h2>
+                  <p className="mt-1 text-xs text-ink-2 leading-relaxed">
+                    Phòng thi mở toàn màn hình, có đồng hồ đếm ngược và ẩn tài liệu, gợi ý, lời giải. Hết giờ khung code tự khóa.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label htmlFor="phut-thi" className="text-xs font-semibold text-ink-2">Thời gian</label>
+                  <select
+                    id="phut-thi"
+                    value={phutThi}
+                    onChange={e => setPhutThi(Number(e.target.value))}
+                    className="h-9 px-2.5 rounded-control bg-paper border border-rule text-sm font-bold text-ink"
+                  >
+                    {[60, 90, 120, 135, 150, 180].map(m => <option key={m} value={m}>{m} phút</option>)}
                   </select>
-                  <button onClick={() => vaoPhongThi(false)} className="ml-auto px-4 py-2 rounded-xl bg-white text-muc-900 text-sm font-black hover:bg-muc-50">
-                    {phienCu ? 'Làm lại từ đầu' : 'Vào phòng thi'}
+                  <button
+                    onClick={() => vaoPhongThi(false)}
+                    className="ml-auto h-9 px-3.5 rounded-control bg-exam-bg hover:bg-exam-surface text-exam-ink text-sm font-bold transition-colors whitespace-nowrap"
+                  >
+                    {phienCu ? "Làm lại" : "Vào phòng thi"}
                   </button>
                 </div>
                 {phienCu && (
-                  <button onClick={() => vaoPhongThi(true)} className="mt-2 w-full px-4 py-2 rounded-xl bg-son hover:bg-son-dam text-white text-sm font-black">
-                    Tiếp tục bài đang thi (còn {Math.max(1, Math.round((phienCu.batDau + phienCu.phut * 60000 - Date.now()) / 60000))} phút)
+                  <button
+                    onClick={() => vaoPhongThi(true)}
+                    className="w-full h-9 px-3 rounded-control bg-danger hover:bg-danger-dark text-accent-ink text-xs font-bold transition-colors whitespace-nowrap"
+                  >
+                    Tiếp tục bài thi (còn {Math.max(1, Math.round((phienCu.batDau + phienCu.phut * 60000 - Date.now()) / 60000))} phút)
                   </button>
                 )}
               </div>
             )}
 
-            <div className="mt-8 bg-indigo-50/80 border border-indigo-100 p-5 rounded-2xl relative overflow-hidden group hover:bg-indigo-100/50 transition-all">
-              <div className="absolute top-0 left-0 w-1 h-full bg-indigo-500"></div>
-              <h3 className="text-sm font-bold text-indigo-800 mb-2 flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                Trình chấm Serverless
-              </h3>
-              <p className="text-xs text-indigo-700/80 leading-relaxed font-medium">Mã nguồn được biên dịch và chạy an toàn qua môi trường WebAssembly (Pyodide). Điểm số được tự động đồng bộ lên hệ thống Google Sheets của giáo viên.</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Panel phải: Editor & Kết quả */}
-        <div className={"w-full flex flex-col gap-6 " + (phongThi ? "" : "lg:w-2/3")}>
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-muc-900/5 flex flex-col overflow-hidden">
-            
-            {/* Thanh công cụ / Top Bar */}
-            <div className="p-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-              <div className="flex gap-2">
-                <div className="w-3 h-3 rounded-full bg-rose-400"></div>
-                <div className="w-3 h-3 rounded-full bg-amber-400"></div>
-                <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
+            {/* Ghi chú trình chấm — phân tách bằng đường kẻ ngang thay vì thẻ lồng trong thẻ */}
+            <div className="mt-6 pt-5 border-t border-rule">
+              <div className="flex items-center gap-2 text-xs font-bold text-ink">
+                <IconBolt className="w-4 h-4 text-accent shrink-0" />
+                <span>Trình chấm Serverless (Pyodide)</span>
               </div>
-              <div className="flex gap-3">
-                {category === 'DE_THI' ? (
-                  <button onClick={() => {
-                    const exam = examsList.find((e: any) => e.week === week);
-                    if (exam && exam.pdfUrl) {
-                      setTheoryUrl(exam.pdfUrl);
-                      setModalTitle('Đề Thi ' + week + ' - ' + exam.title);
-                      setShowTheoryModal(true);
-                    } else if (exam && exam.docxUrl) {
-                      window.open(exam.docxUrl, '_blank');
-                    } else {
-                      alert('Chưa có đề thi cho tuần này');
-                    }
-                  }} className="flex items-center gap-2 bg-muc-50 hover:bg-muc-100 text-muc-800 border border-muc-100 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm">
-                    📄 Đọc Đề Thi
+              <p className="mt-1.5 text-xs text-ink-muted leading-relaxed">
+                Mã nguồn chạy trực tiếp trong trình duyệt qua WebAssembly. Điểm số tự động đồng bộ lên bảng theo dõi của giáo viên.
+              </p>
+            </div>
+          </section>
+        </aside>
+
+        {/* Cột phải: Khung soạn code & Báo cáo test cases */}
+        <div className={"flex flex-col gap-6 " + (phongThi ? "lg:col-span-12" : "lg:col-span-8")}>
+          <section className="bg-paper-2 rounded-card border border-rule shadow-card flex flex-col overflow-hidden">
+            {/* Thanh công cụ Editor — bỏ 3 chấm macOS giả, thay bằng nhãn tệp thực tế */}
+            <div className="px-4 py-3 bg-paper border-b border-rule flex flex-wrap justify-between items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0 text-sm font-semibold text-ink-2">
+                <IconTerminal className="w-4 h-4 text-accent shrink-0" />
+                <span className="font-mono text-xs font-bold text-ink truncate">
+                  {problem ? `${problem.replace(/^TEST_/i, "").toLowerCase()}.py` : "solution.py"}
+                </span>
+                <span className="text-xs text-ink-muted hidden sm:inline">Python 3</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {category === "DE_THI" ? (
+                  <button
+                    onClick={() => {
+                      const exam = examsList.find((e: any) => e.week === week);
+                      if (exam && exam.pdfUrl) {
+                        setTheoryUrl(exam.pdfUrl);
+                        setModalTitle("Đề thi " + week + ": " + exam.title);
+                        setShowTheoryModal(true);
+                      } else if (exam && exam.docxUrl) {
+                        window.open(exam.docxUrl, "_blank");
+                      } else {
+                        alert("Chưa có đề thi cho tuần này");
+                      }
+                    }}
+                    className="h-9 flex items-center gap-1.5 bg-paper-2 hover:bg-paper-3 text-ink border border-rule hover:border-rule-2 px-3 rounded-control text-sm font-semibold transition-colors whitespace-nowrap"
+                  >
+                    <IconDocument className="w-4 h-4 text-accent" />
+                    <span>Đọc đề</span>
                   </button>
                 ) : (
-                  <button onClick={() => {
-                    const weekDocs = docsTree[week] || [];
-                    const hop = weekDocs.filter((d: any) => d.mode === 'ALL' || d.mode === mode || (mode === 'LUYEN_DE' && d.mode === 'DOI_TUYEN'));
-                    // Tự học lớp 11 dùng tài liệu hs-nc-*, các mục khác không lấy tài liệu lớp 11
-                    const hop2 = hop.filter((d: any) => (category === 'NANG_CAO') === /^hs-nc-/i.test(d.name));
-                    const doc = hop2.find((d: any) => /huong-dan/i.test(d.name)) || hop2[0] || hop[0] || weekDocs[0];
-                    if(doc) {
-                      setTheoryUrl(doc.url);
-                      setModalTitle('Lý thuyết đang học');
-                      setShowTheoryModal(true);
-                    } else {
-                      alert('Chưa có lý thuyết cho tuần này');
-                    }
-                  }} className="flex items-center gap-2 bg-muc-50 hover:bg-muc-100 text-muc-800 border border-muc-100 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm">
-                    📖 Lý Thuyết
+                  <button
+                    onClick={() => {
+                      const weekDocs = docsTree[week] || [];
+                      const hop = weekDocs.filter((d: any) => d.mode === "ALL" || d.mode === mode || (mode === "LUYEN_DE" && d.mode === "DOI_TUYEN"));
+                      const hop2 = hop.filter((d: any) => (category === "NANG_CAO") === /^hs-nc-/i.test(d.name));
+                      const doc = hop2.find((d: any) => /huong-dan/i.test(d.name)) || hop2[0] || hop[0] || weekDocs[0];
+                      if (doc) {
+                        setTheoryUrl(doc.url);
+                        setModalTitle("Lý thuyết đang học");
+                        setShowTheoryModal(true);
+                      } else {
+                        alert("Chưa có lý thuyết cho tuần này");
+                      }
+                    }}
+                    className="h-9 flex items-center gap-1.5 bg-paper-2 hover:bg-paper-3 text-ink border border-rule hover:border-rule-2 px-3 rounded-control text-sm font-semibold transition-colors whitespace-nowrap"
+                  >
+                    <IconBook className="w-4 h-4 text-accent" />
+                    <span>Lý thuyết</span>
                   </button>
                 )}
+
                 {results.length > 0 && (
-                  <button onClick={exportResults} className="flex items-center gap-2 bg-white hover:bg-slate-50 text-indigo-600 px-4 py-2 rounded-xl text-sm font-bold transition-all border border-slate-200 shadow-sm hover:shadow">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    Xuất Phiếu Điểm
+                  <button
+                    onClick={exportResults}
+                    className="h-9 flex items-center gap-1.5 bg-paper-2 hover:bg-paper-3 text-ink border border-rule hover:border-rule-2 px-3 rounded-control text-sm font-semibold transition-colors whitespace-nowrap"
+                  >
+                    <IconDownload className="w-4 h-4 text-accent" />
+                    <span>Xuất phiếu</span>
                   </button>
                 )}
-                <button 
-                    onClick={submitCode} 
-                    disabled={isLoading || hetGio}
-                    title="Chạy và chấm code (Ctrl+Enter)"
-                    className="flex items-center gap-2 bg-muc-700 hover:bg-muc-600 text-white px-5 py-2 rounded-xl text-sm font-bold shadow-md shadow-muc-900/20 transition-colors disabled:opacity-50 disabled:shadow-none">
+
+                <button
+                  onClick={submitCode}
+                  disabled={isLoading || hetGio}
+                  title="Chạy và chấm code (Ctrl+Enter)"
+                  className="h-9 flex items-center gap-1.5 bg-accent hover:bg-accent-hover text-accent-ink px-4 rounded-control text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                >
                   {isLoading ? (
                     <>
-                      <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                      {progress || "Đang chấm..."}
+                      <IconSpinner className="w-4 h-4 animate-spin motion-reduce:animate-none" />
+                      <span>{progress || "Đang chấm…"}</span>
                     </>
                   ) : (
                     <>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                      Chạy Code
+                      <IconPlay className="w-4 h-4" />
+                      <span>Chạy code</span>
                       <kbd className="phim phim-toi hidden md:inline-block ml-1">Ctrl Enter</kbd>
                     </>
                   )}
@@ -756,59 +881,77 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Code Editor (Giữ giao diện tối mờ cho giống VS Code) */}
-            <div className={"w-full relative " + (phongThi ? "h-[62vh]" : "h-96")}>
+            {/* Code Editor */}
+            <div className={"w-full relative bg-exam-bg " + (phongThi ? "h-[62vh]" : "h-[400px]")}>
               <Editor
                 height="100%"
                 defaultLanguage="python"
                 theme="vs-dark"
+                loading={
+                  <div className="h-full w-full flex items-center justify-center bg-exam-bg text-exam-muted text-sm gap-2">
+                    <IconSpinner className="w-4 h-4 animate-spin motion-reduce:animate-none" />
+                    <span>Đang khởi tạo trình soạn thảo…</span>
+                  </div>
+                }
                 value={code}
                 onMount={(editor: any, monaco: any) => {
-                  // Ctrl+Enter trong khung code: chạy và chấm
                   editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => nopRef.current());
                 }}
                 onChange={(val) => {
                   setCode(val || "");
                   if (phongThi && problem) localStorage.setItem(khoaCode(problem), val || "");
-                  // Bắt đầu tải Python ngầm khi học sinh bắt đầu gõ code, lúc chấm không phải chờ
                   getRunner().warmup().catch(() => {});
                 }}
                 options={{
                   readOnly: hetGio,
                   minimap: { enabled: false },
                   fontSize: 15,
-                  wordWrap: 'on',
+                  wordWrap: "on",
                   scrollBeyondLastLine: false,
-                  padding: { top: 16 }
+                  padding: { top: 16 },
                 }}
               />
             </div>
-          </div>
+          </section>
 
-          {/* Bảng kết quả chia 2 cột */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-muc-900/5 p-6 flex flex-col max-h-[36rem]">
-            <h3 className="text-base font-black text-slate-800 mb-4 flex items-center gap-2 shrink-0">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-              Báo Cáo Test Cases {results.length > 0 && <span className="ml-1 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full text-xs tabular-nums">(Đạt {results.filter(r => r.status === "ĐÚNG").length}/{results.length})</span>}
-            </h3>
-            
+          {/* Bảng kết quả test cases */}
+          <section className="bg-paper-2 rounded-card border border-rule shadow-card p-6 flex flex-col max-h-[38rem]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-rule shrink-0">
+              <h2 className="text-base font-extrabold text-ink flex items-center gap-2">
+                <IconDocument className="w-4 h-4 text-accent" />
+                <span>Báo cáo kiểm thử</span>
+              </h2>
+              {results.length > 0 && (
+                <span className="px-2.5 py-0.5 bg-accent-soft text-accent rounded-full text-xs font-bold tabular-nums">
+                  Đạt {results.filter(r => r.status === "ĐÚNG").length}/{results.length} test
+                </span>
+              )}
+            </div>
+
             {strictMode && (
-              <div className="mb-3 text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2 shrink-0">
-                ⏱️ Chấm chuẩn Themis (HSG): bắt buộc đọc/ghi đúng tệp <span className="font-mono font-bold">{(problem ? problem.replace(/^TEST_/i, "").toUpperCase() : "TENBAI")}.INP</span> / <span className="font-mono font-bold">{(problem ? problem.replace(/^TEST_/i, "").toUpperCase() : "TENBAI")}.OUT</span> (viết HOA, không dùng input()/print()), so khớp chuẩn từng dòng, giới hạn {(timeLimitMs / 1000).toLocaleString('vi-VN')}s/test, tính điểm theo subtask (thang 10){category === 'DE_THI' ? ', ẩn đáp án mẫu' : ''}.
+              <div className="mb-4 flex items-start gap-2 text-xs font-medium text-warn bg-warn-soft border border-warn/25 rounded-control px-3 py-2.5 shrink-0">
+                <IconClock className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Chấm chuẩn Themis (HSG): đọc/ghi đúng tệp{" "}
+                  <code className="font-mono font-bold text-ink">{(problem ? problem.replace(/^TEST_/i, "").toUpperCase() : "TENBAI")}.INP</code> /{" "}
+                  <code className="font-mono font-bold text-ink">{(problem ? problem.replace(/^TEST_/i, "").toUpperCase() : "TENBAI")}.OUT</code> (viết HOA, không dùng input()/print()), so khớp từng dòng, giới hạn{" "}
+                  {(timeLimitMs / 1000).toLocaleString("vi-VN")}s/test, tính điểm theo subtask (thang 10)
+                  {category === "DE_THI" ? ", ẩn đáp án mẫu" : ""}.
+                </span>
               </div>
             )}
 
-            {/* Khung chấm: mỗi test một ô, điểm khoanh đỏ như thầy cô phê */}
+            {/* Khung chấm: mỗi test một ô + điểm khoanh đỏ viết tay (Signature) */}
             {results.length > 0 && (() => {
               const soDung = results.filter(r => r.status === "ĐÚNG").length;
               const diem = subtaskSummary ? subtaskSummary.score : soDung;
               const toiDa = subtaskSummary ? subtaskSummary.maxScore : results.length;
-              const fmtSo = (x: any) => Number(x).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+              const fmtSo = (x: any) => Number(x).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
               const kieu: Record<string, { k: string; c: string }> = {
-                "ĐÚNG": { k: "✓", c: "bg-emerald-50 border-emerald-600 text-emerald-800" },
-                "SAI": { k: "✗", c: "bg-rose-50 border-rose-600 text-rose-800" },
-                "QUÁ THỜI GIAN": { k: "⏱", c: "bg-orange-50 border-orange-600 text-orange-800" },
-                "LỖI CHẠY CODE": { k: "!", c: "bg-amber-50 border-amber-600 text-amber-900" },
+                "ĐÚNG": { k: "✓", c: "bg-ok-soft border-ok text-ok" },
+                "SAI": { k: "✗", c: "bg-danger-soft border-danger text-danger" },
+                "QUÁ THỜI GIAN": { k: "T", c: "bg-warn-soft border-warn text-warn" },
+                "LỖI CHẠY CODE": { k: "!", c: "bg-warn-soft border-warn text-warn" },
               };
               return (
                 <div className="mb-4 flex flex-wrap items-center gap-5 shrink-0">
@@ -816,37 +959,53 @@ export default function Home() {
                     <div className="grid grid-cols-10 gap-1.5 max-w-md">
                       {results.map((r, i) => {
                         const kq = kieu[r.status] || kieu["SAI"];
-                        const so = parseInt(String(r.name).replace(/\D/g, ''), 10) || i + 1;
+                        const so = parseInt(String(r.name).replace(/\D/g, ""), 10) || i + 1;
                         return (
-                          <button key={i} type="button" title={`${r.name}: ${r.status}`} aria-label={`${r.name}: ${r.status}`}
-                            onClick={() => document.getElementById('kq-' + i)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
-                            className={"o-test aspect-square rounded border-[1.5px] flex flex-col items-center justify-center leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 " + kq.c}
-                            style={{ animationDelay: `${i * 60}ms` }}>
-                            <span className="text-sm font-black">{kq.k}</span>
-                            <span className="text-[10px] font-semibold mt-0.5">{so}</span>
+                          <button
+                            key={i}
+                            type="button"
+                            title={`${r.name}: ${r.status}`}
+                            aria-label={`${r.name}: ${r.status}`}
+                            onClick={() => document.getElementById("kq-" + i)?.scrollIntoView({ behavior: "smooth", block: "nearest" })}
+                            className={"o-test aspect-square rounded-control border flex flex-col items-center justify-center leading-none transition-colors " + kq.c}
+                            style={{ animationDelay: `${i * 50}ms` }}
+                          >
+                            <span className="text-sm font-extrabold">{kq.k}</span>
+                            <span className="text-[10px] font-semibold mt-0.5 tabular-nums">{so}</span>
                           </button>
                         );
                       })}
                     </div>
-                    <p className="mt-2 text-xs font-semibold text-slate-500">Đúng {soDung}/{results.length} test. Bấm vào một ô để xem chi tiết test đó.</p>
+                    <p className="mt-2 text-xs font-medium text-ink-muted">Đúng {soDung}/{results.length} test. Bấm vào một ô để xem chi tiết.</p>
                     {strictMode && (() => {
-                      // Test chạy lâu nhất: cho biết bài có "sát nút" quá thời gian không
-                      const coTg = results.filter(r => typeof r.ms === 'number' && r.status !== "QUÁ THỜI GIAN");
+                      const coTg = results.filter(r => typeof r.ms === "number" && r.status !== "QUÁ THỜI GIAN");
                       if (!coTg.length) return null;
                       const cham = coTg.reduce((a, b) => (b.ms > a.ms ? b : a));
                       const tile = cham.ms / timeLimitMs;
                       return (
-                        <p className={"mt-1 text-xs font-semibold tabular-nums " + (tile >= 0.75 ? "text-amber-700" : "text-slate-500")}>
-                          Test chạy lâu nhất: {cham.name}, {(cham.ms / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} giây ({Math.round(tile * 100)}% giới hạn {(timeLimitMs / 1000).toLocaleString('vi-VN')} giây){tile >= 0.75 ? ". Sát giới hạn, máy chấm thi có thể chậm hơn: nên tối ưu thêm." : "."}
+                        <p className={"mt-1 text-xs font-semibold tabular-nums " + (tile >= 0.75 ? "text-warn" : "text-ink-muted")}>
+                          Test chạy lâu nhất: {cham.name}, {(cham.ms / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} giây ({Math.round(tile * 100)}% giới hạn {(timeLimitMs / 1000).toLocaleString("vi-VN")} giây)
+                          {tile >= 0.75 ? ". Sát giới hạn, nên tối ưu thêm." : "."}
                         </p>
                       );
                     })()}
                   </div>
                   <div className="relative w-36 h-24 flex items-center justify-center shrink-0">
                     <svg aria-hidden="true" viewBox="0 0 144 96" className="absolute inset-0 w-full h-full">
-                      <ellipse className="ve-vong" cx="72" cy="50" rx="64" ry="40" fill="none" stroke="#D7263D" strokeWidth="3" transform="rotate(-6 72 50)" style={{ animationDelay: `${results.length * 60}ms` }} />
+                      <ellipse
+                        className="ve-vong"
+                        cx="72"
+                        cy="50"
+                        rx="64"
+                        ry="40"
+                        fill="none"
+                        stroke="var(--color-error)"
+                        strokeWidth="3"
+                        transform="rotate(-6 72 50)"
+                        style={{ animationDelay: `${results.length * 50}ms` }}
+                      />
                     </svg>
-                    <span className="diem-tay text-5xl text-[#D7263D] leading-none" style={{ animationDelay: `${results.length * 60 + 300}ms` }}>
+                    <span className="diem-tay text-5xl text-danger leading-none tabular-nums" style={{ animationDelay: `${results.length * 50 + 250}ms` }}>
                       {fmtSo(diem)}<span className="text-xl">/{fmtSo(toiDa)}</span>
                     </span>
                   </div>
@@ -857,134 +1016,172 @@ export default function Home() {
             {subtaskSummary && (
               <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
                 {subtaskSummary.subtasks.map((st: any) => (
-                  <div key={st.ten} className={"p-3 rounded-2xl border flex flex-col justify-center " + (st.dung === st.tong ? "bg-emerald-50 border-emerald-200 text-emerald-800" : st.dung === 0 ? "bg-rose-50 border-rose-200 text-rose-800" : "bg-amber-50 border-amber-200 text-amber-800")}>
+                  <div
+                    key={st.ten}
+                    className={
+                      "p-3 rounded-control border flex flex-col justify-center " +
+                      (st.dung === st.tong
+                        ? "bg-ok-soft border-ok/30 text-ok"
+                        : st.dung === 0
+                        ? "bg-danger-soft border-danger/30 text-danger"
+                        : "bg-warn-soft border-warn/30 text-warn")
+                    }
+                  >
                     <span className="text-xs font-bold">{st.ten}</span>
-                    <span className="text-lg font-black">{st.dat} / {st.diem} điểm</span>
-                    <span className="text-xs font-semibold opacity-80">{st.dung}/{st.tong} test đúng{st.tle > 0 ? ` · ${st.tle} test quá thời gian` : ""}</span>
+                    <span className="text-lg font-extrabold tabular-nums">{st.dat} / {st.diem} điểm</span>
+                    <span className="text-xs font-medium text-ink-2">
+                      {st.dung}/{st.tong} test đúng{st.tle > 0 ? `, ${st.tle} test quá thời gian` : ""}
+                    </span>
                   </div>
                 ))}
                 {subtaskSummary.subtasks.some((st: any) => st.tle > 0) && (
-                  <div className="sm:col-span-2 text-xs font-semibold text-orange-800 bg-orange-50 border border-orange-200 rounded-xl px-3 py-2">
-                    ⏱️ Code có test chạy quá {(timeLimitMs / 1000).toLocaleString('vi-VN')} giây: kết quả có thể đúng với dữ liệu nhỏ nhưng thuật toán chưa đủ nhanh với dữ liệu lớn. Em thử tìm cách giảm số vòng lặp lồng nhau (ví dụ dùng sort(), dict, set, mảng cộng dồn).
+                  <div className="sm:col-span-2 flex items-start gap-2 text-xs font-medium text-warn bg-warn-soft border border-warn/25 rounded-control px-3 py-2">
+                    <IconClock className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>
+                      Code có test chạy quá {(timeLimitMs / 1000).toLocaleString("vi-VN")} giây: thuật toán chưa đủ nhanh với dữ liệu lớn. Thử giảm vòng lặp lồng nhau (dùng sort(), dict, set, mảng cộng dồn).
+                    </span>
                   </div>
                 )}
               </div>
             )}
 
-            {category === 'DE_THI' && coLoiGiai && !phongThi && (
+            {category === "DE_THI" && coLoiGiai && !phongThi && (
               <div className="mb-4 shrink-0">
                 {loiGiai ? (
-                  <button onClick={() => setXemLoiGiai(v => !v)} className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow">
-                    {xemLoiGiai ? 'Ẩn lời giải tối ưu' : '📘 Em đã đạt 10/10 – Xem lời giải tối ưu kèm giải thích'}
+                  <button
+                    onClick={() => setXemLoiGiai(v => !v)}
+                    className="w-full h-10 rounded-control bg-warn hover:opacity-90 text-accent-ink font-bold text-sm transition-opacity flex items-center justify-center gap-2"
+                  >
+                    <IconBook className="w-4 h-4" />
+                    <span>{xemLoiGiai ? "Ẩn lời giải tối ưu" : "Đạt 10/10: Xem lời giải tối ưu kèm giải thích"}</span>
                   </button>
                 ) : (
-                  <div className="text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    🔒 Đạt 10/10 bài này để mở lời giải tối ưu kèm giải thích. Đang bí? Mở "💡 Gợi ý 3 bậc" ở trang Luyện đề.
+                  <div className="flex items-center gap-2 text-xs font-medium text-ink-2 bg-paper border border-rule rounded-control px-3 py-2.5">
+                    <IconLock className="w-4 h-4 text-ink-muted shrink-0" />
+                    <span>Đạt 10/10 bài này để mở lời giải tối ưu kèm giải thích. Đang bí, hãy mở mục “Gợi ý 3 bậc” ở trang Luyện đề.</span>
                   </div>
                 )}
                 {loiGiai && xemLoiGiai && (
-                  <div className="mt-3 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-slate-800 text-sm space-y-2">
-                    <p><span className="font-black">Kỹ thuật:</span> {loiGiai.kyThuat}</p>
-                    <p><span className="font-black">Ý tưởng:</span> {loiGiai.yTuong}</p>
-                    <p><span className="font-black">Độ phức tạp:</span> {loiGiai.doPhucTap}</p>
+                  <div className="mt-3 p-4 rounded-control bg-warn-soft border border-warn/25 text-ink text-sm space-y-2">
+                    <p><span className="font-extrabold">Kỹ thuật:</span> {loiGiai.kyThuat}</p>
+                    <p><span className="font-extrabold">Ý tưởng:</span> {loiGiai.yTuong}</p>
+                    <p><span className="font-extrabold">Độ phức tạp:</span> {loiGiai.doPhucTap}</p>
                     {Array.isArray(loiGiai.loiHayGap) && loiGiai.loiHayGap.length > 0 && (
                       <div>
-                        <p className="font-black">Lỗi hay gặp:</p>
+                        <p className="font-extrabold">Lỗi hay gặp:</p>
                         <ul className="list-disc pl-5">{loiGiai.loiHayGap.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul>
                       </div>
                     )}
-                    <pre className="mt-2 p-3 rounded-xl bg-slate-900 text-emerald-200 text-xs overflow-x-auto whitespace-pre">{loiGiai.code}</pre>
-                    <p className="text-xs italic text-slate-500">{loiGiai.ghiChu}</p>
+                    <pre className="mt-2 p-3 rounded-control bg-exam-bg text-exam-ink text-xs overflow-x-auto whitespace-pre">{loiGiai.code}</pre>
+                    <p className="text-xs italic text-ink-2">{loiGiai.ghiChu}</p>
                   </div>
                 )}
               </div>
             )}
 
             {results.length === 0 && !isLoading && (
-              <div className="flex flex-col items-center justify-center h-full flex-1 text-slate-400">
-                <svg className="w-12 h-12 mb-3 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
-                <p className="text-sm font-medium">Kết quả chạy code sẽ hiển thị tại đây...</p>
+              <div className="flex flex-col items-center justify-center py-10 flex-1 text-ink-muted text-center">
+                <IconTerminal className="w-8 h-8 mb-2.5 text-rule-2" />
+                <p className="text-sm font-medium text-ink-2">Chưa có kết quả chấm cho bài này.</p>
+                <p className="text-xs text-ink-muted mt-1">Viết lời giải ở khung trên rồi bấm “Chạy code” hoặc nhấn Ctrl+Enter.</p>
               </div>
             )}
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pr-2 custom-scrollbar pb-4">
-                {results.map((res, i) => (
-                    <div key={i} id={'kq-' + i} className={"p-4 rounded-2xl border " + res.css + " flex flex-col shadow-sm scroll-mt-2"}>
-                        <div className="font-bold flex items-center gap-2 text-sm">
-                            {res.status === "ĐÚNG" ? (
-                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            ) : (
-                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            )}
-                            {res.name}: {res.status}
-                            {res.time && <span className="ml-auto text-xs font-mono font-semibold opacity-70 tabular-nums">{res.time}</span>}
-                        </div>
-                        {strictMode && typeof res.ms === 'number' && (() => {
-                          // Phiếu kiểu Themis: thời gian chạy so với giới hạn của bài
-                          const tile = Math.min(1, res.ms / timeLimitMs);
-                          const mau = tile >= 1 ? 'bg-orange-500' : tile >= 0.75 ? 'bg-amber-500' : 'bg-emerald-500';
-                          return (
-                            <div className="mt-2 flex items-center gap-2" title={`Chạy ${(res.ms / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} giây, giới hạn ${(timeLimitMs / 1000).toLocaleString('vi-VN')} giây`}>
-                              <div className="flex-1 h-1.5 rounded-full bg-black/10 overflow-hidden">
-                                <div className={"thanh-tg h-full rounded-full " + mau} style={{ width: `${Math.max(3, tile * 100)}%`, animationDelay: `${i * 40}ms` }} />
-                              </div>
-                              <span className="text-[11px] font-semibold opacity-70 tabular-nums w-16 text-right">{Math.round(tile * 100)}% giới hạn</span>
-                            </div>
-                          );
-                        })()}
-                        {res.note && <div className="mt-2 text-xs font-semibold opacity-80">{res.note}</div>}
-                        {res.expected && (
-                            <div className="mt-3 text-xs bg-white/60 p-3 rounded-xl border border-black/5 space-y-2 flex-1 shadow-inner">
-                                <div className="flex gap-2">
-                                  <span className="opacity-60 font-semibold w-16 shrink-0">Mẫu:</span>
-                                  <span className="whitespace-pre-wrap font-mono font-bold flex-1 text-emerald-700">{res.expected}</span>
-                                </div>
-                                <div className="flex gap-2">
-                                  <span className="opacity-60 font-semibold w-16 shrink-0">Output:</span>
-                                  <span className="whitespace-pre-wrap font-mono font-bold flex-1 text-rose-700">{res.actual}</span>
-                                </div>
-                            </div>
-                        )}
-                        {!res.expected && res.status === "SAI" && (
-                            <div className="mt-3 text-xs bg-white/60 p-3 rounded-xl border border-black/5 flex-1 shadow-inner">
-                                <span className="opacity-60 font-semibold">Output của em: </span>
-                                <span className="whitespace-pre-wrap font-mono font-bold text-rose-700">{(res.actual || "(trống)").slice(0, 500)}</span>
-                            </div>
-                        )}
-                        {res.err && <div className="mt-3 text-xs font-mono bg-white/60 p-3 rounded-xl border border-black/5 whitespace-pre-wrap flex-1 shadow-inner font-semibold">{res.err}</div>}
-                    </div>
-                ))}
-            </div>
-          </div>
-        </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 overflow-y-auto pr-1 pb-2">
+              {results.map((res, i) => (
+                <div
+                  key={i}
+                  id={"kq-" + i}
+                  className={
+                    "p-3.5 rounded-control border flex flex-col scroll-mt-2 " +
+                    (res.status === "ĐÚNG"
+                      ? "bg-ok-soft border-ok/30 text-ink"
+                      : res.status === "SAI"
+                      ? "bg-danger-soft border-danger/30 text-ink"
+                      : "bg-warn-soft border-warn/30 text-ink")
+                  }
+                >
+                  <div className="font-bold flex items-center gap-2 text-sm">
+                    {res.status === "ĐÚNG" ? (
+                      <IconCheck className="w-4 h-4 text-ok shrink-0" />
+                    ) : (
+                      <IconClose className="w-4 h-4 text-danger shrink-0" />
+                    )}
+                    <span>{res.name}: {res.status}</span>
+                    {res.time && <span className="ml-auto text-xs font-mono font-semibold text-ink-muted tabular-nums">{res.time}</span>}
+                  </div>
+                  {strictMode && typeof res.ms === "number" && (() => {
+                    const tile = Math.min(1, res.ms / timeLimitMs);
+                    const mau = tile >= 1 ? "bg-danger" : tile >= 0.75 ? "bg-warn" : "bg-ok";
+                    return (
+                      <div
+                        className="mt-2 flex items-center gap-2"
+                        title={`Chạy ${(res.ms / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} giây, giới hạn ${(timeLimitMs / 1000).toLocaleString("vi-VN")} giây`}
+                      >
+                        <div className="flex-1 h-1.5 rounded-full bg-paper-3 overflow-hidden">
+                          <div className={"thanh-tg h-full rounded-full " + mau} style={{ width: `${Math.max(3, tile * 100)}%`, animationDelay: `${i * 40}ms` }} />
+                        </div>
+                        <span className="text-[11px] font-semibold text-ink-muted tabular-nums w-16 text-right">{Math.round(tile * 100)}%</span>
+                      </div>
+                    );
+                  })()}
+                  {res.note && <div className="mt-2 text-xs font-medium text-ink-2">{res.note}</div>}
+                  {res.expected && (
+                    <div className="mt-2.5 text-xs bg-paper-2 p-2.5 rounded-control border border-rule space-y-1.5 flex-1">
+                      <div className="flex gap-2">
+                        <span className="text-ink-muted font-semibold w-14 shrink-0">Mẫu:</span>
+                        <span className="whitespace-pre-wrap font-mono font-bold flex-1 text-ok">{res.expected}</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <span className="text-ink-muted font-semibold w-14 shrink-0">Output:</span>
+                        <span className="whitespace-pre-wrap font-mono font-bold flex-1 text-danger">{res.actual}</span>
+                      </div>
+                    </div>
+                  )}
+                  {!res.expected && res.status === "SAI" && (
+                    <div className="mt-2.5 text-xs bg-paper-2 p-2.5 rounded-control border border-rule flex-1">
+                      <span className="text-ink-muted font-semibold">Output của em: </span>
+                      <span className="whitespace-pre-wrap font-mono font-bold text-danger">{(res.actual || "(trống)").slice(0, 500)}</span>
+                    </div>
+                  )}
+                  {res.err && (
+                    <div className="mt-2.5 text-xs font-mono bg-paper-2 p-2.5 rounded-control border border-rule whitespace-pre-wrap flex-1 text-danger font-semibold">
+                      {res.err}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
-      
-      <style dangerouslySetInnerHTML={{__html: `
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-      `}} />
-    {showTheoryModal && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+
+      {showTheoryModal && (
+        <div
+          className="fixed inset-0 z-[400] flex items-center justify-center p-4 bg-exam-bg/60"
           onClick={() => setShowTheoryModal(false)}
         >
-          <div 
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden"
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={modalTitle}
+            className="bg-paper-2 rounded-card shadow-modal w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-              <h3 className="font-bold text-lg text-slate-800">{modalTitle}</h3>
-              <button onClick={() => setShowTheoryModal(false)} className="text-slate-400 hover:text-rose-500">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            <div className="px-5 py-3.5 border-b border-rule flex justify-between items-center bg-paper">
+              <h3 className="font-bold text-base text-ink">{modalTitle}</h3>
+              <button
+                onClick={() => setShowTheoryModal(false)}
+                aria-label="Đóng cửa sổ tài liệu"
+                className="p-1.5 rounded-control text-ink-muted hover:text-danger hover:bg-paper-3 transition-colors"
+              >
+                <IconClose className="w-5 h-5" />
               </button>
             </div>
-            <iframe src={theoryUrl + '#toolbar=1&navpanes=0'} className="w-full flex-1 border-0" />
+            <iframe src={theoryUrl + "#toolbar=1&navpanes=0"} className="w-full flex-1 border-0" title={modalTitle} />
           </div>
         </div>
       )}
-</main>
+    </div>
   );
 }
