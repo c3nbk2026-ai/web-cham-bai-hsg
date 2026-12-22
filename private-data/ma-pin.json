@@ -49,6 +49,11 @@
       "salt": "5af1fb50e458729a46c6eb19fdc28483",
       "hash": "ab9a3dcf17b9c2ea2e48f288043bcd017509d941c92167d7c49148fdb0e9334f",
       "taoLuc": "2026-11-16T02:51:55.577Z"
+    },
+    "GV": {
+      "salt": "f7a2fdce5b11d0f8bc4456d9f88fb944",
+      "hash": "ce2f547d4925de3acbb343affc2ac63ddd63d37db3d8541fcf89797f5e27e229",
+      "taoLuc": "2026-12-22T11:00:24.737Z"
     }
   }
 }
