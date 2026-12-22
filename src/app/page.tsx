@@ -7,6 +7,7 @@ const Editor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 import { useMode } from "@/components/ModeContext";
 import { fingerprintOutput } from "@/lib/gradingShared";
 import { PyRunner } from "@/lib/pyRunner";
+import { PyDiagnostic, parseRuntimeTraceback } from "@/lib/pyDiagnostics";
 import {
   isWeekAllowedInStrictMode,
   isMockExamWeek,
@@ -46,6 +47,87 @@ export default function Home() {
     if (!runnerRef.current) runnerRef.current = new PyRunner();
     return runnerRef.current;
   };
+  const editorRef = useRef<any>(null);
+  const monacoRef = useRef<any>(null);
+  const lintReqIdRef = useRef(0);
+  const [diagnostics, setDiagnostics] = useState<PyDiagnostic[]>([]);
+  const [runtimeDiag, setRuntimeDiag] = useState<PyDiagnostic | null>(null);
+  const [linterState, setLinterState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [showProblems, setShowProblems] = useState(true);
+
+  const applyMonacoMarkers = (items: PyDiagnostic[]) => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    if (!editor || !monaco) return;
+    const model = editor.getModel();
+    if (!model) return;
+    const lineCount = model.getLineCount();
+    const markers = items.map((d) => {
+      const startLineNumber = Math.min(Math.max(1, d.line), lineCount);
+      const endLineNumber = Math.min(Math.max(startLineNumber, d.endLine || d.line), lineCount);
+      const maxStartCol = model.getLineMaxColumn(startLineNumber);
+      const maxEndCol = model.getLineMaxColumn(endLineNumber);
+      const startColumn = Math.min(Math.max(1, d.col || 1), maxStartCol);
+      const endColumn = Math.min(
+        Math.max(startLineNumber === endLineNumber ? startColumn + 1 : 1, d.endCol || startColumn + 1),
+        Math.max(2, maxEndCol)
+      );
+      const fullMsg = `${d.code}: ${d.message}`;
+      return {
+        severity: d.severity === 'error' ? monaco.MarkerSeverity.Error : monaco.MarkerSeverity.Warning,
+        startLineNumber,
+        startColumn,
+        endLineNumber,
+        endColumn,
+        message: fullMsg,
+        source: 'Python',
+      };
+    });
+    monaco.editor.setModelMarkers(model, 'python-lint', markers);
+  };
+
+  const jumpToDiagnostic = (d: PyDiagnostic) => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const line = Math.max(1, d.line || 1);
+    const col = Math.max(1, d.col || 1);
+    editor.revealLineInCenter(line);
+    editor.setPosition({ lineNumber: line, column: col });
+    editor.focus();
+  };
+
+  // Tải sẵn trình biên dịch Python khi vào trang để báo lỗi cú pháp ngay lúc gõ
+  useEffect(() => {
+    let cancelled = false;
+    getRunner()
+      .warmup()
+      .then(() => { if (!cancelled) setLinterState('ready'); })
+      .catch(() => { if (!cancelled) setLinterState('error'); });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Kiểm tra cú pháp & biến chưa khai báo theo thời gian thực (debounce 350ms)
+  useEffect(() => {
+    if (linterState !== 'ready' || isLoading) return;
+    const reqId = ++lintReqIdRef.current;
+    const timer = setTimeout(() => {
+      getRunner()
+        .lint(code)
+        .then((diags) => {
+          if (lintReqIdRef.current !== reqId) return;
+          setDiagnostics(diags);
+        })
+        .catch(() => {});
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [code, linterState, isLoading]);
+
+  // Đồng bộ danh sách lỗi/cảnh báo lên gạch chân sóng của Monaco Editor
+  useEffect(() => {
+    const combined = runtimeDiag ? [runtimeDiag, ...diagnostics] : diagnostics;
+    applyMonacoMarkers(combined);
+  }, [diagnostics, runtimeDiag]);
+
   const [progress, setProgress] = useState("");
   // Đăng nhập bằng mã PIN: studentName = tên đã đăng nhập ("" = chưa đăng nhập)
   const [loginName, setLoginName] = useState("");
@@ -334,6 +416,30 @@ export default function Home() {
       setProgress("Đang chuẩn bị Python...");
       const runner = getRunner();
       await runner.warmup();
+      setLinterState('ready');
+      setRuntimeDiag(null);
+
+      // Kiểm tra lỗi cú pháp trước khi chạy hàng loạt test (giống Thonny / PyScripter / VS Code)
+      setProgress("Đang kiểm tra cú pháp...");
+      const preDiags = await runner.lint(code);
+      setDiagnostics(preDiags);
+      const syntaxErr = preDiags.find((d) => d.severity === 'error');
+      if (syntaxErr) {
+        const caretPad = " ".repeat(Math.max(0, (syntaxErr.col || 1) - 1));
+        const snippet = syntaxErr.sourceLine !== undefined
+          ? `  File "bai_lam.py", line ${syntaxErr.line}\n    ${syntaxErr.sourceLine}\n    ${caretPad}^\n${syntaxErr.code}: ${syntaxErr.message}`
+          : `  File "bai_lam.py", line ${syntaxErr.line}, column ${syntaxErr.col}\n${syntaxErr.code}: ${syntaxErr.message}`;
+        setResults([
+          {
+            name: `Line ${syntaxErr.line}, Col ${syntaxErr.col}`,
+            status: "LỖI CÚ PHÁP",
+            err: snippet,
+          },
+        ]);
+        setShowProblems(true);
+        jumpToDiagnostic(syntaxErr);
+        return;
+      }
 
       const localRuns: { name: string, actual?: string, err?: string, ms?: number, tle?: boolean, skipped?: boolean }[] = [];
       const fingerprints: any[] = [];
@@ -423,6 +529,11 @@ export default function Home() {
       }
 
       setResults(testResults);
+      const firstRuntimeErr = localRuns.find((r) => r.err);
+      if (firstRuntimeErr?.err) {
+        const parsedRe = parseRuntimeTraceback(firstRuntimeErr.err);
+        if (parsedRe) setRuntimeDiag(parsedRe);
+      }
       if (grade.subtasks) {
           // Đếm số test quá thời gian trong từng subtask để học sinh hiểu vì sao mất điểm
           const tleOf: number[] = grade.subtasks.map(() => 0);
@@ -895,12 +1006,16 @@ export default function Home() {
                 }
                 value={code}
                 onMount={(editor: any, monaco: any) => {
+                  editorRef.current = editor;
+                  monacoRef.current = monaco;
                   editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => nopRef.current());
+                  applyMonacoMarkers(runtimeDiag ? [runtimeDiag, ...diagnostics] : diagnostics);
                 }}
                 onChange={(val) => {
                   setCode(val || "");
+                  setRuntimeDiag(null);
                   if (phongThi && problem) localStorage.setItem(khoaCode(problem), val || "");
-                  getRunner().warmup().catch(() => {});
+                  getRunner().warmup().then(() => setLinterState('ready')).catch(() => {});
                 }}
                 options={{
                   readOnly: hetGio,
@@ -909,9 +1024,103 @@ export default function Home() {
                   wordWrap: "on",
                   scrollBeyondLastLine: false,
                   padding: { top: 16 },
+                  glyphMargin: true,
+                  renderValidationDecorations: "on",
                 }}
               />
             </div>
+
+            {/* Thanh Vấn đề / Báo lỗi cú pháp (giống VS Code / Thonny / PyScripter) */}
+            {(() => {
+              const allProblems = runtimeDiag ? [runtimeDiag, ...diagnostics] : diagnostics;
+              const errCount = allProblems.filter((d) => d.severity === 'error').length;
+              const warnCount = allProblems.filter((d) => d.severity === 'warning').length;
+              return (
+                <div className="bg-exam-surface border-t border-exam-rule text-exam-ink text-xs">
+                  <div className="px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => allProblems.length > 0 && setShowProblems((v) => !v)}
+                      className="flex items-center gap-3 font-semibold text-left"
+                    >
+                      {linterState === 'loading' && allProblems.length === 0 ? (
+                        <span className="flex items-center gap-1.5 text-exam-muted">
+                          <IconSpinner className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" />
+                          <span>Đang khởi động trình kiểm tra cú pháp Python…</span>
+                        </span>
+                      ) : allProblems.length === 0 ? (
+                        <span className="flex items-center gap-1.5 text-emerald-400">
+                          <IconCheck className="w-3.5 h-3.5" />
+                          <span>Không có lỗi cú pháp</span>
+                        </span>
+                      ) : (
+                        <>
+                          {errCount > 0 && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 tabular-nums">
+                              <IconClose className="w-3 h-3" />
+                              <span>{errCount} lỗi</span>
+                            </span>
+                          )}
+                          {warnCount > 0 && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 tabular-nums">
+                              <span>⚠ {warnCount} cảnh báo</span>
+                            </span>
+                          )}
+                          <span className="text-exam-muted font-normal hidden sm:inline">
+                            {showProblems ? "Thu gọn" : "Xem chi tiết"}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                    {allProblems.length > 0 && (
+                      <span className="text-[11px] text-exam-muted">
+                        Bấm vào lỗi để nhảy tới dòng tương ứng
+                      </span>
+                    )}
+                  </div>
+
+                  {allProblems.length > 0 && showProblems && (
+                    <div className="border-t border-exam-rule max-h-40 overflow-y-auto divide-y divide-exam-rule/60">
+                      {allProblems.map((d, idx) => {
+                        const isErr = d.severity === 'error';
+                        return (
+                          <button
+                            key={`${d.line}-${d.col}-${d.code}-${idx}`}
+                            type="button"
+                            onClick={() => jumpToDiagnostic(d)}
+                            className="w-full px-4 py-2 text-left hover:bg-exam-surface2 transition-colors flex items-start gap-2.5"
+                          >
+                            <span
+                              className={
+                                "mt-0.5 shrink-0 font-bold " +
+                                (isErr ? "text-rose-400" : "text-amber-300")
+                              }
+                              aria-hidden="true"
+                            >
+                              {isErr ? "✕" : "⚠"}
+                            </span>
+                            <div className="min-w-0 flex-1 font-mono">
+                              <span
+                                className={
+                                  "font-bold " +
+                                  (isErr ? "text-rose-300" : "text-amber-200")
+                                }
+                              >
+                                {d.code}:
+                              </span>{" "}
+                              <span className="text-exam-ink">{d.message}</span>
+                            </div>
+                            <span className="shrink-0 font-mono text-[11px] px-1.5 py-0.5 rounded bg-exam-bg text-exam-muted border border-exam-rule tabular-nums">
+                              Ln {d.line}, Col {d.col}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </section>
 
           {/* Bảng kết quả test cases */}
@@ -952,6 +1161,7 @@ export default function Home() {
                 "SAI": { k: "✗", c: "bg-danger-soft border-danger text-danger" },
                 "QUÁ THỜI GIAN": { k: "T", c: "bg-warn-soft border-warn text-warn" },
                 "LỖI CHẠY CODE": { k: "!", c: "bg-warn-soft border-warn text-warn" },
+                "LỖI CÚ PHÁP": { k: "!", c: "bg-danger-soft border-danger text-danger" },
               };
               return (
                 <div className="mb-4 flex flex-wrap items-center gap-5 shrink-0">
@@ -1096,7 +1306,7 @@ export default function Home() {
                     "p-3.5 rounded-control border flex flex-col scroll-mt-2 " +
                     (res.status === "ĐÚNG"
                       ? "bg-ok-soft border-ok/30 text-ink"
-                      : res.status === "SAI"
+                      : res.status === "SAI" || res.status === "LỖI CÚ PHÁP"
                       ? "bg-danger-soft border-danger/30 text-ink"
                       : "bg-warn-soft border-warn/30 text-ink")
                   }

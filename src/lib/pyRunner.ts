@@ -3,6 +3,8 @@
  *  - Vòng lặp vô hạn / quá giờ: dừng luồng, tạo luồng mới. Trang không bị treo.
  *  - Thời gian tải Python KHÔNG tính vào thời gian chạy bài.
  */
+import { PyDiagnostic } from './pyDiagnostics';
+
 export type RunStatus = 'OK' | 'RE' | 'TLE';
 
 export interface RunResult {
@@ -49,6 +51,30 @@ export class PyRunner {
     async warmup(): Promise<void> {
         if (!this.worker) this.spawn();
         await this.ready;
+    }
+
+    /**
+     * Kiểm tra lỗi cú pháp, thụt lề và biến/hàm chưa định nghĩa bằng trình biên dịch Python thật.
+     */
+    async lint(code: string): Promise<PyDiagnostic[]> {
+        await this.warmup();
+        const w = this.worker!;
+        const id = ++this.seq;
+        return new Promise<PyDiagnostic[]>((resolve) => {
+            const timer = setTimeout(() => {
+                w.removeEventListener('message', onMsg);
+                resolve([]);
+            }, 5000);
+            const onMsg = (e: MessageEvent) => {
+                if (e.data?.id !== id) return;
+                clearTimeout(timer);
+                w.removeEventListener('message', onMsg);
+                const list: PyDiagnostic[] = Array.isArray(e.data?.diagnostics) ? e.data.diagnostics : [];
+                resolve(list);
+            };
+            w.addEventListener('message', onMsg);
+            w.postMessage({ id, type: 'lint', code });
+        });
     }
 
     /**
