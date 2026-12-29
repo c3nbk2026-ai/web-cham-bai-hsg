@@ -1,3 +1,4 @@
 TEST_MODPOW|Bài 1 – MODPOW (Lũy thừa lấy dư)
 TEST_CSCUOI|Bài 2 – CSCUOI (Chữ số tận cùng)
 TEST_TONGMU|Bài 3 – TONGMU (Tổng các lũy thừa)
+TEST_GIAITHUA|Bài 4 – GIAITHUA (Giai thừa lấy dư)
