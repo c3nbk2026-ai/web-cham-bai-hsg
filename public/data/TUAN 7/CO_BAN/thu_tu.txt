@@ -1,3 +1,4 @@
 TEST_THONGKE|Bài 1 – THONGKE (Thống kê dãy số)
 TEST_TRENTB|Bài 2 – TRENTB (Trên trung bình)
 TEST_VITRIMAX|Bài 3 – VITRIMAX (Vị trí số lớn nhất)
+TEST_CATGO|Bài 4 – CATGO (Cắt thanh gỗ)

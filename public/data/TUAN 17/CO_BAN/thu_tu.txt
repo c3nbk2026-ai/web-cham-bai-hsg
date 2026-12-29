@@ -1,4 +1,4 @@
 TEST_DEMCP|Bài 1 – DEMCP (Đếm số chính phương)
 TEST_FIBO|Bài 2 – FIBO (Số Fibonacci)
-TEST_BOIAB|Bài 3 – BOIAB (Bội của A hoặc B)
-TEST_DEMBOI|Bài 4 – DEMBOI (Đếm bội số bản lớn)
+TEST_DEMBOI|Bài 3 – DEMBOI (Đếm bội số bản lớn)
+TEST_BOIAB|Bài 4 – BOIAB (Bội của A hoặc B)

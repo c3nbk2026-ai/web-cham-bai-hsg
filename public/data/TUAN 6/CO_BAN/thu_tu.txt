@@ -1,3 +1,3 @@
 TEST_UCBC|Bài 1 – UCBC (Ước chung lớn nhất và bội chung nhỏ nhất)
-TEST_RUTGON|Bài 2 – RUTGON (Rút gọn phân số)
-TEST_CATGO|Bài 3 – CATGO (Cắt thanh gỗ)
+TEST_LATNEN|Bài 2 – LATNEN (Lát nền nhà)
+TEST_RUTGON|Bài 3 – RUTGON (Rút gọn phân số)

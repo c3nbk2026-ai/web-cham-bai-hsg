@@ -1,3 +1,4 @@
-TEST_DEMNT|Bài 1 – DEMNT (Đếm số nguyên tố trong dãy)
+TEST_SODEP|Bài 1 – SODEP (Đếm số đẹp)
 TEST_SODX|Bài 2 – SODX (Số đối xứng)
-TEST_SIEUNT|Bài 3 – SIEUNT (Số siêu nguyên tố)
+TEST_DEMNT|Bài 3 – DEMNT (Đếm số nguyên tố trong dãy)
+TEST_SIEUNT|Bài 4 – SIEUNT (Số siêu nguyên tố)

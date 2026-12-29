@@ -1,3 +1,3 @@
-TEST_KTNT|Bài 1 – KTNT (Kiểm tra số nguyên tố)
-TEST_DEMUOC|Bài 2 – DEMUOC (Đếm ước)
-TEST_NTGAN|Bài 3 – NTGAN (Số nguyên tố gần nhất)
+TEST_UOCSO|Bài 1 – UOCSO (Các ước của một số)
+TEST_KTNT|Bài 2 – KTNT (Kiểm tra số nguyên tố)
+TEST_DEMUOC|Bài 3 – DEMUOC (Đếm ước)

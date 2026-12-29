@@ -1,3 +1,4 @@
 TEST_TONGNT|Bài 1 – TONGNT (Tổng các số nguyên tố)
 TEST_NTDOAN|Bài 2 – NTDOAN (Số nguyên tố trong đoạn)
 TEST_GOLDBACH|Bài 3 – GOLDBACH (Giả thuyết Goldbach)
+TEST_NTGAN|Bài 4 – NTGAN (Số nguyên tố gần nhất)
