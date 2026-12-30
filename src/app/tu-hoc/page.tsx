@@ -1,19 +1,11 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { TEN_CO_BAN, TEN_NANG_CAO } from "@/lib/tenBuoi";
 import { useMode } from "@/components/ModeContext";
-import ReactMarkdown from "react-markdown";
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import 'katex/dist/katex.min.css';
 import {
   IconArrowLeft,
-  IconBolt,
   IconBook,
   IconCheck,
-  IconClose,
-  IconDocument,
-  IconSpark,
   IconSpinner,
 } from "@/components/Icons";
 
@@ -37,14 +29,6 @@ export default function TuHocPage() {
     // Progress tracking
     const [completedDocs, setCompletedDocs] = useState<string[]>([]);
     
-    // Chat feature
-    const [isChatOpen, setIsChatOpen] = useState(false);
-    const [chatMessages, setChatMessages] = useState<{role: 'user'|'model', text: string, attachment?: {data: string, mimeType: string, name?: string}}[]>([]);
-    const [chatInput, setChatInput] = useState("");
-    const [attachedFile, setAttachedFile] = useState<{data: string, mimeType: string, name: string} | null>(null);
-    const [isChatLoading, setIsChatLoading] = useState(false);
-    const chatEndRef = useRef<HTMLDivElement>(null);
-
     useEffect(() => {
         fetch("/api/docs")
             .then(res => res.json())
@@ -60,10 +44,6 @@ export default function TuHocPage() {
         }
     }, [mode]);
 
-    useEffect(() => {
-        chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [chatMessages]);
-
     const toggleComplete = (docUrl: string, e?: any) => {
         if (e) e.stopPropagation();
         setCompletedDocs(prev => {
@@ -71,87 +51,6 @@ export default function TuHocPage() {
             localStorage.setItem(`completedDocs_${mode}`, JSON.stringify(newProgress));
             return newProgress;
         });
-    };
-
-    const handleFileAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            const result = reader.result as string;
-            const base64Data = result.split(',')[1];
-            setAttachedFile({
-                data: base64Data,
-                mimeType: file.type,
-                name: file.name
-            });
-        };
-        reader.readAsDataURL(file);
-        e.target.value = ''; // Reset input
-    };
-
-    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-        const items = e.clipboardData.items;
-        for (let i = 0; i < items.length; i++) {
-            if (items[i].type.indexOf('image') !== -1) {
-                const file = items[i].getAsFile();
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                        const result = reader.result as string;
-                        const base64Data = result.split(',')[1];
-                        setAttachedFile({
-                            data: base64Data,
-                            mimeType: file.type,
-                            name: "image_pasted.png"
-                        });
-                    };
-                    reader.readAsDataURL(file);
-                }
-            }
-        }
-    };
-
-    const handleSendMessage = async (e?: any) => {
-        if (e) e.preventDefault();
-        if ((!chatInput.trim() && !attachedFile) || !selectedDoc) return;
-
-        const newMsg = { role: 'user' as const, text: chatInput.trim(), attachment: attachedFile || undefined };
-        const newHistory = [...chatMessages, newMsg];
-        setChatMessages(newHistory);
-        setChatInput("");
-        setAttachedFile(null);
-        setIsChatLoading(true);
-
-        // Chờ tối đa 65 giây, quá thời gian thì báo cho học sinh hỏi lại
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 65000);
-        try {
-            const res = await fetch("/api/chat", {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                signal: controller.signal,
-                body: JSON.stringify({
-                    message: newMsg.text,
-                    documentName: selectedDoc.displayName || selectedDoc.name,
-                    history: chatMessages,
-                    attachment: attachedFile || undefined
-                })
-            });
-            const data = await res.json().catch(() => ({ error: "Trợ giảng AI đang bận, em hỏi lại sau ít phút nhé." }));
-            if (data.error) throw new Error(data.error);
-            
-            setChatMessages([...newHistory, { role: 'model', text: data.reply }]);
-        } catch (err: any) {
-            const text = err?.name === 'AbortError'
-                ? "Trợ giảng AI đang trả lời chậm, em bấm gửi lại câu hỏi nhé."
-                : err.message;
-            setChatMessages([...newHistory, { role: 'model', text }]);
-        } finally {
-            clearTimeout(timeoutId);
-            setIsChatLoading(false);
-        }
     };
 
     const filteredDocsTree: any = {};
@@ -230,16 +129,16 @@ export default function TuHocPage() {
     const VACH_GD = ["bg-gd1", "bg-gd2", "bg-gd3"];
     const giaiDoanCua = (n: number) => mode === 'LUYEN_DE' ? (n >= 19 ? 1 : 0) : (n <= 8 ? 0 : n <= 16 ? 1 : 2);
 
-    // RENDER DOCUMENT VIEWER + CHAT
+    // RENDER DOCUMENT VIEWER
     if (selectedDoc) {
         return (
             <div className="w-full max-w-[1440px] mx-auto p-4 h-[calc(100vh-64px)] flex flex-col md:flex-row gap-4">
                 {/* Left: Document Viewer */}
-                <div className={`flex-1 bg-paper-2 rounded-card shadow-card border border-rule overflow-hidden flex flex-col ${isChatOpen ? 'md:w-2/3' : 'w-full'}`}>
+                <div className={`flex-1 bg-paper-2 rounded-card shadow-card border border-rule overflow-hidden flex flex-col w-full`}>
                     <div className="bg-paper border-b border-rule px-4 py-2.5 flex justify-between items-center gap-3 shrink-0">
                         <div className="flex items-center gap-2.5 min-w-0">
                             <button
-                                onClick={() => { setSelectedDoc(null); setIsChatOpen(false); setChatMessages([]); }}
+                                onClick={() => { setSelectedDoc(null); }}
                                 aria-label="Quay lại thư viện"
                                 className="p-2 hover:bg-paper-3 rounded-control transition-colors text-ink-2 hover:text-ink shrink-0"
                             >
@@ -261,152 +160,12 @@ export default function TuHocPage() {
                                 <IconCheck className="w-4 h-4" />
                                 <span className="hidden sm:inline">{completedDocs.includes(selectedDoc.url) ? 'Đã hoàn thành' : 'Đánh dấu xong'}</span>
                             </button>
-                            <button
-                                onClick={() => setIsChatOpen(!isChatOpen)}
-                                className={`h-9 flex items-center gap-1.5 px-3 rounded-control text-xs font-bold transition-colors whitespace-nowrap ${
-                                    isChatOpen
-                                        ? 'bg-accent text-accent-ink hover:bg-accent-hover'
-                                        : 'bg-accent-soft text-accent hover:bg-rule'
-                                }`}
-                            >
-                                <IconSpark className="w-4 h-4" />
-                                <span className="hidden sm:inline">Trợ giảng AI</span>
-                            </button>
                         </div>
                     </div>
                     <div className="flex-1 w-full h-full relative bg-paper-3">
                         <iframe src={`${selectedDoc.url}#toolbar=1&navpanes=0&scrollbar=1`} className="absolute inset-0 w-full h-full border-0" title="PDF Viewer" />
                     </div>
                 </div>
-
-                {/* Right: AI Chat */}
-                {isChatOpen && (
-                    <aside className="w-full md:w-1/3 bg-exam-surface rounded-card border border-exam-rule overflow-hidden flex flex-col h-[50vh] md:h-[calc(100vh-96px)] relative z-20 font-sans">
-                        <div className="bg-exam-bg px-4 py-3.5 text-exam-ink shrink-0 border-b border-exam-rule">
-                            <div className="flex justify-between items-center">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-8 h-8 bg-accent text-accent-ink rounded-control flex items-center justify-center">
-                                        <IconBolt className="w-4 h-4" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-sm text-exam-ink leading-tight">Trợ giảng AI</h3>
-                                        <p className="text-xs text-exam-muted">Hỏi bất cứ điều gì về tài liệu này</p>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => setIsChatOpen(false)}
-                                    aria-label="Đóng trợ giảng AI"
-                                    className="text-exam-muted hover:text-exam-ink bg-exam-surface hover:bg-exam-surface2 p-1.5 rounded-control transition-colors"
-                                >
-                                    <IconClose className="w-4 h-4" />
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto p-4 space-y-5 bg-exam-surface">
-                            {chatMessages.length === 0 && (
-                                <div className="text-center text-exam-muted mt-10 space-y-3 px-4">
-                                    <div className="w-12 h-12 bg-exam-bg rounded-control flex items-center justify-center mx-auto text-exam-ink border border-exam-rule">
-                                        <IconSpark className="w-6 h-6" />
-                                    </div>
-                                    <p className="font-medium text-sm text-exam-muted">Chào em! Cô có thể giúp gì cho em trong bài học này?</p>
-                                </div>
-                            )}
-                            {chatMessages.map((msg, i) => (
-                                <div key={i} className={`flex gap-2.5 w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                    {msg.role === 'model' && (
-                                        <div className="w-7 h-7 rounded-control bg-accent text-accent-ink font-extrabold flex items-center justify-center shrink-0 mt-0.5 text-xs">
-                                            AI
-                                        </div>
-                                    )}
-                                    <div className={`max-w-[85%] ${msg.role === 'user' ? 'rounded-control px-3.5 py-2.5 text-sm bg-accent text-accent-ink' : 'text-exam-ink text-sm w-full pt-0.5'}`}>
-                                        {msg.role === 'model' ? (
-                                            <div className="prose prose-sm prose-invert text-exam-ink max-w-none prose-p:leading-relaxed prose-p:mb-3 prose-pre:bg-exam-bg prose-pre:border prose-pre:border-exam-rule prose-code:bg-exam-bg prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded">
-                                                <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{msg.text}</ReactMarkdown>
-                                            </div>
-                                        ) : (
-                                            <div>
-                                                {msg.attachment && (
-                                                    <div className="mb-2">
-                                                        {msg.attachment.mimeType.startsWith('image/') ? (
-                                                            <img src={`data:${msg.attachment.mimeType};base64,${msg.attachment.data}`} className="max-w-[200px] rounded-control border border-exam-rule" alt="Tệp đính kèm" />
-                                                        ) : (
-                                                            <div className="bg-exam-surface2 text-exam-ink px-2.5 py-1.5 rounded-control text-xs font-bold inline-flex items-center gap-2 border border-exam-rule">
-                                                                <IconDocument className="w-4 h-4" />
-                                                                <span>{msg.attachment.name}</span>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                )}
-                                                <p className="whitespace-pre-wrap font-medium leading-relaxed">{msg.text}</p>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                            {isChatLoading && (
-                                <div className="flex justify-start gap-2.5 w-full items-center">
-                                    <div className="w-7 h-7 rounded-control bg-accent text-accent-ink font-extrabold flex items-center justify-center shrink-0 text-xs">AI</div>
-                                    <div className="flex items-center gap-2 text-xs text-exam-muted">
-                                        <IconSpinner className="w-4 h-4 animate-spin motion-reduce:animate-none" />
-                                        <span>Đang soạn câu trả lời…</span>
-                                    </div>
-                                </div>
-                            )}
-                            <div ref={chatEndRef} />
-                        </div>
-
-                        <form onSubmit={handleSendMessage} className="p-3 bg-exam-bg border-t border-exam-rule shrink-0">
-                            <div className="flex flex-col gap-2">
-                                {attachedFile && (
-                                    <div className="relative inline-block self-start">
-                                        {attachedFile.mimeType.startsWith('image/') ? (
-                                            <img src={`data:${attachedFile.mimeType};base64,${attachedFile.data}`} className="h-14 max-w-[100px] object-cover rounded-control border border-exam-rule" alt="Xem trước tệp" />
-                                        ) : (
-                                            <div className="h-9 px-3 bg-exam-surface text-exam-ink rounded-control flex items-center border border-exam-rule text-xs font-bold gap-2">
-                                                <IconDocument className="w-4 h-4" />
-                                                <span>{attachedFile.name}</span>
-                                            </div>
-                                        )}
-                                        <button
-                                            type="button"
-                                            onClick={() => setAttachedFile(null)}
-                                            aria-label="Xóa tệp đính kèm"
-                                            className="absolute -top-2 -right-2 bg-danger text-accent-ink rounded-full w-5 h-5 flex items-center justify-center hover:bg-danger-dark transition-colors"
-                                        >
-                                            <IconClose className="w-3 h-3" />
-                                        </button>
-                                    </div>
-                                )}
-                                <div className="relative flex items-center gap-2">
-                                    <label
-                                        title="Đính kèm ảnh hoặc tài liệu"
-                                        className="cursor-pointer h-10 w-10 flex items-center justify-center text-exam-muted hover:text-exam-ink transition-colors bg-exam-surface border border-exam-rule rounded-control shrink-0"
-                                    >
-                                        <IconDocument className="w-4 h-4" />
-                                        <input type="file" accept="image/*,.docx,.txt" className="hidden" onChange={handleFileAttach} />
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={chatInput}
-                                        onChange={e => setChatInput(e.target.value)}
-                                        onPaste={handlePaste}
-                                        placeholder="Nhập câu hỏi hoặc dán ảnh…"
-                                        className="w-full h-10 pl-3.5 pr-11 bg-exam-surface border border-exam-rule rounded-control text-sm text-exam-ink font-medium placeholder:text-exam-muted transition-colors"
-                                    />
-                                    <button
-                                        type="submit"
-                                        disabled={(!chatInput.trim() && !attachedFile) || isChatLoading}
-                                        aria-label="Gửi tin nhắn"
-                                        className="absolute right-1.5 h-7 px-2.5 bg-accent text-accent-ink rounded-[6px] hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-xs font-bold"
-                                    >
-                                        Gửi
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </aside>
-                )}
             </div>
         );
     }

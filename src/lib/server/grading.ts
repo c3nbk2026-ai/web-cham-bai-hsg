@@ -144,34 +144,21 @@ export function hsgProblemInfo(query: any) {
  * Chấm bài: so dấu vân tay kết quả của học sinh với đáp án trên máy chủ.
  *  - HSG Cơ Bản (trang Nộp bài): so theo từ (token), mỗi test đúng = 1 điểm.
  *  - HSG chấm chuẩn (strict: Nâng Cao, Luyện Đề): điểm theo subtask, thang 10.
- *  - KTGK (Phòng thi): so theo dòng; sai định dạng nhưng đúng các con số = 0.5 test; quy về thang 3.
  */
 export async function gradeSubmission(body: any): Promise<GradeResult> {
-    const kind = body?.kind === 'KTGK' ? 'KTGK' : 'HSG';
-    const strict = kind === 'HSG' && body?.strict === true;
+    if (body?.kind === 'KTGK') throw new GradeError('Phòng thi thực hành trên web này đã ngừng dùng');
+    const kind: GradeResult['kind'] = 'HSG';
+    const strict = body?.strict === true;
     const results: ClientResult[] = Array.isArray(body?.results) ? body.results.slice(0, 100) : [];
     const byName = new Map<string, ClientResult>();
     for (const r of results) {
         if (r && typeof r.name === 'string') byName.set(r.name.toLowerCase(), r);
     }
 
-    let baseDir: string;
-    let pName: string;
-    let problem: string;
-    let showExpected = false;
-
-    if (kind === 'KTGK') {
-        const folder = safeSegment(body.folder, 'Thư mục đề');
-        const deFolder = safeSegment(body.deFolderName, 'Mã đề');
-        pName = safeSegment(body.problem, 'Tên bài');
-        problem = pName;
-        baseDir = path.join(PRIVATE_DATA_DIR, folder, 'Test_Case', deFolder);
-    } else {
-        ({ baseDir, pName, problem } = resolveHsg(body));
-        // Lớp Cơ bản (DAI_TRA) và mục Tự học (TL_TU_HOC): hiện "Mẫu" để học sinh đối chiếu.
-        // Đề thi (DE_THI) ở chế độ chuẩn HSG (strict) và Phòng thi KTGK: ẩn đáp án mẫu như Themis.
-        showExpected = !(strict && body?.category === 'DE_THI');
-    }
+    const { baseDir, pName, problem } = resolveHsg(body);
+    // Lớp Cơ bản (DAI_TRA) và mục Tự học (TL_TU_HOC): hiện "Mẫu" để học sinh đối chiếu.
+    // Đề thi (DE_THI) ở chế độ chuẩn HSG (strict): ẩn đáp án mẫu như Themis.
+    const showExpected = !(strict && body?.category === 'DE_THI');
 
     const tests = listTests(baseDir, pName);
     if (tests.length === 0) throw new GradeError('Bài này chưa có đáp án trên máy chủ');
@@ -183,19 +170,11 @@ export async function gradeSubmission(body: any): Promise<GradeResult> {
         const fp = await fingerprintOutput(t.expected);
         let status: TestVerdict['status'] = 'SAI';
         if (r) {
-            if (kind === 'HSG') {
-                if (strict) {
-                    if (r.hThemis ? r.hThemis === fp.hThemis : r.hLine === fp.hLine) status = 'DUNG';
-                } else {
-                    if (r.hTok === fp.hTok) status = 'DUNG';
-                }
-            } else {
-                if (r.hLine === fp.hLine) status = 'DUNG';
-                else if (fp.hNum && r.hNum === fp.hNum) status = 'VOT';
-            }
+            if (strict) {
+                if (r.hThemis ? r.hThemis === fp.hThemis : r.hLine === fp.hLine) status = 'DUNG';
+            } else if (r.hTok === fp.hTok) status = 'DUNG';
         }
         if (status === 'DUNG') passed += 1;
-        if (status === 'VOT') passed += 0.5;
         const v: TestVerdict = { name: t.name, status };
         if (showExpected && status === 'SAI') v.expected = t.expected.trim().slice(0, 4000);
         verdicts.push(v);
@@ -215,7 +194,7 @@ export async function gradeSubmission(body: any): Promise<GradeResult> {
         return { kind, problem, passed, total, score: String(sum), maxScore: cfg.maxScore, tests: verdicts, strict, subtasks };
     }
 
-    const score = kind === 'KTGK' ? (passed / total * 3).toFixed(1) : String(passed);
-    const maxScore = kind === 'KTGK' ? 3 : total;
+    const score = String(passed);
+    const maxScore = total;
     return { kind, problem, passed, total, score, maxScore, tests: verdicts };
 }

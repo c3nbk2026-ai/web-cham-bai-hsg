@@ -14,7 +14,6 @@ const TRANG: Muc[] = [
   { ten: 'Lộ trình Cơ bản', phu: 'Lớp 10, 24 buổi', url: '/lo-trinh', mode: 'DAI_TRA', loai: 'trang' },
   { ten: 'Lộ trình Nâng cao', phu: 'Lớp 11, 24 buổi', url: '/lo-trinh', mode: 'DOI_TUYEN', loai: 'trang' },
   { ten: 'Luyện đề', phu: 'Đội tuyển HSG, thư viện đề theo tuần', url: '/luyen-de', mode: 'LUYEN_DE', loai: 'trang' },
-  { ten: 'Phòng thi bảo mật', phu: 'Thi kiểm tra có mã phòng', url: '/thi', loai: 'trang' },
 ];
 
 export default function TimNhanh() {

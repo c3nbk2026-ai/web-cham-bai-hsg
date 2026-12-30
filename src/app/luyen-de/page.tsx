@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useMode } from "@/components/ModeContext";
 import {
@@ -11,24 +11,16 @@ import {
 import { soNgayCon, dinhDangNgay } from "@/lib/lichThi";
 import { DauDat } from "@/components/ConDau";
 import { docTienDo, layKetQua, trangThai, KetQua } from "@/lib/tienDo";
-import ReactMarkdown from "react-markdown";
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import 'katex/dist/katex.min.css';
 import {
     IconArrowLeft,
-    IconBolt,
     IconBook,
     IconBulb,
     IconCalendar,
     IconChevronDown,
     IconClock,
-    IconClose,
     IconCode,
-    IconDocument,
     IconDownload,
     IconLock,
-    IconSpark,
     IconSpinner,
     IconTarget,
 } from "@/components/Icons";
@@ -61,14 +53,6 @@ export default function LuyenDePage() {
     const [tienDo, setTienDo] = useState<Record<string, KetQua>>({});
     useEffect(() => { setTienDo(docTienDo()); }, []);
 
-    // AI Chat
-    const [isChatOpen, setIsChatOpen] = useState(false);
-    const [chatMessages, setChatMessages] = useState<{role: 'user'|'model', text: string, attachment?: {data: string, mimeType: string, name?: string}}[]>([]);
-    const [chatInput, setChatInput] = useState("");
-    const [attachedFile, setAttachedFile] = useState<{data: string, mimeType: string, name: string} | null>(null);
-    const [isChatLoading, setIsChatLoading] = useState(false);
-    const chatEndRef = useRef<HTMLDivElement>(null);
-
     useEffect(() => {
         setMode('LUYEN_DE');
         fetch("/api/exams", { cache: 'no-store' })
@@ -84,68 +68,6 @@ export default function LuyenDePage() {
         // Chỉ chạy 1 lần khi mở trang: nếu chạy lại theo setMode sẽ kéo thẻ về Luyện đề khi HS bấm Cơ bản/Nâng cao
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-
-    useEffect(() => {
-        chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [chatMessages]);
-
-    const handleFileAttach = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            const result = reader.result as string;
-            const base64Data = result.split(',')[1];
-            setAttachedFile({
-                data: base64Data,
-                mimeType: file.type,
-                name: file.name
-            });
-        };
-        reader.readAsDataURL(file);
-        e.target.value = '';
-    };
-
-    const handleSendMessage = async (e?: any) => {
-        if (e) e.preventDefault();
-        if ((!chatInput.trim() && !attachedFile) || !selectedExam) return;
-
-        const newMsg = { role: 'user' as const, text: chatInput.trim(), attachment: attachedFile || undefined };
-        const newHistory = [...chatMessages, newMsg];
-        setChatMessages(newHistory);
-        setChatInput("");
-        setAttachedFile(null);
-        setIsChatLoading(true);
-
-        // Chờ tối đa 65 giây, quá thời gian thì báo cho học sinh hỏi lại
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 65000);
-        try {
-            const res = await fetch("/api/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                signal: controller.signal,
-                body: JSON.stringify({
-                    messages: newHistory,
-                    documentName: selectedExam.title + " (" + (selectedExam.mockLabel || ("Tuần " + selectedExam.weekNum)) + ")",
-                    examWeek: selectedExam.week
-                })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (data.reply) {
-                setChatMessages([...newHistory, { role: 'model', text: data.reply }]);
-            } else {
-                setChatMessages([...newHistory, { role: 'model', text: data.error || "Trợ giảng AI đang bận, em hỏi lại sau ít phút nhé." }]);
-            }
-        } catch (error: any) {
-            const text = error?.name === 'AbortError'
-                ? "Trợ giảng AI đang trả lời chậm, em bấm gửi lại câu hỏi nhé."
-                : "Đã xảy ra lỗi khi gửi tin nhắn.";
-            setChatMessages([...newHistory, { role: 'model', text }]);
-        }
-        clearTimeout(timeoutId);
-        setIsChatLoading(false);
-    };
 
     const goToSubmitCode = (week: string) => {
         // Chuyển sang trang chủ với tuần và loại bài là DE_THI
@@ -164,7 +86,6 @@ export default function LuyenDePage() {
                             <button
                                 onClick={() => {
                                     setSelectedExam(null);
-                                    setIsChatOpen(false);
                                 }}
                                 className="h-9 flex items-center gap-1.5 px-3 rounded-control bg-paper-2 hover:bg-paper-3 text-ink border border-rule font-bold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0"
                             >
@@ -197,16 +118,6 @@ export default function LuyenDePage() {
                                     <span>Tải Word</span>
                                 </a>
                             )}
-
-                            <button
-                                onClick={() => setIsChatOpen(!isChatOpen)}
-                                className={`h-9 flex items-center gap-1.5 px-3 rounded-control text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
-                                    isChatOpen ? 'bg-accent text-accent-ink hover:bg-accent-hover' : 'bg-accent-soft text-accent hover:bg-rule'
-                                }`}
-                            >
-                                <IconSpark className="w-4 h-4" />
-                                <span className="hidden sm:inline">Trợ giảng AI</span>
-                            </button>
                         </div>
                     </div>
 
@@ -230,116 +141,6 @@ export default function LuyenDePage() {
                         )}
                     </div>
                 </div>
-
-                {/* Panel AI Chat */}
-                {isChatOpen && (
-                    <aside className="w-full md:w-1/3 bg-exam-surface rounded-card border border-exam-rule overflow-hidden flex flex-col h-[50vh] md:h-[calc(100vh-96px)] relative z-20 font-sans">
-                        <div className="bg-exam-bg px-4 py-3.5 text-exam-ink shrink-0 border-b border-exam-rule">
-                            <div className="flex justify-between items-center">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-8 h-8 bg-accent text-accent-ink rounded-control flex items-center justify-center">
-                                        <IconBolt className="w-4 h-4" />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-bold text-sm text-exam-ink leading-tight">Trợ giảng AI HSG</h3>
-                                        <p className="text-xs text-exam-muted">Gợi ý thuật toán, subtask và phân tích đề</p>
-                                    </div>
-                                </div>
-                                <button
-                                    onClick={() => setIsChatOpen(false)}
-                                    aria-label="Đóng trợ giảng AI"
-                                    className="text-exam-muted hover:text-exam-ink bg-exam-surface hover:bg-exam-surface2 p-1.5 rounded-control transition-colors"
-                                >
-                                    <IconClose className="w-4 h-4" />
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto p-4 space-y-5 bg-exam-surface">
-                            {chatMessages.length === 0 && (
-                                <div className="text-center text-exam-muted mt-10 space-y-3 px-4">
-                                    <div className="w-12 h-12 bg-exam-bg rounded-control flex items-center justify-center mx-auto text-exam-ink border border-exam-rule">
-                                        <IconSpark className="w-6 h-6" />
-                                    </div>
-                                    <p className="font-medium text-sm text-exam-muted">Chào em! Em cần gợi ý ý tưởng hay phân tích subtask nào trong đề này?</p>
-                                </div>
-                            )}
-                            {chatMessages.map((msg, i) => (
-                                <div key={i} className={`flex gap-2.5 w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                    {msg.role === 'model' && (
-                                        <div className="w-7 h-7 rounded-control bg-accent text-accent-ink font-extrabold flex items-center justify-center shrink-0 mt-0.5 text-xs">
-                                            AI
-                                        </div>
-                                    )}
-                                    <div className={`max-w-[85%] ${msg.role === 'user' ? 'rounded-control px-3.5 py-2.5 text-sm bg-accent text-accent-ink' : 'text-exam-ink text-sm w-full pt-0.5'}`}>
-                                        {msg.role === 'model' ? (
-                                            <div className="prose prose-sm prose-invert text-exam-ink max-w-none prose-p:leading-relaxed prose-p:mb-3 prose-pre:bg-exam-bg prose-pre:border prose-pre:border-exam-rule prose-code:bg-exam-bg prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded">
-                                                <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>{msg.text}</ReactMarkdown>
-                                            </div>
-                                        ) : (
-                                            <div>
-                                                {msg.attachment && (
-                                                    <div className="mb-2">
-                                                        {msg.attachment.mimeType.startsWith('image/') ? (
-                                                            <img src={`data:${msg.attachment.mimeType};base64,${msg.attachment.data}`} className="max-w-[200px] rounded-control border border-exam-rule" alt="Tệp đính kèm" />
-                                                        ) : (
-                                                            <div className="bg-exam-surface2 text-exam-ink px-2.5 py-1.5 rounded-control text-xs font-bold inline-flex items-center gap-2 border border-exam-rule">
-                                                                <IconDocument className="w-4 h-4" />
-                                                                <span>{msg.attachment.name}</span>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                )}
-                                                <p className="whitespace-pre-wrap font-medium leading-relaxed">{msg.text}</p>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                            {isChatLoading && (
-                                <div className="flex justify-start gap-2.5 w-full items-center">
-                                    <div className="w-7 h-7 rounded-control bg-accent text-accent-ink font-extrabold flex items-center justify-center shrink-0 text-xs">AI</div>
-                                    <div className="flex items-center gap-2 text-xs text-exam-muted">
-                                        <IconSpinner className="w-4 h-4 animate-spin motion-reduce:animate-none" />
-                                        <span>Đang soạn câu trả lời…</span>
-                                    </div>
-                                </div>
-                            )}
-                            <div ref={chatEndRef} />
-                        </div>
-
-                        <form onSubmit={handleSendMessage} className="p-3 bg-exam-bg border-t border-exam-rule shrink-0">
-                            {attachedFile && (
-                                <div className="mb-2 px-3 py-1.5 bg-exam-surface border border-exam-rule rounded-control flex items-center justify-between text-xs text-exam-ink">
-                                    <span className="truncate max-w-[200px]">{attachedFile.name}</span>
-                                    <button type="button" onClick={() => setAttachedFile(null)} aria-label="Xóa tệp" className="text-exam-muted hover:text-exam-danger">
-                                        <IconClose className="w-3.5 h-3.5" />
-                                    </button>
-                                </div>
-                            )}
-                            <div className="flex items-center gap-2">
-                                <label title="Đính kèm tệp" className="cursor-pointer h-10 w-10 flex items-center justify-center rounded-control bg-exam-surface hover:bg-exam-surface2 text-exam-muted hover:text-exam-ink border border-exam-rule transition-colors shrink-0">
-                                    <IconDocument className="w-4 h-4" />
-                                    <input type="file" className="hidden" onChange={handleFileAttach} accept="image/*,.txt,.py" />
-                                </label>
-                                <input
-                                    type="text"
-                                    value={chatInput}
-                                    onChange={(e) => setChatInput(e.target.value)}
-                                    placeholder="Hỏi trợ giảng AI…"
-                                    className="flex-1 h-10 bg-exam-surface border border-exam-rule rounded-control px-3.5 text-sm text-exam-ink placeholder:text-exam-muted"
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={(!chatInput.trim() && !attachedFile) || isChatLoading}
-                                    className="h-10 px-3.5 bg-accent hover:bg-accent-hover text-accent-ink rounded-control disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-xs font-bold"
-                                >
-                                    Gửi
-                                </button>
-                            </div>
-                        </form>
-                    </aside>
-                )}
             </div>
         );
     }

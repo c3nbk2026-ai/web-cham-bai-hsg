@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Mode, useMode } from "./ModeContext";
 import { DauDat, LogoNBK } from "./ConDau";
@@ -113,7 +112,7 @@ export default function CongDangNhap({
   }, []);
 
   useEffect(() => {
-    if (pathname === "/thi" || studentName) return;
+    if (studentName) return;
     fetch("/data/students.json", { cache: "no-store" })
       .then(r => r.json())
       .then((data: string[]) => {
@@ -123,12 +122,7 @@ export default function CongDangNhap({
         }
       })
       .catch(() => {});
-  }, [pathname, studentName]);
-
-  // Phòng thi bảo mật (/thi) dùng cổng Mã Phòng Thi riêng
-  if (pathname === "/thi") {
-    return <main className="flex-1 relative z-10">{children}</main>;
-  }
+  }, [studentName]);
 
   // Đang kiểm tra cookie đăng nhập
   if (!authChecked) {
@@ -210,13 +204,6 @@ export default function CongDangNhap({
                 Còn {mocChinh.con} ngày tới {mocChinh.ten} ({mocChinh.ngay})
               </span>
             )}
-            <Link
-              href="/thi"
-              className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-control bg-paper hover:bg-paper-3 border border-rule hover:border-rule-2 text-xs font-bold text-ink transition-colors whitespace-nowrap"
-            >
-              <IconLock className="w-3.5 h-3.5 text-danger" />
-              <span>Phòng thi</span>
-            </Link>
           </div>
         </div>
       </header>

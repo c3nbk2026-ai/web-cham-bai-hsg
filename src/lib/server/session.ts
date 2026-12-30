@@ -13,7 +13,7 @@ export const SESSION_DAYS = 30;
 const norm = (s: string) => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ');
 
 function secretKey(): Buffer {
-    const base = process.env.GRADE_SECRET || process.env.GOOGLE_CREDENTIALS || process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY || 'chi-dung-khi-chay-thu-tren-may';
+    const base = process.env.GRADE_SECRET || process.env.GOOGLE_CREDENTIALS || 'chi-dung-khi-chay-thu-tren-may';
     return crypto.createHash('sha256').update('procoder-session|' + base).digest();
 }
 

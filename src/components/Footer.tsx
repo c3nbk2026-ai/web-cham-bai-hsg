@@ -8,7 +8,6 @@ const LIEN_KET_CHAN_TRANG = [
   { href: "/lo-trinh", label: "Lộ trình" },
   { href: "/tu-hoc", label: "Tự học" },
   { href: "/luyen-de", label: "Luyện đề" },
-  { href: "/thi", label: "Phòng thi" },
 ];
 
 export default function Footer() {

@@ -20,7 +20,7 @@ export interface GradePayload {
 const MAX_AGE_MS = 6 * 60 * 60 * 1000; // chữ ký có hiệu lực 6 giờ
 
 function secretKey(): Buffer {
-    const base = process.env.GRADE_SECRET || process.env.GOOGLE_CREDENTIALS || process.env.GEMINI_API_KEY || 'chi-dung-khi-chay-thu-tren-may';
+    const base = process.env.GRADE_SECRET || process.env.GOOGLE_CREDENTIALS || 'chi-dung-khi-chay-thu-tren-may';
     return crypto.createHash('sha256').update('procoder-grade|' + base).digest();
 }
 

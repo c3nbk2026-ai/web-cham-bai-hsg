@@ -41,7 +41,6 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { mode, setMode, studentName, logout } = useMode();
-  if (pathname === '/thi') return null;
 
   const DOI_TUONG: {
     mode: 'DAI_TRA' | 'DOI_TUYEN' | 'LUYEN_DE';
